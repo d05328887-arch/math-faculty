@@ -62,6 +62,32 @@ ru: {
   attach: "Фото или видео", voice: "Голосовое сообщение", rec: "Запись", cancel: "Отмена", sending: "Отправка…",
   noRec: "Этот браузер не умеет записывать голос.", noMic: "Нет доступа к микрофону. Разрешите его в настройках браузера.",
   needSql3: "Чтобы сохранять специальность, запустите в Supabase файл supabase-update-3.sql.",
+  dayL: "День", needSql8: "Запустите в Supabase файл supabase-update-8 (части 1–3).",
+  tsT: "Онлайн-тесты", tsNew: "Новый тест", tsEdit: "Изменить тест", tsQ: "Вопросов", tsDone: "Сдали", tsPub: "опубликован", tsDraft: "черновик — студенты не видят",
+  tsUntil: "до", tsNone: "Тестов пока нет.", tsMin: "Минут на тест", tsMinS: "мин", tsOpen: "Открыть с", tsClose: "Закрыть в",
+  tsDay: "Записать результат как дневной балл за день (необязательно)", tsDayHint: "Результат пересчитается в балл 0–10 и появится в таблице баллов за этот день.",
+  tsOne: "Один ответ", tsMany: "Несколько ответов", tsText: "Ответ словом", tsPubQ: "Опубликовать — студенты группы увидят тест", tsAns: "Правильные ответы через ;",
+  tsRight: "Правильный ответ", tsOpt: "вариант", tsQText: "Текст вопроса", tsPts: "Баллы за вопрос",
+  tsOneH: "Отметьте один правильный вариант.", tsManyH: "Отметьте все правильные варианты.", tsTextH: "Ответ засчитывается, если совпадает с одним из вариантов (без учёта регистра).",
+  tsNoQ: "Добавьте хотя бы один вопрос.", tsBadQ: "У каждого вопроса должен быть текст, минимум два варианта и отмеченный правильный ответ.",
+  tsGoing: "проходит", tsScore: "Результат", tsMy: "Мои тесты", tsCont: "Продолжить", tsStart: "Начать тест", tsFrom: "откроется", tsClosed: "закрыт",
+  tsSubmit: "Сдать тест", tsLater: "Продолжить позже", tsSubmitQ: "Сдать тест? Изменить ответы потом нельзя.",
+  tgOn: "Уведомления в Telegram подключены: новые баллы, экзамены и сообщения групп чата.", tgTest: "Проверить", tgOff: "Отключить",
+  tgWhy: "Получайте в Telegram новые баллы, экзамены и сообщения из групп чата.", tgLink: "Подключить Telegram",
+  tgSteps: "Откроется бот — нажмите в нём «Start» (Запустить), потом вернитесь сюда и нажмите «Проверить».", tgOpen: "Открыть бота", tgCheck: "Проверить",
+  tgNotYet: "Пока не видно нажатия «Start». Нажмите его в боте и проверьте ещё раз.", tgSent: "Отправлено — проверьте Telegram.",
+  tgAdmHint: "1) В Telegram откройте @BotFather → /newbot → получите токен. 2) Вставьте токен сюда. 3) Для объявлений: создайте канал, добавьте бота администратором и впишите @имя канала. После этого у всех в кабинете появится кнопка «Подключить Telegram».",
+  tgToken: "Токен бота от @BotFather (123456:ABC…)", tgChannel: "Канал для объявлений, например @hgu_math (необязательно)", tgBot: "Бот %1 подключён · пользователей: %2",
+  scDl: "Скачать (Excel)", scUp: "Загрузить из Excel (CSV)", scReset: "Вернуть встроенное",
+  scHint: "Скачайте таблицу, исправьте в Excel (столбцы: День, Пара, Время, Группы, Предмет, Тип, Аудитория, Преподаватель), сохраните как CSV и загрузите. Или правьте занятия группы ниже. Не забудьте «Сохранить».",
+  scEdit: "Занятия группы", scSave: "Сохранить расписание", scSync: "Обновить предметы всех групп", scInfo: "Групп: %1, занятий: %2.", scSaved: "Сохранено в базе: %.", scBuiltIn: "Сейчас используется встроенное в сайт расписание.",
+  scDirty: "Есть несохранённые изменения.", scAdd: "Добавить занятие", scErrDay: "непонятный день", scErrPair: "неверный номер пары", scErrGrp: "нет группы или предмета",
+  scErrNone: "В файле не найдено ни одного занятия.", scUpQ: "Заменить расписание: занятий %1, групп %2. %3", scSkip: "Пропущено строк с ошибками: %.", scDone: "Готово.",
+  scResetQ: "Вернуть встроенное в сайт расписание? Сохранённое в базе будет удалено.", scSyncDirty: "Есть несохранённые изменения — предметы обновятся по сохранённому расписанию. Продолжить?",
+  scSynced: "Групп обработано: %1, новых предметов: %2.",
+  mjT: "Старый журнал хранится только в этом браузере", mjHint: "Здесь найдено предметов с баллами: %. Если почистить браузер или сменить телефон — они пропадут. Перенесите их в «Мои предметы»: баллы и «н» попадут в общую базу (уже поставленные там баллы не перезаписываются).",
+  mjBtn: "Перенести в «Мои предметы»", mjBusy: "Переношу: %…", mjDone: "Перенесено: предметов %1, баллов %2, пропусков %3.", mjErr: "Не удалось записать: % (например, рубеж ещё не открыт).",
+  mjNoSubj: "Нет в базе или не ваш предмет", mjNoStud: "Не найдены студенты",
   atS: { p: "✓", a: "Н", l: "О", e: "У" }, atL: { p: "был", a: "нб — не был", l: "опоздал", e: "уважительная причина" }, atT: "Посещаемость", atAll: "Все остальные были",
   atHint: "✓ — был, Н — не был, О — опоздал, У — уважительная причина. Нажмите ещё раз, чтобы снять отметку. Дневной балл сохраняется сразу.",
   pairS: "пара", ljBtn: "Журнал занятия", needSql7: "Запустите в Supabase файл supabase-update-7 (части 1–2).",
@@ -112,7 +138,7 @@ ru: {
   noNames: "Впишите хотя бы одно ФИО.", grpNeed: "Укажите группу.", site: "Сайт",
   grpHint: "Наберите или вставьте ФИО — можно из сообщения, документа или таблицы. Логины и пароли появятся сами; после создания скачайте таблицу и раздайте студентам.",
   lbl: { image: "📷 Фото", video: "🎥 Видео", audio: "🎤 Голосовое", file: "📎 Файл" },
-  sec: { home: "Главная", today: "Сегодня", search: "Поиск", history: "История", depts: "Кафедры", schedule: "Расписание", rooms: "Аудитории", calc: "Калькулятор баллов", journal: "Журнал преподавателя", dean: "Деканат", news: "Новости", apply: "Абитуриенту", scores: "Баллы студентов", ann: "Объявления", mat: "Материалы", chat: "Чат", subj: "Мои предметы (баллы)" }
+  sec: { home: "Главная", today: "Сегодня", search: "Поиск", history: "История", depts: "Кафедры", schedule: "Расписание", rooms: "Аудитории", calc: "Калькулятор баллов", journal: "Журнал преподавателя (старый, хранится в браузере)", dean: "Деканат", news: "Новости", apply: "Абитуриенту", scores: "Баллы студентов (старая публикация)", ann: "Объявления", mat: "Материалы", chat: "Чат", subj: "Мои предметы (баллы)" }
 },
 tj: {
   ann: "Эълонҳо", mat: "Маводҳо", chat: "Чат", login: "Ворид шудан", cab: "Кабинет", subj: "Фанҳои ман", admin: "Админ",
@@ -162,6 +188,32 @@ tj: {
   attach: "Акс ё видео", voice: "Паёми овозӣ", rec: "Сабт", cancel: "Бекор", sending: "Фиристода мешавад…",
   noRec: "Ин браузер овозро сабт карда наметавонад.", noMic: "Ба микрофон дастрасӣ нест. Онро дар танзимоти браузер иҷозат диҳед.",
   needSql3: "Барои захираи ихтисос дар Supabase файли supabase-update-3.sql-ро иҷро кунед.",
+  dayL: "Рӯз", needSql8: "Дар Supabase файли supabase-update-8-ро (қисмҳои 1–3) иҷро кунед.",
+  tsT: "Тестҳои онлайн", tsNew: "Тести нав", tsEdit: "Тағйири тест", tsQ: "Саволҳо", tsDone: "Супориданд", tsPub: "нашр шудааст", tsDraft: "сиёҳнавис — донишҷӯён намебинанд",
+  tsUntil: "то", tsNone: "Ҳоло тест нест.", tsMin: "Дақиқа барои тест", tsMinS: "дақ", tsOpen: "Кушода аз", tsClose: "Пӯшида дар",
+  tsDay: "Натиҷаро ҳамчун баҳои рӯзона барои рӯз сабт кардан (ихтиёрӣ)", tsDayHint: "Натиҷа ба баҳои 0–10 табдил ёфта, дар ҷадвали баҳоҳо барои ҳамин рӯз пайдо мешавад.",
+  tsOne: "Як ҷавоб", tsMany: "Якчанд ҷавоб", tsText: "Ҷавоб бо калима", tsPubQ: "Нашр кардан — донишҷӯёни гурӯҳ тестро мебинанд", tsAns: "Ҷавобҳои дуруст бо ;",
+  tsRight: "Ҷавоби дуруст", tsOpt: "вариант", tsQText: "Матни савол", tsPts: "Балл барои савол",
+  tsOneH: "Як варианти дурустро қайд кунед.", tsManyH: "Ҳамаи вариантҳои дурустро қайд кунед.", tsTextH: "Ҷавоб ҳисоб мешавад, агар ба яке аз вариантҳо мувофиқ бошад (бе фарқи ҳарфи калон).",
+  tsNoQ: "Ақаллан як савол илова кунед.", tsBadQ: "Ҳар савол бояд матн, ақаллан ду вариант ва ҷавоби дурусти қайдшуда дошта бошад.",
+  tsGoing: "супорида истодааст", tsScore: "Натиҷа", tsMy: "Тестҳои ман", tsCont: "Идома додан", tsStart: "Оғози тест", tsFrom: "кушода мешавад", tsClosed: "пӯшида",
+  tsSubmit: "Супоридани тест", tsLater: "Баъдтар идома додан", tsSubmitQ: "Тест супорида шавад? Баъд ҷавобҳоро иваз кардан мумкин нест.",
+  tgOn: "Огоҳиҳо дар Telegram пайваст шудаанд: баҳоҳои нав, имтиҳонҳо ва паёмҳои гурӯҳҳои чат.", tgTest: "Санҷидан", tgOff: "Хомӯш кардан",
+  tgWhy: "Баҳоҳои нав, имтиҳонҳо ва паёмҳои гурӯҳҳои чатро дар Telegram гиред.", tgLink: "Пайваст кардани Telegram",
+  tgSteps: "Бот кушода мешавад — дар он «Start»-ро пахш кунед, баъд ба ин ҷо баргашта «Санҷидан»-ро пахш кунед.", tgOpen: "Кушодани бот", tgCheck: "Санҷидан",
+  tgNotYet: "Пахши «Start» ҳоло намоён нест. Онро дар бот пахш карда, боз санҷед.", tgSent: "Фиристода шуд — Telegram-ро санҷед.",
+  tgAdmHint: "1) Дар Telegram @BotFather → /newbot → токен гиред. 2) Токенро ба ин ҷо гузоред. 3) Барои эълонҳо: канал созед, ботро маъмури он кунед ва @номи каналро нависед. Баъд дар кабинети ҳама тугмаи «Пайваст кардани Telegram» пайдо мешавад.",
+  tgToken: "Токени бот аз @BotFather (123456:ABC…)", tgChannel: "Канал барои эълонҳо, масалан @hgu_math (ихтиёрӣ)", tgBot: "Боти %1 пайваст аст · корбарон: %2",
+  scDl: "Зеркашӣ (Excel)", scUp: "Боркунӣ аз Excel (CSV)", scReset: "Баргардондани ҷадвали дохилӣ",
+  scHint: "Ҷадвалро зеркашӣ кунед, дар Excel ислоҳ кунед (сутунҳо: Рӯз, Ҷуфт, Вақт, Гурӯҳҳо, Фан, Навъ, Синф, Омӯзгор), ҳамчун CSV захира карда бор кунед. Ё дарсҳои гурӯҳро дар поён ислоҳ кунед. «Захира»-ро фаромӯш накунед.",
+  scEdit: "Дарсҳои гурӯҳ", scSave: "Захираи ҷадвал", scSync: "Навсозии фанҳои ҳамаи гурӯҳҳо", scInfo: "Гурӯҳҳо: %1, дарсҳо: %2.", scSaved: "Дар база захира шуд: %.", scBuiltIn: "Ҳоло ҷадвали дохилии сомона истифода мешавад.",
+  scDirty: "Тағйироти захиранашуда ҳаст.", scAdd: "Илова кардани дарс", scErrDay: "рӯз нофаҳмо", scErrPair: "рақами ҷуфт нодуруст", scErrGrp: "гурӯҳ ё фан нест",
+  scErrNone: "Дар файл ягон дарс ёфт нашуд.", scUpQ: "Ҷадвал иваз карда шавад: дарсҳо %1, гурӯҳҳо %2. %3", scSkip: "Сатрҳои хатодор гузаронида шуданд: %.", scDone: "Тайёр.",
+  scResetQ: "Ҷадвали дохилии сомона баргардонида шавад? Ҷадвали захирашуда нест мешавад.", scSyncDirty: "Тағйироти захиранашуда ҳаст — фанҳо аз рӯи ҷадвали захирашуда нав мешаванд. Идома диҳем?",
+  scSynced: "Гурӯҳҳо: %1, фанҳои нав: %2.",
+  mjT: "Журнали кӯҳна танҳо дар ҳамин браузер нигоҳ дошта мешавад", mjHint: "Дар ин ҷо фанҳо бо баҳо ёфт шуданд: %. Агар браузерро тоза кунед ё телефонро иваз кунед — онҳо гум мешаванд. Онҳоро ба «Фанҳои ман» гузаронед: баҳоҳо ва «н» ба базаи умумӣ мегузаранд (баҳоҳои мавҷуда иваз намешаванд).",
+  mjBtn: "Гузаронидан ба «Фанҳои ман»", mjBusy: "Гузаронида мешавад: %…", mjDone: "Гузаронида шуд: фанҳо %1, баҳоҳо %2, ғоибҳо %3.", mjErr: "Сабт нашуд: % (масалан, рубеж ҳоло кушода нест).",
+  mjNoSubj: "Дар база нест ё фани шумо нест", mjNoStud: "Донишҷӯён ёфт нашуданд",
   atS: { p: "✓", a: "Н", l: "Д", e: "С" }, atL: { p: "ҳозир", a: "ғоиб", l: "дер омад", e: "сабаби узрнок" }, atT: "Давомот", atAll: "Боқимонда ҳама ҳозир",
   atHint: "✓ — ҳозир, Н — ғоиб, Д — дер омад, С — сабаби узрнок. Барои бекор кардан боз пахш кунед. Баҳои рӯзона фавран захира мешавад.",
   pairS: "ҷуфт", ljBtn: "Журнали дарс", needSql7: "Дар Supabase файли supabase-update-7-ро (қисмҳои 1–2) иҷро кунед.",
@@ -212,7 +264,7 @@ tj: {
   noNames: "Ақаллан як ному насабро нависед.", grpNeed: "Гурӯҳро нишон диҳед.", site: "Сомона",
   grpHint: "Ному насабҳоро нависед ё гузоред — аз паём, ҳуҷҷат ё ҷадвал. Логин ва парол худкор пайдо мешаванд; пас аз сохтан ҷадвалро зеркашӣ карда ба донишҷӯён диҳед.",
   lbl: { image: "📷 Акс", video: "🎥 Видео", audio: "🎤 Паёми овозӣ", file: "📎 Файл" },
-  sec: { home: "Асосӣ", today: "Имрӯз", search: "Ҷустуҷӯ", history: "Таърих", depts: "Кафедраҳо", schedule: "Ҷадвал", rooms: "Аудиторияҳо", calc: "Ҳисобкунаки баҳо", journal: "Журнали омӯзгор", dean: "Деканат", news: "Хабарҳо", apply: "Ба довталаб", scores: "Баҳоҳои донишҷӯён", ann: "Эълонҳо", mat: "Маводҳо", chat: "Чат", subj: "Фанҳои ман (баҳоҳо)" }
+  sec: { home: "Асосӣ", today: "Имрӯз", search: "Ҷустуҷӯ", history: "Таърих", depts: "Кафедраҳо", schedule: "Ҷадвал", rooms: "Аудиторияҳо", calc: "Ҳисобкунаки баҳо", journal: "Журнали омӯзгор (кӯҳна, дар браузер)", dean: "Деканат", news: "Хабарҳо", apply: "Ба довталаб", scores: "Баҳоҳои донишҷӯён (нашри кӯҳна)", ann: "Эълонҳо", mat: "Маводҳо", chat: "Чат", subj: "Фанҳои ман (баҳоҳо)" }
 }};
 function t(k) { var d = S[X.lang()] || S.ru; return d[k] !== undefined ? d[k] : S.ru[k]; }
 function e(s) { return s == null ? "" : X.ea(s); }
@@ -280,6 +332,8 @@ css.textContent =
 ".cl-m .bb audio{display:block;width:260px;max-width:100%;margin:2px 0 4px}.cl-m .bb a{color:var(--accent)}" +
 ".cl-ut select,#stbl select{max-width:190px}.cl-ut td,#stbl td{white-space:nowrap}" +
 ".cl-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px;position:sticky;top:56px;z-index:5;background:var(--bg);padding:6px 0}.cl-tabs .cl-b.on{background:var(--accent);border-color:var(--accent);color:#fff}" +
+".lj-h{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);padding:4px 0}.lj-row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}" +
+".lj-n{flex:1 1 150px;font-weight:600}.lj-c{display:flex;gap:6px;align-items:center}.lj-c input{width:64px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);text-align:center;font-size:16px}.lj-c input.sv{border-color:#047857}.lj-c input.er{border-color:#be123c}" +
 ".at-b{min-width:40px;padding:6px 8px}.at-b.on.p{background:#047857;border-color:#047857;color:#fff}.at-b.on.a{background:#be123c;border-color:#be123c;color:#fff}.at-b.on.l{background:#b45309;border-color:#b45309;color:#fff}.at-b.on.e{background:#475569;border-color:#475569;color:#fff}" +
 ".cl-big{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:99;cursor:zoom-out}.cl-big img{max-width:96vw;max-height:94vh}";
 document.head.appendChild(css);
@@ -318,7 +372,7 @@ function fetchAll(mk, size) {
 // то же, но в виде { data, error }, как обычный ответ Supabase
 function allRows(mk) { return fetchAll(mk).then(function (d) { return { data: d, error: null }; }, function (err) { return { data: null, error: err }; }); }
 function loadSettings() {
-  return sb.from("mf_settings").select("*").then(function (r) {
+  return sb.from("mf_settings").select("*").neq("key", "schedule").then(function (r) {
     SET.ok = !r.error; SET.perms = null; SET.sem = null; SET.specs = null;
     (r.data || []).forEach(function (x) {
       if (x.key === "perms") SET.perms = x.value;
@@ -333,7 +387,7 @@ function loadMe() {
   return sb.auth.getSession().then(function (r) {
     var s = r.data && r.data.session; USER = s ? s.user : null;
     if (!USER) { ME = null; return; }
-    return Promise.all([sb.from("profiles").select("*").eq("id", USER.id).maybeSingle(), loadSettings()]).then(function (rs) {
+    return Promise.all([sb.from("profiles").select("*").eq("id", USER.id).maybeSingle(), loadSettings(), loadSchedule()]).then(function (rs) {
       ME = rs[0].data || null; MFA_NEED = false;
       if (ME && ME.blocked) { ME = null; USER = null; return sb.auth.signOut(); }
       rememberGroup();
@@ -414,6 +468,7 @@ function gate(needMember) {
   return true;
 }
 function bind(r) {
+  if (r === "journal") setTimeout(journalBanner, 0);
   if (r === "today" && isMember()) {
     var mn = document.querySelector("#app main"), hh = mn && mn.querySelector(".ctl");
     if (hh && !$("mytd2")) { hh.insertAdjacentHTML("beforebegin", '<div id="mytd2"></div>'); todayCard($("mytd2")); }
@@ -469,10 +524,10 @@ function loginV() {
     (ME.dept ? ' · ' + e(deptName(ME.dept)) : '') + (ME.grp ? ' · ' + e(t("grp")) + ' ' + e(ME.grp) : '') + '</p>' + (ME.spec ? '<p>' + e(t("spec")) + ': ' + e(ME.spec) + '</p>' : '') +
     (ME.role === "pending" ? '<p style="margin-top:10px;color:var(--text)">' + e(t("pending")) + '</p>' : '') +
     '<div class="cl-act">' + ((isTeacher() || isAdmin()) ? '<a class="cl-b" href="#subj">' + e(t("subj")) + '</a>' : '') + (isAdmin() ? '<a class="cl-b" href="#admin">' + e(t("admin")) + '</a>' : '') +
-    '<button class="cl-b dng" id="bout">' + e(t("out")) + '</button></div></div>' + '<div id="mytd" style="margin-top:14px"></div><div id="myex"></div>' + (isAdmin() ? '<div id="mfac"></div>' : '') + '<div id="myg"></div>';
+    '<button class="cl-b dng" id="bout">' + e(t("out")) + '</button></div></div>' + '<div id="mytd" style="margin-top:14px"></div><div id="myex"></div><div id="mytst"></div><div id="mytg"></div>' + (isAdmin() ? '<div id="mfac"></div>' : '') + '<div id="myg"></div>';
   v.innerHTML = h;
   if ($("mfac")) mfaCard($("mfac"));
-  if (isMember()) { todayCard($("mytd")); (ME.role === "student" ? Promise.resolve() : subjCache().catch(function () {})).then(function () { if ($("myex")) myExams($("myex")); }); }
+  if (isMember()) { tgCard($("mytg")); if (ME.role === "student") myTests($("mytst")); todayCard($("mytd")); (ME.role === "student" ? Promise.resolve() : subjCache().catch(function () {})).then(function () { if ($("myex")) myExams($("myex")); }); }
   $("bout").onclick = function () { sb.auth.signOut().then(function () { USER = ME = null; X.render(); }); };
   if (isMember()) myGrades();
 }
@@ -672,7 +727,7 @@ function subjBody(s) {
   var b = $("sbody");
   b.innerHTML = '<form class="card cl-f" id="fsy"><h3>' + e(t("syl")) + '</h3><textarea name="y" maxlength="20000" style="min-height:160px">' + e(s.syllabus) + '</textarea><button class="btn2">' + e(t("save")) + '</button><p class="cl-msg" id="msy"></p></form>' +
     '<h2>' + e(t("studs")) + '</h2><div class="card"><div class="cl-f"><div class="row" style="gap:8px"><input class="cl-in" id="sgf" placeholder="' + e(t("grF")) + '" style="flex:1 1 140px"><select class="cl-in" id="sadd" style="flex:3 1 220px"></select><button class="cl-b pri" id="badd">' + e(t("addSt")) + '</button></div></div><div id="slst" style="margin-top:10px"></div></div>' +
-    '<h2>' + e(t("grades")) + '</h2><p class="sub">' + e(t("grHint")) + '</p><div class="row" style="gap:8px;margin-bottom:10px"><input type="date" class="cl-in" id="wkd" value="' + today() + '" style="width:auto"><button class="cl-b pri" id="bwk">' + e(t("day")) + '</button><button class="cl-b" id="bved">⬇ ' + e(t("vedBtn")) + '</button><button class="cl-b" id="blg">🕘 ' + e(t("logBtnS")) + '</button></div><div class="row" style="gap:8px;margin:-2px 0 10px"><select class="cl-in" id="wks" style="width:auto"></select><button class="cl-b pri" id="blj">📋 ' + e(t("ljBtn")) + '</button></div><p class="sub" id="semi"></p><div class="jt cl-tbl" id="gtbl"></div>';
+    '<h2>' + e(t("grades")) + '</h2><p class="sub">' + e(t("grHint")) + '</p><div class="row" style="gap:8px;margin-bottom:10px"><input type="date" class="cl-in" id="wkd" value="' + today() + '" style="width:auto"><button class="cl-b pri" id="bwk">' + e(t("day")) + '</button><button class="cl-b" id="bved">⬇ ' + e(t("vedBtn")) + '</button><button class="cl-b" id="blg">🕘 ' + e(t("logBtnS")) + '</button></div><div class="row" style="gap:8px;margin:-2px 0 10px"><select class="cl-in" id="wks" style="width:auto"></select><button class="cl-b pri" id="blj">📋 ' + e(t("ljBtn")) + '</button></div><p class="sub" id="semi"></p><div class="jt cl-tbl" id="gtbl"></div><div id="tsec" style="margin-top:18px"></div>';
   $("fsy").onsubmit = function (ev) {
     ev.preventDefault();
     sb.from("subjects").update({ syllabus: ev.target.y.value }).eq("id", s.id).then(function (r) { r.error ? fail($("msy"), r.error) : (s.syllabus = ev.target.y.value, msg($("msy"), t("saved"))); });
@@ -752,6 +807,7 @@ function subjBody(s) {
   function slotsFor() { var ls = lessonSlots(s, dowOf($("wkd").value || today())); $("wks").innerHTML = slotOpts(ls.length ? ls[0] : 0); }
   $("wkd").addEventListener("change", slotsFor); slotsFor();
   $("blj").onclick = function () { lessonDlg(s, $("wkd").value || today(), +$("wks").value, load); };
+  testsSection(s, $("tsec"));
   $("blg").onclick = function () { loadPeople().then(function () { gradeLogDlg(s.id, s.name + (s.grp ? " · " + s.grp : "")); }); };
   $("bwk").onclick = function () { var d = $("wkd").value; if (d && EXTRA.indexOf(d) < 0) { EXTRA.push(d); load(); } };
   load();
@@ -1670,7 +1726,7 @@ function adminV() {
       '<h2>' + e(t("stT")) + '</h2><div class="card cl-f"><div id="stinfo"><p class="sub">' + e(t("loading")) + '</p></div>' +
       '<div class="row" style="gap:8px;align-items:center">' + e(t("clOlder")) + ' <select class="cl-in" id="clm" style="width:auto"><option value="3">3</option><option value="6" selected>6</option><option value="12">12</option></select> ' + e(t("months")) +
       ' <button type="button" class="cl-b dng" id="bcl">🗑 ' + e(t("clBtn")) + '</button></div><p class="cl-note">' + e(t("vidMax")) + '</p><p class="cl-msg" id="mcl"></p></div>' +
-      '<h2>' + e(t("logT")) + '</h2><div class="card cl-f"><p class="cl-note">' + e(t("logHint")) + '</p><div class="cl-act"><button type="button" class="cl-b pri" id="blog">🕘 ' + e(t("logBtn")) + '</button></div></div>';
+      tgAdmin() + '<h2>' + e(t("logT")) + '</h2><div class="card cl-f"><p class="cl-note">' + e(t("logHint")) + '</p><div class="cl-act"><button type="button" class="cl-b pri" id="blog">🕘 ' + e(t("logBtn")) + '</button></div></div>';
     h += '</div><div class="adm-t" data-tab="study">';
     // специальности
     h += '<h2>' + e(t("specs")) + '</h2><p class="sub">' + e(t("specsSub")) + '</p><div class="card cl-f" id="spc">' +
@@ -1707,6 +1763,7 @@ function adminV() {
     $("blog").onclick = function () { loadPeople().then(function () { gradeLogDlg(null); }); };
     storageInfo($("stinfo"));
     bindExams(all, ss);
+    tgAdminBind();
     showTab(ADMTAB);
 
     function vals(tr) {
@@ -1835,12 +1892,12 @@ function lessonDlg(s, day, slot, onClose) {
   function cur() { return { day: $("ldd").value, slot: +$("lds").value }; }
   function row(p) {
     var a = A[p.id] || "", w = W[p.id];
-    return '<tr data-p="' + p.id + '"><td class="nm l">' + e(p.full_name || p.login) + '</td><td style="white-space:nowrap">' +
-      AT_ST.map(function (k) { return '<button type="button" class="cl-b at-b ' + k + (a === k ? " on" : "") + '" data-at="' + k + '" title="' + e(t("atL")[k]) + '">' + e(atLabel(k)) + '</button>'; }).join(" ") +
-      '</td><td><input type="number" min="0" max="10" step="0.5" inputmode="decimal" data-w="1" value="' + (w != null ? w : "") + '" style="width:64px"></td></tr>';
+    return '<div class="lj-row" data-p="' + p.id + '"><div class="lj-n">' + e(p.full_name || p.login) + '</div><div class="lj-c">' +
+      AT_ST.map(function (k) { return '<button type="button" class="cl-b at-b ' + k + (a === k ? " on" : "") + '" data-at="' + k + '" title="' + e(t("atL")[k]) + '">' + e(atLabel(k)) + '</button>'; }).join("") +
+      '<input type="number" min="0" max="10" step="0.5" inputmode="decimal" data-w="1" value="' + (w != null ? w : "") + '" placeholder="0–10" title="' + e(t("dayS")) + '"></div></div>';
   }
   function draw() {
-    $("ldb").innerHTML = ST.length ? '<div class="jt"><table><tr><th class="nm">' + e(t("st")) + '</th><th>' + e(t("atT")) + '</th><th>' + e(t("dayS")) + '</th></tr>' + ST.map(row).join("") + '</table></div>' : '<p class="sub">' + e(t("empty")) + '</p>';
+    $("ldb").innerHTML = ST.length ? '<div class="lj-h"><span>' + e(t("st")) + '</span><span>' + e(t("atT")) + ' · ' + e(t("dayS")) + '</span></div>' + ST.map(row).join("") : '<p class="sub">' + e(t("empty")) + '</p>';
   }
   function load() {
     var c = cur(); msg($("ldm"), t("loading"));
@@ -1865,7 +1922,7 @@ function lessonDlg(s, day, slot, onClose) {
     var b = ev.target.closest ? ev.target.closest("button") : null, d = b ? b.dataset : {};
     if (ev.target === box || d.x) return close();
     if (d.at) {
-      var tr = b.closest("tr"), pid = tr.dataset.p;
+      var tr = b.closest("[data-p]"), pid = tr.dataset.p;
       setAt(pid, d.at).then(function () { tr.outerHTML = row(ST.filter(function (p) { return p.id === pid; })[0]); msg($("ldm"), ""); }, function (err) { msg($("ldm"), errText(err), true); });
     }
     if (b && b.id === "lall") {
@@ -1878,7 +1935,7 @@ function lessonDlg(s, day, slot, onClose) {
     var el = ev.target;
     if (el.id === "ldd" || el.id === "lds") return load();
     if (!el.dataset || !el.dataset.w) return;
-    var pid = el.closest("tr").dataset.p, c = cur(), raw = el.value.trim(), val = raw === "" ? null : +raw;
+    var pid = el.closest("[data-p]").dataset.p, c = cur(), raw = el.value.trim(), val = raw === "" ? null : +raw;
     el.className = "";
     if (val != null && (isNaN(val) || val < 0 || val > 10)) { el.className = "er"; return; }
     var row0 = { subject_id: s.id, student_id: pid, kind: "w", day: c.day };
@@ -2058,6 +2115,391 @@ ADM_TABS.splice(2, 0, ["stats", "📊", "tabStats"]);
 ADM_EXTRA.push(function () { return '<div class="adm-t" data-tab="stats" hidden><h2>' + e(t("tabStats")) + '</h2><div id="dash"></div></div>'; });
 ADM_BIND.push(function (tb, all, ss) { if (tb === "stats" && $("dash") && !$("dash").dataset.done) { $("dash").dataset.done = "1"; dashLoad($("dash"), all, ss); } });
 
+/* ---------- онлайн-тесты ---------- */
+function testsSection(s, el) {
+  el.innerHTML = '<h2>📝 ' + e(t("tsT")) + '</h2><div class="cl-act"><button type="button" class="cl-b pri" id="btnew">➕ ' + e(t("tsNew")) + '</button></div><div id="tslist"><p class="sub">' + e(t("loading")) + '</p></div>';
+  function list() {
+    Promise.all([sb.from("mf_tests").select("*").eq("subject_id", s.id).order("id", { ascending: false }), sb.from("mf_test_attempts").select("test_id, score, max, finished_at")]).then(function (rs) {
+      if (rs[0].error) { $("tslist").innerHTML = '<p class="sub">' + e(needSql(rs[0].error) ? t("needSql8") : errText(rs[0].error)) + '</p>'; return; }
+      var TS = rs[0].data || [], AT = rs[1].data || [];
+      $("tslist").innerHTML = TS.length ? '<div class="jt"><table><tr><th class="nm">' + e(t("title")) + '</th><th>' + e(t("tsQ")) + '</th><th>' + e(t("tsDone")) + '</th><th>' + e(t("dAvg")) + '</th><th></th></tr>' +
+        TS.map(function (x) {
+          var a = AT.filter(function (y) { return y.test_id === x.id && y.finished_at; }), avg = a.length ? Math.round(a.reduce(function (m, y) { return m + (y.max ? y.score / y.max * 100 : 0); }, 0) / a.length) + "%" : "—";
+          return '<tr data-t="' + x.id + '"><td class="nm l"><b>' + e(x.title) + '</b><div class="sub">' + e(x.published ? t("tsPub") : t("tsDraft")) + (x.closes_at ? ' · ' + e(t("tsUntil")) + ' ' + e(fdt(x.closes_at)) : '') + '</div></td><td>' + (x.questions || []).length + '</td><td>' + a.length + '</td><td>' + avg + '</td>' +
+            '<td style="white-space:nowrap"><button type="button" class="cl-b" data-te="1">✎</button> <button type="button" class="cl-b" data-tr="1">📊</button> <button type="button" class="cl-b dng" data-td="1">✕</button></td></tr>';
+        }).join("") + '</table></div>' : '<p class="sub">' + e(t("tsNone")) + '</p>';
+      $("tslist").onclick = function (ev) {
+        var b = ev.target.closest && ev.target.closest("button"); if (!b) return;
+        var x = TS.filter(function (y) { return String(y.id) === b.closest("tr").dataset.t; })[0]; if (!x) return;
+        if (b.dataset.te) testEditor(s, x, list);
+        if (b.dataset.tr) testResults(x);
+        if (b.dataset.td && confirm(t("delQ"))) sb.from("mf_tests").delete().eq("id", x.id).then(list);
+      };
+    });
+  }
+  $("btnew").onclick = function () { testEditor(s, null, list); };
+  list();
+}
+function dtLocal(iso) { if (!iso) return ""; var d = new Date(iso); return ymd(d) + "T" + ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2); }
+function testEditor(s, x, done) {
+  var Q = x ? JSON.parse(JSON.stringify(x.questions || [])) : [];
+  var box = document.createElement("div"); box.className = "mdl";
+  box.innerHTML = '<form class="card cl-f" style="max-width:720px;width:100%;max-height:92vh;overflow:auto" id="tef"><h3>📝 ' + e(x ? t("tsEdit") : t("tsNew")) + '</h3>' +
+    '<input class="cl-in" name="ti" placeholder="' + e(t("title")) + '" maxlength="200" required value="' + e(x ? x.title : "") + '">' +
+    '<div class="row" style="gap:8px;flex-wrap:wrap"><label>' + e(t("tsMin")) + '<input class="cl-in" type="number" name="mi" min="1" max="300" value="' + e(x && x.minutes ? x.minutes : 30) + '" style="width:90px"></label>' +
+    '<label>' + e(t("tsOpen")) + '<input class="cl-in" type="datetime-local" name="op" value="' + e(x ? dtLocal(x.opens_at) : "") + '"></label>' +
+    '<label>' + e(t("tsClose")) + '<input class="cl-in" type="datetime-local" name="cl" value="' + e(x ? dtLocal(x.closes_at) : "") + '"></label></div>' +
+    '<label>' + e(t("tsDay")) + '<input class="cl-in" type="date" name="gd" value="' + e(x && x.grade_day ? x.grade_day : "") + '" style="width:auto"></label><p class="cl-note">' + e(t("tsDayHint")) + '</p>' +
+    '<div id="teq"></div><div class="cl-act"><button type="button" class="cl-b" data-add="one">+ ' + e(t("tsOne")) + '</button><button type="button" class="cl-b" data-add="many">+ ' + e(t("tsMany")) + '</button><button type="button" class="cl-b" data-add="text">+ ' + e(t("tsText")) + '</button></div>' +
+    '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="pu"' + (x && x.published ? " checked" : "") + '> ' + e(t("tsPubQ")) + '</label>' +
+    '<div class="cl-act"><button class="btn2" style="margin:0">' + e(t("save")) + '</button><button type="button" class="cl-b" data-x="1">' + e(t("close")) + '</button></div><p class="cl-msg" id="tem"></p></form>';
+  document.body.appendChild(box);
+  var f = $("tef");
+  function draw() {
+    $("teq").innerHTML = Q.map(function (q, i) {
+      var opts = q.t === "text" ? '<input class="cl-in" data-ans="' + i + '" placeholder="' + e(t("tsAns")) + '" value="' + e((q.a || []).join("; ")) + '">' :
+        (q.o || []).map(function (o, j) { var on = (q.a || []).indexOf(j) > -1; return '<div class="row" style="gap:6px;flex-wrap:nowrap;align-items:center"><input type="' + (q.t === "many" ? "checkbox" : "radio") + '" name="c' + i + '" data-ok="' + i + '|' + j + '"' + (on ? " checked" : "") + ' title="' + e(t("tsRight")) + '"><input class="cl-in" data-opt="' + i + '|' + j + '" value="' + e(o) + '" style="flex:1"><button type="button" class="cl-b" data-od="' + i + '|' + j + '">✕</button></div>'; }).join("") +
+        '<button type="button" class="cl-b" data-oa="' + i + '">+ ' + e(t("tsOpt")) + '</button>';
+      return '<div class="card" style="margin:8px 0"><div class="row" style="gap:6px;flex-wrap:nowrap;align-items:center"><b>' + (i + 1) + '.</b><input class="cl-in" data-q="' + i + '" value="' + e(q.q || "") + '" placeholder="' + e(t("tsQText")) + '" style="flex:1">' +
+        '<input class="cl-in" type="number" min="0" step="0.5" data-p="' + i + '" value="' + e(q.p == null ? 1 : q.p) + '" title="' + e(t("tsPts")) + '" style="width:64px"><button type="button" class="cl-b dng" data-qd="' + i + '">✕</button></div>' +
+        '<p class="cl-note">' + e(q.t === "one" ? t("tsOneH") : q.t === "many" ? t("tsManyH") : t("tsTextH")) + '</p>' + opts + '</div>';
+    }).join("");
+  }
+  function sync() {
+    [].forEach.call(box.querySelectorAll("[data-q]"), function (el) { Q[+el.dataset.q].q = el.value; });
+    [].forEach.call(box.querySelectorAll("[data-p]"), function (el) { Q[+el.dataset.p].p = +el.value || 0; });
+    [].forEach.call(box.querySelectorAll("[data-opt]"), function (el) { var a = el.dataset.opt.split("|"); Q[+a[0]].o[+a[1]] = el.value; });
+    [].forEach.call(box.querySelectorAll("[data-ans]"), function (el) { Q[+el.dataset.ans].a = el.value.split(";").map(function (v) { return v.trim(); }).filter(Boolean); });
+    Q.forEach(function (q, i) { if (q.t !== "text") { q.a = []; [].forEach.call(box.querySelectorAll('[data-ok^="' + i + '|"]'), function (el) { if (el.checked) q.a.push(+el.dataset.ok.split("|")[1]); }); } });
+  }
+  box.onclick = function (ev) {
+    var b = ev.target.closest ? ev.target.closest("button") : null, d = b ? b.dataset : {};
+    if (ev.target === box || d.x) return box.remove();
+    if (!b) return;
+    if (d.add || d.qd || d.oa || d.od) sync();
+    if (d.add) Q.push(d.add === "text" ? { q: "", t: "text", a: [], p: 1 } : { q: "", t: d.add, o: ["", ""], a: [], p: 1 });
+    if (d.qd) Q.splice(+d.qd, 1);
+    if (d.oa) Q[+d.oa].o.push("");
+    if (d.od) { var a = d.od.split("|"), q = Q[+a[0]]; q.o.splice(+a[1], 1); q.a = (q.a || []).filter(function (k) { return k !== +a[1]; }).map(function (k) { return k > +a[1] ? k - 1 : k; }); }
+    if (d.add || d.qd || d.oa || d.od) draw();
+  };
+  f.onsubmit = function (ev) {
+    ev.preventDefault(); sync();
+    var bad = Q.filter(function (q) { return !String(q.q || "").trim() || (q.t === "text" ? !(q.a || []).length : (q.o || []).filter(function (o) { return String(o).trim(); }).length < 2 || !(q.a || []).length); });
+    if (!Q.length) return msg($("tem"), t("tsNoQ"), true);
+    if (bad.length) return msg($("tem"), t("tsBadQ"), true);
+    var row = { subject_id: s.id, title: f.ti.value.trim(), questions: Q, minutes: +f.mi.value || null, opens_at: f.op.value ? new Date(f.op.value).toISOString() : null, closes_at: f.cl.value ? new Date(f.cl.value).toISOString() : null, grade_day: f.gd.value || null, published: f.pu.checked };
+    (x ? sb.from("mf_tests").update(row).eq("id", x.id) : sb.from("mf_tests").insert(row)).then(function (r) {
+      if (r.error) return msg($("tem"), needSql(r.error) ? t("needSql8") : errText(r.error), true);
+      box.remove(); if (done) done();
+    });
+  };
+  draw();
+}
+function testResults(x) {
+  var box = document.createElement("div"); box.className = "mdl";
+  box.innerHTML = '<div class="card cl-f" style="max-width:640px;width:100%;max-height:92vh;overflow:auto"><h3>📊 ' + e(x.title) + '</h3><div id="trb"><p class="sub">' + e(t("loading")) + '</p></div><div class="cl-act"><button type="button" class="cl-b pri" id="trcsv">⬇ ' + e(t("dlCsv")) + '</button><button type="button" class="btn2" style="margin:0" data-x="1">' + e(t("close")) + '</button></div></div>';
+  document.body.appendChild(box);
+  box.onclick = function (ev) { if (ev.target === box || (ev.target.dataset && ev.target.dataset.x)) box.remove(); };
+  Promise.all([sb.from("mf_test_attempts").select("*").eq("test_id", x.id), sb.from("enrollments").select("student_id, profiles(id, full_name, login, grp)").eq("subject_id", x.subject_id)]).then(function (rs) {
+    var A = {}; (rs[0].data || []).forEach(function (a) { A[a.student_id] = a; });
+    var st = (rs[1].data || []).map(function (y) { return y.profiles; }).filter(Boolean).sort(function (a, b) { return (a.full_name || "").localeCompare(b.full_name || ""); });
+    var rows = st.map(function (p) { var a = A[p.id]; return [p.full_name || p.login, a && a.finished_at ? a.score + " / " + a.max : a ? t("tsGoing") : "—", a && a.finished_at ? ftime(a.finished_at) : ""]; });
+    $("trb").innerHTML = '<div class="jt"><table><tr><th class="nm">' + e(t("st")) + '</th><th>' + e(t("tsScore")) + '</th><th>' + e(t("dateL")) + '</th></tr>' + rows.map(function (r) { return '<tr><td class="nm l">' + e(r[0]) + '</td><td>' + e(r[1]) + '</td><td>' + e(r[2]) + '</td></tr>'; }).join("") + '</table></div>';
+    $("trcsv").onclick = function () { csvDl([[x.title], [], [t("st"), t("tsScore"), t("dateL")]].concat(rows), "test-" + fileSafe(x.title) + ".csv"); };
+  });
+}
+// студент: доступные тесты в кабинете
+function myTests(el) {
+  sb.rpc("mf_my_tests").then(function (r) {
+    if (r.error || !r.data || !r.data.length) { el.innerHTML = ""; return; }
+    var now = new Date();
+    el.innerHTML = '<div class="card" style="margin-top:14px"><h3>📝 ' + e(t("tsMy")) + '</h3>' + r.data.map(function (x) {
+      var open = (!x.opens_at || new Date(x.opens_at) <= now) && (!x.closes_at || new Date(x.closes_at) >= now);
+      var st = x.finished_at ? '<b>' + e(t("tsScore")) + ': ' + x.score + ' / ' + x.max + '</b>' : open ? '<button type="button" class="cl-b pri" data-tgo="' + x.id + '">' + e(x.started_at ? t("tsCont") : t("tsStart")) + '</button>' : '<span class="sub">' + e(x.opens_at && new Date(x.opens_at) > now ? t("tsFrom") + " " + fdt(x.opens_at) : t("tsClosed")) + '</span>';
+      return '<div style="padding:8px 0;border-top:1px solid var(--line)"><b>' + e(x.title) + '</b> · ' + e(x.subject_name) + '<p class="sub" style="margin:2px 0 6px">' + x.n + ' ' + e(t("tsQ").toLowerCase()) + (x.minutes ? ' · ' + x.minutes + ' ' + e(t("tsMinS")) : '') + (x.closes_at ? ' · ' + e(t("tsUntil")) + ' ' + e(fdt(x.closes_at)) : '') + '</p>' + st + '</div>';
+    }).join("") + '</div>';
+    el.onclick = function (ev) { var b = ev.target.closest && ev.target.closest("[data-tgo]"); if (b) takeTest(+b.dataset.tgo, function () { myTests(el); }); };
+  }, function () { el.innerHTML = ""; });
+}
+function takeTest(id, done) {
+  sb.rpc("mf_test_start", { p_test: id }).then(function (r) {
+    if (r.error) return alert(r.error.message);
+    var T = r.data, ans = T.questions.map(function (q) { return q.t === "many" ? [] : null; });
+    var skew = Date.now() - new Date(T.now).getTime(), end = T.minutes ? new Date(T.started_at).getTime() + T.minutes * 60000 + skew : 0;
+    var box = document.createElement("div"); box.className = "mdl";
+    box.innerHTML = '<form class="card cl-f" style="max-width:720px;width:100%;max-height:94vh;overflow:auto" id="ttf"><h3>📝 ' + e(T.title) + '</h3><p class="cl-msg" id="ttm"></p>' +
+      T.questions.map(function (q, i) {
+        return '<div class="card" style="margin:8px 0"><p><b>' + (i + 1) + '.</b> ' + e(q.q) + ' <span class="sub">(' + (q.p == null ? 1 : q.p) + ')</span></p>' +
+          (q.t === "text" ? '<input class="cl-in" data-ti="' + i + '" autocomplete="off">' :
+            (q.o || []).map(function (o, j) { return '<label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="' + (q.t === "many" ? "checkbox" : "radio") + '" name="q' + i + '" data-tq="' + i + '|' + j + '"> ' + e(o) + '</label>'; }).join("")) + '</div>';
+      }).join("") + '<div class="cl-act"><button class="btn2" style="margin:0">' + e(t("tsSubmit")) + '</button><button type="button" class="cl-b" data-x="1">' + e(t("tsLater")) + '</button></div></form>';
+    document.body.appendChild(box);
+    var f = $("ttf"), timer = null, sent = false;
+    function tick() { if (!end) return; var left = Math.max(0, Math.round((end - Date.now()) / 1000)); msg($("ttm"), "⏱ " + Math.floor(left / 60) + ":" + ("0" + left % 60).slice(-2), left < 60); if (!left) submit(); }
+    function collect() {
+      [].forEach.call(box.querySelectorAll("[data-ti]"), function (el) { ans[+el.dataset.ti] = el.value; });
+      T.questions.forEach(function (q, i) { if (q.t === "text") return; var on = [].filter.call(box.querySelectorAll('[data-tq^="' + i + '|"]'), function (el) { return el.checked; }).map(function (el) { return +el.dataset.tq.split("|")[1]; }); ans[i] = q.t === "many" ? on : (on.length ? on[0] : null); });
+    }
+    function submit() {
+      if (sent) return; sent = true; clearInterval(timer); collect();
+      sb.rpc("mf_test_submit", { p_test: id, p_answers: ans }).then(function (r2) {
+        if (r2.error) { sent = false; return msg($("ttm"), r2.error.message, true); }
+        f.innerHTML = '<h3>✓ ' + e(T.title) + '</h3><p style="font-size:22px">' + e(t("tsScore")) + ': <b>' + r2.data.score + ' / ' + r2.data.max + '</b></p><div class="cl-act"><button type="button" class="btn2" style="margin:0" data-x="1">' + e(t("close")) + '</button></div>';
+      });
+    }
+    f.onsubmit = function (ev) { ev.preventDefault(); if (confirm(t("tsSubmitQ"))) submit(); };
+    box.onclick = function (ev) { if (ev.target.dataset && ev.target.dataset.x) { clearInterval(timer); box.remove(); if (done) done(); } };
+    if (end) { tick(); timer = setInterval(tick, 1000); }
+  });
+}
+
+/* ---------- Telegram ---------- */
+function tgCard(el) {
+  sb.rpc("mf_tg_info").then(function (r) {
+    if (r.error || !r.data || !r.data.bot) { el.innerHTML = ""; return; }
+    var I = r.data;
+    el.innerHTML = '<div class="card cl-f" style="margin-top:14px"><h3>🔔 Telegram</h3>' + (I.linked
+      ? '<p>' + e(t("tgOn")) + '</p><div class="cl-act"><button type="button" class="cl-b" id="btgt">' + e(t("tgTest")) + '</button><button type="button" class="cl-b dng" id="btgx">' + e(t("tgOff")) + '</button></div>'
+      : '<p class="cl-note">' + e(t("tgWhy")) + '</p><div class="cl-act"><button type="button" class="cl-b pri" id="btgl">' + e(t("tgLink")) + '</button></div><div id="tgs"></div>') + '<p class="cl-msg" id="mtg"></p></div>';
+    if (I.linked) {
+      $("btgt").onclick = function () { sb.rpc("mf_tg_test").then(function () { msg($("mtg"), t("tgSent")); }); };
+      $("btgx").onclick = function () { sb.from("mf_tg").delete().eq("user_id", ME.id).then(function () { tgCard(el); }); };
+      return;
+    }
+    $("btgl").onclick = function () {
+      sb.rpc("mf_tg_link").then(function (r2) {
+        if (r2.error) return msg($("mtg"), errText(r2.error), true);
+        var url = "https://t.me/" + I.bot + "?start=" + r2.data;
+        $("tgs").innerHTML = '<p class="cl-note">' + e(t("tgSteps")) + '</p><div class="cl-act"><a class="cl-b pri" href="' + e(url) + '" target="_blank" rel="noopener">1. ' + e(t("tgOpen")) + '</a><button type="button" class="cl-b" id="btgc">2. ' + e(t("tgCheck")) + '</button></div>';
+        try { window.open(url, "_blank"); } catch (x) {}
+        $("btgc").onclick = function () {
+          msg($("mtg"), t("loading"));
+          sb.rpc("mf_tg_check").then(function (r3) { if (r3.data) tgCard(el); else msg($("mtg"), t("tgNotYet"), true); });
+        };
+      });
+    };
+  }, function () { el.innerHTML = ""; });
+}
+function tgAdmin() {
+  return '<h2>🔔 Telegram</h2><div class="card cl-f" id="tga"><p class="cl-note">' + e(t("tgAdmHint")) + '</p>' +
+    '<input class="cl-in" id="tgtok" placeholder="' + e(t("tgToken")) + '" autocomplete="off"><input class="cl-in" id="tgch" placeholder="' + e(t("tgChannel")) + '">' +
+    '<div class="cl-act"><button type="button" class="cl-b pri" id="btgs">' + e(t("save")) + '</button></div><p class="cl-msg" id="mtga"></p></div>';
+}
+function tgAdminBind() {
+  var m = $("mtga"); if (!m) return;
+  sb.rpc("mf_tg_info").then(function (r) {
+    if (r.error) return msg(m, needSql(r.error) ? t("needSql8") : errText(r.error), true);
+    var I = r.data || {};
+    if (I.bot) msg(m, t("tgBot").replace("%1", "@" + I.bot).replace("%2", I.users || 0));
+    if (I.channel) $("tgch").value = I.channel;
+  });
+  $("btgs").onclick = function () {
+    msg(m, t("loading"));
+    sb.rpc("mf_tg_setup", { p_token: $("tgtok").value.trim(), p_channel: $("tgch").value.trim() }).then(function (r) {
+      if (r.error) return msg(m, needSql(r.error) ? t("needSql8") : r.error.message, true);
+      $("tgtok").value = ""; msg(m, t("tgBot").replace("%1", "@" + r.data).replace("%2", "…"));
+    });
+  };
+}
+
+/* ---------- редактор расписания ---------- */
+var DAYS_RU = ["понедельник", "вторник", "среда", "четверг", "пятница", "суббота"], DAYS_TJ = ["душанбе", "сешанбе", "чоршанбе", "панҷшанбе", "ҷумъа", "шанбе"];
+var TY_MAP = { "л": "л", "лекция": "л", "лексия": "л", "а": "а", "практика": "а", "амалӣ": "а", "семинар": "а", "лаб": "лаб", "лаб.": "лаб", "лабораторная": "лаб", "кмро": "кмро", "кмд": "кмд" };
+var BASE_SC = null; // встроенное в сайт расписание
+function applySchedule(v) {
+  if (!BASE_SC && window.SC) BASE_SC = window.SC;
+  if (v && Array.isArray(v.lessons) && Array.isArray(v.groups)) window.SC = { days: v.days || BASE_SC.days, slots: v.slots || BASE_SC.slots, groups: v.groups, lessons: v.lessons };
+  else if (BASE_SC) window.SC = BASE_SC;
+}
+// расписание из базы: кэшируется в браузере, скачивается заново только если изменилось
+function loadSchedule() {
+  return sb.from("mf_settings").select("updated_at").eq("key", "schedule").maybeSingle().then(function (r) {
+    if (r.error || !r.data) { SET.schedAt = null; applySchedule(null); try { localStorage.removeItem("mf_sched"); } catch (x) {} return; }
+    var at = r.data.updated_at, c = null; SET.schedAt = at;
+    try { c = JSON.parse(localStorage.getItem("mf_sched") || "null"); } catch (x) {}
+    if (c && c.at === at) { applySchedule(c.v); return; }
+    return sb.from("mf_settings").select("value, updated_at").eq("key", "schedule").maybeSingle().then(function (r2) {
+      if (!r2.data) return;
+      applySchedule(r2.data.value);
+      try { localStorage.setItem("mf_sched", JSON.stringify({ at: r2.data.updated_at, v: r2.data.value })); } catch (x) {}
+    });
+  }, function () {});
+}
+function schedCsv(sc) {
+  var rows = [["День", "Пара", "Время", "Группы", "Предмет", "Тип", "Аудитория", "Преподаватель"]];
+  sc.lessons.slice().sort(function (a, b) { return a.d - b.d || a.s - b.s; }).forEach(function (l) { rows.push([DAYS_RU[l.d] || l.d + 1, l.s + 1, sc.slots[l.s] || "", l.g.join(", "), l.n, l.y || "", l.r || "", l.t || ""]); });
+  return rows;
+}
+function parseCsv(txt) {
+  txt = txt.replace(/^﻿/, "");
+  var first = txt.split(/\r?\n/)[0] || "", sep = (first.match(/;/g) || []).length >= (first.match(/,/g) || []).length ? ";" : ",";
+  var rows = [], row = [], cur = "", q = false;
+  for (var i = 0; i < txt.length; i++) {
+    var ch = txt[i];
+    if (q) { if (ch === '"') { if (txt[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === sep) { row.push(cur); cur = ""; }
+    else if (ch === "\n" || ch === "\r") { if (ch === "\r" && txt[i + 1] === "\n") i++; row.push(cur); rows.push(row); row = []; cur = ""; }
+    else cur += ch;
+  }
+  if (cur || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(function (r) { return r.some(function (c) { return String(c).trim(); }); });
+}
+function csvToSchedule(rows, base) {
+  var errs = [], lessons = [], gs = {};
+  rows.slice(1).forEach(function (r, i) {
+    var n = i + 2, dRaw = String(r[0] || "").trim().toLowerCase(), d = DAYS_RU.indexOf(dRaw); if (d < 0) d = DAYS_TJ.indexOf(dRaw); if (d < 0 && /^[1-6]$/.test(dRaw)) d = +dRaw - 1;
+    var s = parseInt(r[1], 10) - 1, groups = String(r[3] || "").split(/\s*[,;\/]\s*/).map(function (x) { return x.trim(); }).filter(Boolean), name = String(r[4] || "").trim();
+    var y = TY_MAP[String(r[5] || "").trim().toLowerCase()]; if (y === undefined) y = String(r[5] || "").trim();
+    if (d < 0) return errs.push(n + ": " + t("scErrDay"));
+    if (!(s >= 0 && s < base.slots.length)) return errs.push(n + ": " + t("scErrPair"));
+    if (!groups.length || !name) return errs.push(n + ": " + t("scErrGrp"));
+    groups.forEach(function (g) { gs[g] = 1; });
+    lessons.push({ d: d, s: s, g: groups, n: name, y: y, r: String(r[6] || "").trim(), t: String(r[7] || "").trim() });
+  });
+  var spec = {}; (base.groups || []).forEach(function (g) { spec[g.id] = g.spec; });
+  var groups = Object.keys(gs).sort(function (a, b) { return a.localeCompare(b, "ru", { numeric: true }); }).map(function (g) { return { id: g, spec: spec[g] || "" }; });
+  return { errs: errs, sc: { days: base.days, slots: base.slots, groups: groups, lessons: lessons } };
+}
+function schedTab() {
+  return '<div class="adm-t" data-tab="sched" hidden><h2>🗓 ' + e(t("tabSched")) + '</h2><div class="card cl-f"><p class="cl-note" id="scinfo"></p>' +
+    '<div class="cl-act"><button type="button" class="cl-b" id="bscd">⬇ ' + e(t("scDl")) + '</button><button type="button" class="cl-b" id="bscu">⬆ ' + e(t("scUp")) + '</button><button type="button" class="cl-b dng" id="bscr">↩ ' + e(t("scReset")) + '</button></div>' +
+    '<p class="cl-note">' + e(t("scHint")) + '</p><p class="cl-msg" id="msc"></p></div>' +
+    '<h3>' + e(t("scEdit")) + '</h3><div class="row" style="gap:8px"><select class="cl-in" id="scg" style="width:auto"></select></div><div id="scl"></div>' +
+    '<div class="cl-act"><button type="button" class="cl-b pri" id="bscs" disabled>💾 ' + e(t("scSave")) + '</button><button type="button" class="cl-b" id="bscsync">🔄 ' + e(t("scSync")) + '</button></div><p class="cl-msg" id="msc2"></p></div>';
+}
+function schedBind(tb) {
+  if (tb !== "sched" || !$("scg") || $("scg").dataset.done) return;
+  $("scg").dataset.done = "1";
+  var D = JSON.parse(JSON.stringify(SCH() || { groups: [], lessons: [], slots: [], days: [] })), dirty = false;
+  function info() {
+    var saved = SET.schedAt;
+    $("scinfo").textContent = t("scInfo").replace("%1", D.groups.length).replace("%2", D.lessons.length) + " " + (saved ? t("scSaved").replace("%", ftime(saved)) : t("scBuiltIn"));
+  }
+  function gopts() { $("scg").innerHTML = '<option value="">' + e(t("pickGrp")) + '</option>' + D.groups.map(function (g) { return '<option value="' + e(g.id) + '">' + e(g.id + (g.spec ? " · " + g.spec : "")) + '</option>'; }).join(""); }
+  function mark() { dirty = true; $("bscs").disabled = false; msg($("msc2"), t("scDirty")); }
+  function draw() {
+    var g = $("scg").value; if (!g) { $("scl").innerHTML = ""; return; }
+    var L = D.lessons.map(function (l, i) { return { l: l, i: i }; }).filter(function (x) { return x.l.g.indexOf(g) > -1; }).sort(function (a, b) { return a.l.d - b.l.d || a.l.s - b.l.s; });
+    var days = (window.T && T[X.lang()].days) || DAYS_RU;
+    function dsel(v) { return '<select data-f="d">' + days.slice(0, 6).map(function (d, i) { return '<option value="' + i + '"' + (i === v ? " selected" : "") + '>' + e(d) + '</option>'; }).join("") + '</select>'; }
+    function ssel(v) { return '<select data-f="s">' + D.slots.map(function (s, i) { return '<option value="' + i + '"' + (i === v ? " selected" : "") + '>' + (i + 1) + ' · ' + e(s) + '</option>'; }).join("") + '</select>'; }
+    function ysel(v) { return '<select data-f="y">' + ["", "л", "а", "лаб", "кмро", "кмд"].map(function (y) { return '<option' + (y === v ? " selected" : "") + '>' + y + '</option>'; }).join("") + '</select>'; }
+    $("scl").innerHTML = '<div class="jt"><table id="sct"><tr><th>' + e(t("dayL")) + '</th><th>' + e(t("pairS")) + '</th><th class="nm">' + e(t("subject")) + '</th><th></th><th>' + e(t("roomS")) + '</th><th>' + e(t("teacher")) + '</th><th>' + e(t("groups")) + '</th><th></th></tr>' +
+      L.map(function (x) { var l = x.l; return '<tr data-i="' + x.i + '"><td>' + dsel(l.d) + '</td><td>' + ssel(l.s) + '</td><td class="nm l"><input data-f="n" value="' + e(l.n) + '" style="width:200px"></td><td>' + ysel(l.y || "") + '</td><td><input data-f="r" value="' + e(l.r || "") + '" style="width:70px"></td><td><input data-f="t" value="' + e(l.t || "") + '" style="width:160px"></td><td><input data-f="g" value="' + e(l.g.join(", ")) + '" style="width:120px"></td><td><button type="button" class="cl-b dng" data-ld="1">✕</button></td></tr>'; }).join("") +
+      '</table></div><div class="cl-act"><button type="button" class="cl-b" id="bscadd">+ ' + e(t("scAdd")) + '</button></div>';
+    $("sct").onchange = function (ev) {
+      var el = ev.target, tr = el.closest("tr"), l = D.lessons[+tr.dataset.i], f = el.dataset.f; if (!l || !f) return;
+      if (f === "d" || f === "s") l[f] = +el.value; else if (f === "g") l.g = el.value.split(/\s*,\s*/).map(function (x) { return x.trim(); }).filter(Boolean); else l[f] = el.value.trim();
+      l.g.forEach(function (x) { if (!D.groups.some(function (y) { return y.id === x; })) D.groups.push({ id: x, spec: "" }); });
+      mark();
+    };
+    $("scl").onclick = function (ev) {
+      var b = ev.target.closest && ev.target.closest("button"); if (!b) return;
+      if (b.dataset.ld) { D.lessons.splice(+b.closest("tr").dataset.i, 1); mark(); draw(); }
+      if (b.id === "bscadd") { D.lessons.push({ d: 0, s: 0, g: [g], n: "", y: "а", r: "", t: "" }); mark(); draw(); }
+    };
+  }
+  gopts(); info();
+  $("scg").onchange = draw;
+  $("bscd").onclick = function () { csvDl(schedCsv(D), "raspisanie.csv"); };
+  $("bscu").onclick = function () {
+    var inp = document.createElement("input"); inp.type = "file"; inp.accept = ".csv,text/csv";
+    inp.onchange = function () {
+      var fl = inp.files && inp.files[0]; if (!fl) return;
+      var fr = new FileReader();
+      fr.onload = function () {
+        var res = csvToSchedule(parseCsv(String(fr.result)), D);
+        if (!res.sc.lessons.length) return msg($("msc"), t("scErrNone") + (res.errs.length ? " " + res.errs.slice(0, 5).join("; ") : ""), true);
+        if (!confirm(t("scUpQ").replace("%1", res.sc.lessons.length).replace("%2", res.sc.groups.length).replace("%3", res.errs.length ? t("scSkip").replace("%", res.errs.length) : ""))) return;
+        D = res.sc; gopts(); info(); draw(); mark();
+        msg($("msc"), res.errs.length ? t("scSkip").replace("%", res.errs.length) + " " + res.errs.slice(0, 5).join("; ") : "", !!res.errs.length);
+      };
+      fr.readAsText(fl, "utf-8");
+    };
+    inp.click();
+  };
+  $("bscs").onclick = function () {
+    var bad = D.lessons.filter(function (l) { return !l.n || !l.g.length; });
+    if (bad.length) return msg($("msc2"), t("scErrGrp"), true);
+    var at = new Date().toISOString();
+    sb.from("mf_settings").upsert({ key: "schedule", value: D, updated_at: at }).then(function (r) {
+      if (r.error) return msg($("msc2"), errText(r.error), true);
+      dirty = false; $("bscs").disabled = true; SET.schedAt = at; applySchedule(D);
+      try { localStorage.setItem("mf_sched", JSON.stringify({ at: at, v: D })); } catch (x) {}
+      info(); msg($("msc2"), t("scDone"));
+    });
+  };
+  $("bscr").onclick = function () {
+    if (!confirm(t("scResetQ"))) return;
+    sb.from("mf_settings").delete().eq("key", "schedule").then(function () { SET.schedAt = null; try { localStorage.removeItem("mf_sched"); } catch (x) {} applySchedule(null); D = JSON.parse(JSON.stringify(SCH())); gopts(); info(); draw(); msg($("msc"), t("scDone")); });
+  };
+  $("bscsync").onclick = function () {
+    if (dirty && !confirm(t("scSyncDirty"))) return;
+    var gl = {}; ALLP.forEach(function (u) { if (u.role === "student" && u.grp && !u.blocked) gl[u.grp] = 1; });
+    var list = Object.keys(gl), n = 0, made = 0;
+    seq(list, function (g) { n++; msg($("msc2"), t("syncing") + " " + n + "/" + list.length); return syncGroup(g, null).then(function (x) { made += x.created || 0; }, function () {}); }).then(function () { msg($("msc2"), t("scSynced").replace("%1", list.length).replace("%2", made)); });
+  };
+}
+var ALLP = [];
+ADM_TABS.splice(2, 0, ["sched", "🗓", "tabSched"]);
+ADM_EXTRA.push(function (all) { ALLP = all; return schedTab(); });
+ADM_BIND.push(function (tb) { schedBind(tb); });
+
+/* ---------- перенос старого журнала (из браузера) в «Мои предметы» ---------- */
+function oldJournal() { try { var j = JSON.parse(localStorage.getItem("jr") || "{}"); return j && typeof j === "object" ? j : {}; } catch (x) { return {}; } }
+function oldJournalCount(J) { return Object.keys(J).filter(function (k) { return J[k] && Array.isArray(J[k].st) && J[k].st.length; }).length; }
+function pkey(n) { return String(n || "").toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").trim(); }
+function migrateJournal(out) {
+  var J = oldJournal(), keys = Object.keys(J).filter(function (k) { return J[k] && Array.isArray(J[k].st) && J[k].st.length && k.indexOf("|") > 0; });
+  var rep = { subj: 0, noSubj: [], noStud: [], vals: 0, abs: 0, errs: 0 };
+  return subjCache().then(function (list) {
+    return seq(keys, function (k) {
+      var j = J[k], g = k.slice(0, k.indexOf("|")), sn = k.slice(k.indexOf("|") + 1), s = findSubject(list, g, sn);
+      if (!s || !(isAdmin() || mySubj(s))) { rep.noSubj.push(g + " · " + sn); return; }
+      rep.subj++; out(t("mjBusy").replace("%", s.name + " · " + g));
+      return Promise.all([
+        sb.from("enrollments").select("student_id, profiles(id, full_name)").eq("subject_id", s.id),
+        fetchAll(function () { return sb.from("grades").select("student_id, kind, day").eq("subject_id", s.id).order("student_id").order("kind").order("day"); })
+      ]).then(function (rs) {
+        var byName = {}, have = {};
+        (rs[0].data || []).forEach(function (x) { if (x.profiles) byName[pkey(x.profiles.full_name)] = x.profiles.id; });
+        rs[1].forEach(function (x) { have[x.student_id + "|" + x.kind + "|" + x.day] = 1; });
+        var gr = [], at = [];
+        (j.st || []).forEach(function (st) {
+          var pid = byName[pkey(st.n)];
+          if (!pid) { var w2 = pkey(st.n).split(" ").slice(0, 2).join(" "); Object.keys(byName).forEach(function (nm) { if (!pid && w2.length > 3 && nm.indexOf(w2) === 0) pid = byName[nm]; }); }
+          if (!pid) { if (String(st.n || "").trim()) rep.noStud.push(st.n + " (" + g + ")"); return; }
+          (j.dates || []).forEach(function (d, i) {
+            var v = String((st.d || [])[i] || "").trim();
+            if (/^[нНnN]$/.test(v)) at.push({ subject_id: s.id, student_id: pid, day: d, slot: 0, status: "a" });
+            else if (v !== "" && !isNaN(+v) && +v >= 0 && +v <= 10 && !have[pid + "|w|" + d]) gr.push({ subject_id: s.id, student_id: pid, kind: "w", day: d, value: +v });
+          });
+          ["r1", "r2", "ex"].forEach(function (kd) { var v = String(st[kd] == null ? "" : st[kd]).trim(); if (v !== "" && !isNaN(+v) && +v >= 0 && +v <= 100 && !have[pid + "|" + kd + "|2000-01-01"]) gr.push({ subject_id: s.id, student_id: pid, kind: kd, day: "2000-01-01", value: +v }); });
+        });
+        return seq(chunks(gr, 200), function (c) { return sb.from("grades").upsert(c).then(function (r) { if (r.error) { return seq(c, function (one) { return sb.from("grades").upsert(one).then(function (r1) { if (r1.error) rep.errs++; else rep.vals++; }); }); } rep.vals += c.length; }); })
+          .then(function () { return seq(chunks(at, 200), function (c) { return sb.from("mf_attendance").upsert(c).then(function (r) { if (r.error) rep.errs += c.length; else rep.abs += c.length; }); }); });
+      });
+    });
+  }).then(function () { return rep; });
+}
+function journalBanner() {
+  if (!isMember() || !(isTeacher() || isAdmin())) return;
+  var J = oldJournal(), n = oldJournalCount(J), mn = document.querySelector("#app main");
+  if (!n || !mn || $("mjb")) return;
+  mn.insertAdjacentHTML("afterbegin", '<div class="card cl-warn" id="mjb" style="margin-bottom:14px"><p><b>' + e(t("mjT")) + '</b></p><p class="cl-note">' + e(t("mjHint").replace("%", n)) + '</p><div class="cl-act"><button type="button" class="cl-b pri" id="bmj">☁ ' + e(t("mjBtn")) + '</button></div><p class="cl-msg" id="mmj"></p></div>');
+  $("bmj").onclick = function () {
+    var b = this; b.disabled = true;
+    migrateJournal(function (x) { msg($("mmj"), x); }).then(function (r) {
+      b.disabled = false;
+      msg($("mmj"), t("mjDone").replace("%1", r.subj).replace("%2", r.vals).replace("%3", r.abs) + (r.errs ? " " + t("mjErr").replace("%", r.errs) : "") +
+        (r.noSubj.length ? " " + t("mjNoSubj") + ": " + r.noSubj.slice(0, 5).join(", ") + (r.noSubj.length > 5 ? "…" : "") + "." : "") +
+        (r.noStud.length ? " " + t("mjNoStud") + ": " + r.noStud.slice(0, 8).join(", ") + (r.noStud.length > 8 ? "…" : "") : ""), !!(r.noSubj.length || r.noStud.length || r.errs));
+    }, function (err) { b.disabled = false; msg($("mmj"), errText(err), true); });
+  };
+}
+
 /* ---------- запуск ---------- */
 var LAST = null;
 function who() { return ME ? ME.id + ME.role + (MFA_NEED ? "m" : "") + JSON.stringify(SET.perms || "") : ""; }
@@ -2081,6 +2523,7 @@ if (typeof baseRender === "function") window.render = function () {
   unlock();
   baseRender();
 };
+try { var cs0 = JSON.parse(localStorage.getItem("mf_sched") || "null"); if (cs0 && cs0.v) applySchedule(cs0.v); } catch (x) {}
 if (READY) {
   sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true } });
   var refresh = function () {
