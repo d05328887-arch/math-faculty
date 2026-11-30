@@ -184,7 +184,7 @@ function specReady() {
 function setSpec(id, spec) { return spec ? sb.from("profiles").update({ spec: spec }).eq("id", id).then(function (r) { if (r.error) throw r.error; }) : Promise.resolve(); }
 function deptOpts(sel, withFaculty) {
   var h = withFaculty ? '<option value="">' + e(t("faculty")) + '</option>' : '';
-  for (var i = 1; i <= 5; i++) h += '<option value="' + i + '"' + (String(sel) === String(i) ? " selected" : "") + '>' + e(X.dept(i - 1)) + '</option>';
+  for (var i = 1; i <= ((window.T && window.T.ru && window.T.ru.d && window.T.ru.d.length) || 6); i++) h += '<option value="' + i + '"' + (String(sel) === String(i) ? " selected" : "") + '>' + e(X.dept(i - 1)) + '</option>';
   return h;
 }
 function msg(el, text, bad) { if (el) { el.textContent = text || ""; el.className = "cl-msg" + (bad ? " bad" : " ok"); } }
@@ -272,7 +272,7 @@ var DEF = {
 function permsFor(r) { var p = SET.perms && SET.perms[r]; return Array.isArray(p) ? p : (DEF[r] || []); }
 function secOf(r) {
   if (!r) return "home";
-  if (/^d[1-5]$/.test(r)) return "depts";
+  if (/^d[1-6]$/.test(r)) return "depts";
   if (/^u-[a-z0-9]+$/i.test(r)) return "scores";
   if (r === "teacher") return "journal";
   return r;
@@ -334,7 +334,7 @@ function gate(needMember) {
 function bind(r) {
   if (CH && r !== "chat") { sb.removeChannel(CH); CH = null; }
   if (REC && r !== "chat") stopRec(false);
-  var m = /^d([1-5])$/.exec(r);
+  var m = /^d([1-6])$/.exec(r);
   if (m) return deptAnn(+m[1]);
   if (!ROUTES[r]) return;
   if (r === "ann") return annV();
