@@ -62,6 +62,24 @@ ru: {
   attach: "Фото или видео", voice: "Голосовое сообщение", rec: "Запись", cancel: "Отмена", sending: "Отправка…",
   noRec: "Этот браузер не умеет записывать голос.", noMic: "Нет доступа к микрофону. Разрешите его в настройках браузера.",
   needSql3: "Чтобы сохранять специальность, запустите в Supabase файл supabase-update-3.sql.",
+  tabPeople: "Люди", tabStudy: "Учёба", tabSettings: "Настройки", tabSched: "Расписание", tabStats: "Успеваемость",
+  bkT: "Резервные копии", bkBtn: "Скачать всю базу", rsBtn: "Восстановить из копии", bkNever: "Резервной копии базы ещё нет. На бесплатном тарифе Supabase копий не делает — скачайте её сейчас.",
+  bkOld: "Последняя резервная копия — %. Скачайте свежую: делайте это раз в неделю.", bkLast: "Последняя копия: %1 · строк: %2",
+  bkHint: "Файл .json со всеми пользователями, предметами, баллами, посещаемостью и чатом. Храните его на компьютере или в облаке.",
+  bkTable: "Сохраняю: %…", bkDone: "Копия скачана, строк: %.", rsBad: "Это не файл резервной копии сайта.",
+  rsQ: "Восстановить из копии от %1? Будет добавлено и обновлено: %2. Ничего не удаляется.", rsPart: "Восстанавливаю: %…", rsDone: "Восстановлено.",
+  stT: "Место для файлов", stUsed: "Занято %1 из 1 ГБ (%2%)", clOlder: "Удалить файлы чата старше", months: "мес.", clBtn: "Удалить",
+  clNone: "Старых файлов нет.", clQ: "Удалить %1 файлов чата старше %2 мес.? Сообщения останутся, пропадут только фото, видео и голосовые.", clDone: "Удалено файлов: %.",
+  fileGone: "🗑 файл удалён", vidMax: "Видео — не больше 20 МБ: снимайте короче или в меньшем качестве.",
+  logT: "Журнал изменений баллов", logBtn: "Открыть журнал", logBtnS: "История", logHint: "Кто, когда и какой балл поставил, изменил или удалил.",
+  logWhen: "Когда", logWho: "Кто", logWhat: "Что", logWas: "Было", logNow: "Стало", rx: "Пересдача",
+  needSql6: "Запустите в Supabase файл supabase-update-6 (части 1–2).",
+  mfaT: "Двухэтапный вход", mfaAsk: "Введите 6-значный код из приложения-аутентификатора (Google Authenticator и т. п.).", mfaBad: "Неверный код. Попробуйте ещё раз.",
+  mfaOn: "включён", mfaOffS: "выключен", mfaOnHint: "При входе нужен пароль и код из приложения. Права администратора работают только после ввода кода.",
+  mfaOff: "Выключить", mfaOffQ: "Выключить двухэтапный вход? Защита аккаунта станет слабее.",
+  mfaWhy: "Под вашим логином видны пароли всех людей. Включите второй шаг: кроме пароля, при входе понадобится код из приложения на телефоне.",
+  mfaEnable: "Включить", mfaScan: "1) Установите Google Authenticator (или другое приложение-аутентификатор). 2) Отсканируйте QR-код. 3) Введите код из приложения.",
+  mfaKey: "Или введите ключ вручную:", mfaConfirm: "Подтвердить",
   credT: "Логины и пароли", credMiss: "Пароль не сохранён у % чел.: он был задан раньше. Можно задать им новые пароли — тогда они появятся здесь.",
   credBulk: "Задать новые пароли", credBulkQ: "Задать новые пароли для % человек? Их старые пароли перестанут работать — раздайте им новые.",
   credBad: "Не удалось задать пароль: %.", needSql5: "Чтобы пароли сохранялись, запустите в Supabase файл supabase-update-5.sql.",
@@ -133,6 +151,24 @@ tj: {
   attach: "Акс ё видео", voice: "Паёми овозӣ", rec: "Сабт", cancel: "Бекор", sending: "Фиристода мешавад…",
   noRec: "Ин браузер овозро сабт карда наметавонад.", noMic: "Ба микрофон дастрасӣ нест. Онро дар танзимоти браузер иҷозат диҳед.",
   needSql3: "Барои захираи ихтисос дар Supabase файли supabase-update-3.sql-ро иҷро кунед.",
+  tabPeople: "Одамон", tabStudy: "Таҳсил", tabSettings: "Танзимот", tabSched: "Ҷадвал", tabStats: "Пешрафт",
+  bkT: "Нусхаҳои эҳтиётӣ", bkBtn: "Зеркашии тамоми база", rsBtn: "Барқарор кардан аз нусха", bkNever: "Нусхаи эҳтиётии база ҳоло нест. Supabase дар тарифи ройгон нусха намегирад — онро ҳозир зеркашӣ кунед.",
+  bkOld: "Нусхаи охирин — %. Нусхаи навро гиред: ҳафтае як бор.", bkLast: "Нусхаи охирин: %1 · сатрҳо: %2",
+  bkHint: "Файли .json бо ҳамаи корбарон, фанҳо, баҳоҳо, давомот ва чат. Онро дар компютер ё абр нигоҳ доред.",
+  bkTable: "Захира мешавад: %…", bkDone: "Нусха зеркашӣ шуд, сатрҳо: %.", rsBad: "Ин файли нусхаи эҳтиётии сомона нест.",
+  rsQ: "Аз нусхаи %1 барқарор карда шавад? Илова ва нав карда мешавад: %2. Ҳеҷ чиз нест карда намешавад.", rsPart: "Барқарор мешавад: %…", rsDone: "Барқарор шуд.",
+  stT: "Ҷой барои файлҳо", stUsed: "Банд: %1 аз 1 ГБ (%2%)", clOlder: "Нест кардани файлҳои чат, ки кӯҳнатар аз", months: "моҳ", clBtn: "Нест кардан",
+  clNone: "Файлҳои кӯҳна нестанд.", clQ: "%1 файли чат, ки аз %2 моҳ кӯҳнатаранд, нест карда шаванд? Паёмҳо мемонанд, танҳо акс, видео ва овозҳо нест мешаванд.", clDone: "Файлҳо нест шуданд: %.",
+  fileGone: "🗑 файл нест карда шуд", vidMax: "Видео — на зиёда аз 20 МБ: кӯтоҳтар ё бо сифати пасттар сабт кунед.",
+  logT: "Журнали тағйири баҳоҳо", logBtn: "Кушодани журнал", logBtnS: "Таърих", logHint: "Кӣ, кай ва кадом баҳоро гузошт, иваз кард ё нест кард.",
+  logWhen: "Кай", logWho: "Кӣ", logWhat: "Чӣ", logWas: "Буд", logNow: "Шуд", rx: "Аз нав супоридан",
+  needSql6: "Дар Supabase файли supabase-update-6-ро (қисмҳои 1–2) иҷро кунед.",
+  mfaT: "Воридшавии дуқадама", mfaAsk: "Рамзи 6-рақамаро аз барномаи аутентификатор (Google Authenticator ва ғ.) ворид кунед.", mfaBad: "Рамз нодуруст аст. Боз кӯшиш кунед.",
+  mfaOn: "фаъол", mfaOffS: "хомӯш", mfaOnHint: "Ҳангоми воридшавӣ парол ва рамз аз барнома лозим аст. Ҳуқуқҳои маъмур танҳо баъд аз рамз кор мекунанд.",
+  mfaOff: "Хомӯш кардан", mfaOffQ: "Воридшавии дуқадама хомӯш карда шавад? Ҳимояи ҳисоб заифтар мешавад.",
+  mfaWhy: "Бо логини шумо паролҳои ҳама намоёнанд. Қадами дуюмро фаъол кунед: ғайр аз парол рамз аз барномаи телефон лозим мешавад.",
+  mfaEnable: "Фаъол кардан", mfaScan: "1) Google Authenticator (ё барномаи дигар)-ро насб кунед. 2) QR-рамзро скан кунед. 3) Рамзро аз барнома ворид кунед.",
+  mfaKey: "Ё калидро дастӣ ворид кунед:", mfaConfirm: "Тасдиқ",
   credT: "Логинҳо ва паролҳо", credMiss: "Парол захира нашудааст: % нафар (пеш гузошта шуда буд). Метавонед пароли нав гузоред — он гоҳ дар ин ҷо пайдо мешавад.",
   credBulk: "Гузоштани паролҳои нав", credBulkQ: "Барои % нафар пароли нав гузошта шавад? Паролҳои кӯҳнаашон кор намекунанд — паролҳои навро ба онҳо диҳед.",
   credBad: "Парол гузошта нашуд: %.", needSql5: "Барои захираи паролҳо дар Supabase файли supabase-update-5.sql-ро иҷро кунед.",
@@ -221,6 +257,7 @@ css.textContent =
 ".cl-m .bb img,.cl-m .bb video{display:block;max-width:min(320px,100%);max-height:320px;border-radius:10px;margin:2px 0 4px;background:#000;cursor:pointer}" +
 ".cl-m .bb audio{display:block;width:260px;max-width:100%;margin:2px 0 4px}.cl-m .bb a{color:var(--accent)}" +
 ".cl-ut select,#stbl select{max-width:190px}.cl-ut td,#stbl td{white-space:nowrap}" +
+".cl-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px;position:sticky;top:56px;z-index:5;background:var(--bg);padding:6px 0}.cl-tabs .cl-b.on{background:var(--accent);border-color:var(--accent);color:#fff}" +
 ".cl-big{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:99;cursor:zoom-out}.cl-big img{max-width:96vw;max-height:94vh}";
 document.head.appendChild(css);
 
@@ -230,16 +267,33 @@ var READY = !!(CFG.url && CFG.key && window.supabase);
 var ROUTES = { ann: 1, mat: 1, chat: 1, subj: 1, admin: 1, login: 1 };
 
 var AUTH = false; // сессия уже проверена
+var MFA_NEED = false; // нужен код из приложения (двухэтапный вход)
 var SET = { perms: null, sem: null, ok: true }; // настройки сайта из таблицы mf_settings
 
 function role() { return ME ? ME.role : null; }
-function isMember() { return !!ME && !ME.blocked && ME.role !== "pending"; }
+function isMember() { return !!ME && !ME.blocked && ME.role !== "pending" && !MFA_NEED; }
 function isAdmin() { return isMember() && ME.role === "admin"; }
 function isTeacher() { return isMember() && ME.role === "teacher"; }
 function live(p) { return p && !p.blocked; }
 function needSql(err) { var m = String((err && (err.message || err.code)) || err || ""); return /does not exist|schema cache|PGRST20[25]|42P01|42883|Bucket not found/i.test(m); }
 function errText(err) { return needSql(err) ? t("needSql") : t("err") + ": " + ((err && err.message) || err); }
 
+// Supabase отдаёт не больше 1000 строк за запрос — забираем всё по страницам.
+// mk() должна каждый раз возвращать новый запрос с устойчивой сортировкой.
+function fetchAll(mk, size) {
+  size = size || 1000;
+  var out = [];
+  function page(from) {
+    return mk().range(from, from + size - 1).then(function (r) {
+      if (r.error) throw r.error;
+      var d = r.data || []; out = out.concat(d);
+      return d.length < size ? out : page(from + size);
+    });
+  }
+  return page(0);
+}
+// то же, но в виде { data, error }, как обычный ответ Supabase
+function allRows(mk) { return fetchAll(mk).then(function (d) { return { data: d, error: null }; }, function (err) { return { data: null, error: err }; }); }
 function loadSettings() {
   return sb.from("mf_settings").select("*").then(function (r) {
     SET.ok = !r.error; SET.perms = null; SET.sem = null; SET.specs = null;
@@ -247,6 +301,7 @@ function loadSettings() {
       if (x.key === "perms") SET.perms = x.value;
       if (x.key === "semester") SET.sem = x.value && x.value.start || null;
       if (x.key === "specs" && x.value && Array.isArray(x.value.list)) SET.specs = x.value.list;
+      if (x.key === "backup") SET.backup = x.value;
     });
   }, function () { SET.ok = false; });
 }
@@ -256,8 +311,10 @@ function loadMe() {
     var s = r.data && r.data.session; USER = s ? s.user : null;
     if (!USER) { ME = null; return; }
     return Promise.all([sb.from("profiles").select("*").eq("id", USER.id).maybeSingle(), loadSettings()]).then(function (rs) {
-      ME = rs[0].data || null;
+      ME = rs[0].data || null; MFA_NEED = false;
       if (ME && ME.blocked) { ME = null; USER = null; return sb.auth.signOut(); }
+      // администратор с включённым вторым шагом должен ввести код
+      if (ME && ME.role === "admin") return mfaState().then(function (st) { MFA_NEED = !!(st.ok && st.need && st.verified.length); });
     });
   }).catch(function () { ME = null; });
 }
@@ -328,6 +385,7 @@ function gate(needMember) {
   if (!READY) { v.innerHTML = '<div class="card"><p>' + e(t("noCfg")) + '</p></div>'; return false; }
   if (!needMember) return true;
   if (!ME) { v.innerHTML = '<div class="card"><p>' + e(t("needLogin")) + '</p><div class="cl-act"><a class="cl-b pri" href="#login">' + e(t("login")) + '</a></div></div>'; return false; }
+  if (MFA_NEED) { location.replace("#login"); return false; }
   if (!isMember()) { v.innerHTML = '<div class="card"><p>' + e(t("pending")) + '</p></div>'; return false; }
   return true;
 }
@@ -366,6 +424,7 @@ function loginV() {
           btn.disabled = false;
           if (!ME) return msg($("min"), t("banned"), true);
           LAST = who();
+          if (MFA_NEED) return X.render();
           var to = landing();
           if (to !== "login" && location.hash !== "#" + to) location.hash = to; else X.render();
         });
@@ -373,12 +432,18 @@ function loginV() {
     };
     return;
   }
+  if (MFA_NEED) return mfaPrompt(function () {
+    MFA_NEED = false; LAST = who();
+    var to = landing();
+    if (to !== "login" && location.hash !== "#" + to) location.hash = to; else X.render();
+  });
   var h = '<div class="card"><h3 style="font-size:20px">' + e(ME.full_name || ME.login) + '</h3><p>' + e(t("lg")) + ': ' + e(ME.login) + ' · ' + e(t("role")[ME.role]) +
     (ME.dept ? ' · ' + e(deptName(ME.dept)) : '') + (ME.grp ? ' · ' + e(t("grp")) + ' ' + e(ME.grp) : '') + '</p>' + (ME.spec ? '<p>' + e(t("spec")) + ': ' + e(ME.spec) + '</p>' : '') +
     (ME.role === "pending" ? '<p style="margin-top:10px;color:var(--text)">' + e(t("pending")) + '</p>' : '') +
     '<div class="cl-act">' + ((isTeacher() || isAdmin()) ? '<a class="cl-b" href="#subj">' + e(t("subj")) + '</a>' : '') + (isAdmin() ? '<a class="cl-b" href="#admin">' + e(t("admin")) + '</a>' : '') +
-    '<button class="cl-b dng" id="bout">' + e(t("out")) + '</button></div></div><div id="myg"></div>';
+    '<button class="cl-b dng" id="bout">' + e(t("out")) + '</button></div></div>' + (isAdmin() ? '<div id="mfac"></div>' : '') + '<div id="myg"></div>';
   v.innerHTML = h;
+  if ($("mfac")) mfaCard($("mfac"));
   $("bout").onclick = function () { sb.auth.signOut().then(function () { USER = ME = null; X.render(); }); };
   if (isMember()) myGrades();
 }
@@ -480,7 +545,7 @@ function deptAnn(n) {
 var MF = { d: "", k: "", s: "" };
 function matV() {
   var v = $("clv"), canUp = isAdmin() || isTeacher();
-  var subjQ = canUp ? sb.from("subjects").select("*").order("name").then(function (r) { return { data: (r.data || []).filter(function (s) { return isAdmin() || mySubj(s); }) }; }) : Promise.resolve({ data: [] });
+  var subjQ = canUp ? allRows(function () { return sb.from("subjects").select("*").order("name").order("id"); }).then(function (r) { return { data: (r.data || []).filter(function (s) { return isAdmin() || mySubj(s); }) }; }) : Promise.resolve({ data: [] });
   Promise.all([subjQ, sb.from("subjects").select("id,name").order("name")]).then(function (rs) {
     var mine = rs[0].data || [], all = rs[1].data || [], sn = {};
     all.forEach(function (s) { sn[s.id] = s.name; });
@@ -560,7 +625,7 @@ function openMat(m) {
 
 /* ---------- мои предметы ---------- */
 function subjV() {
-  var v = $("clv"), q = sb.from("subjects").select("*").order("name");
+  var v = $("clv"), q = allRows(function () { return sb.from("subjects").select("*").order("name").order("id"); });
   q.then(function (r) {
     var ss = (r.data || []).filter(function (s) { return isAdmin() || mySubj(s); });
     if (!ss.length) { v.innerHTML = '<div class="card"><p>' + e(t("noSubj")) + '</p></div>'; return; }
@@ -574,7 +639,7 @@ function subjBody(s) {
   var b = $("sbody");
   b.innerHTML = '<form class="card cl-f" id="fsy"><h3>' + e(t("syl")) + '</h3><textarea name="y" maxlength="20000" style="min-height:160px">' + e(s.syllabus) + '</textarea><button class="btn2">' + e(t("save")) + '</button><p class="cl-msg" id="msy"></p></form>' +
     '<h2>' + e(t("studs")) + '</h2><div class="card"><div class="cl-f"><div class="row" style="gap:8px"><input class="cl-in" id="sgf" placeholder="' + e(t("grF")) + '" style="flex:1 1 140px"><select class="cl-in" id="sadd" style="flex:3 1 220px"></select><button class="cl-b pri" id="badd">' + e(t("addSt")) + '</button></div></div><div id="slst" style="margin-top:10px"></div></div>' +
-    '<h2>' + e(t("grades")) + '</h2><p class="sub">' + e(t("grHint")) + '</p><div class="row" style="gap:8px;margin-bottom:10px"><input type="date" class="cl-in" id="wkd" value="' + today() + '" style="width:auto"><button class="cl-b pri" id="bwk">' + e(t("day")) + '</button><button class="cl-b" id="bved">⬇ ' + e(t("vedBtn")) + '</button></div><p class="sub" id="semi"></p><div class="jt cl-tbl" id="gtbl"></div>';
+    '<h2>' + e(t("grades")) + '</h2><p class="sub">' + e(t("grHint")) + '</p><div class="row" style="gap:8px;margin-bottom:10px"><input type="date" class="cl-in" id="wkd" value="' + today() + '" style="width:auto"><button class="cl-b pri" id="bwk">' + e(t("day")) + '</button><button class="cl-b" id="bved">⬇ ' + e(t("vedBtn")) + '</button><button class="cl-b" id="blg">🕘 ' + e(t("logBtnS")) + '</button></div><p class="sub" id="semi"></p><div class="jt cl-tbl" id="gtbl"></div>';
   $("fsy").onsubmit = function (ev) {
     ev.preventDefault();
     sb.from("subjects").update({ syllabus: ev.target.y.value }).eq("id", s.id).then(function (r) { r.error ? fail($("msy"), r.error) : (s.syllabus = ev.target.y.value, msg($("msy"), t("saved"))); });
@@ -583,8 +648,8 @@ function subjBody(s) {
   function load() {
     Promise.all([
       sb.from("enrollments").select("student_id, profiles(id, full_name, login, grp)").eq("subject_id", s.id),
-      sb.from("grades").select("*").eq("subject_id", s.id),
-      sb.from("profiles").select("*").eq("role", "student").order("full_name")
+      allRows(function () { return sb.from("grades").select("*").eq("subject_id", s.id).order("student_id").order("kind").order("day"); }),
+      allRows(function () { return sb.from("profiles").select("*").eq("role", "student").order("full_name").order("id"); })
     ]).then(function (rs) {
       var en = (rs[0].data || []).map(function (x) { return x.profiles; }).filter(Boolean).sort(function (a, b) { return (a.full_name || "").localeCompare(b.full_name || ""); });
       var gr = rs[1].data || [], studs = (rs[2].data || []).filter(live), inIds = {};
@@ -649,13 +714,14 @@ function subjBody(s) {
       };
     });
   }
+  $("blg").onclick = function () { loadPeople().then(function () { gradeLogDlg(s.id, s.name + (s.grp ? " · " + s.grp : "")); }); };
   $("bwk").onclick = function () { var d = $("wkd").value; if (d && EXTRA.indexOf(d) < 0) { EXTRA.push(d); load(); } };
   load();
 }
 
 /* ---------- чат ---------- */
 var PEOPLE = {}, URLS = {}, REC = null;
-var MAXF = 50 * 1024 * 1024;
+var MAXF = 50 * 1024 * 1024, MAXV = 20 * 1024 * 1024; // видео — до 20 МБ, чтобы не забить 1 ГБ хранилища
 function kindOf(type) { type = type || ""; return /^image\//.test(type) ? "image" : /^video\//.test(type) ? "video" : /^audio\//.test(type) ? "audio" : "file"; }
 function isLabel(b) { var l = [S.ru.lbl, S.tj.lbl]; return l.some(function (x) { return Object.keys(x).some(function (k) { return x[k] === b; }); }); }
 function extOf(name, type) {
@@ -692,7 +758,7 @@ function stopRec(send) {
 function chatV() {
   var v = $("clv");
   if (REC) stopRec(false);
-  Promise.all([sb.from("rooms").select("*").order("is_general", { ascending: false }).order("created_at"), sb.from("profiles").select("*").neq("role", "pending").order("full_name")]).then(function (rs) {
+  Promise.all([sb.from("rooms").select("*").order("is_general", { ascending: false }).order("created_at"), allRows(function () { return sb.from("profiles").select("*").neq("role", "pending").order("full_name").order("id"); })]).then(function (rs) {
     var rooms = rs[0].data || [], ppl = (rs[1].data || []).filter(live);
     PEOPLE = {}; (rs[1].data || []).forEach(function (p) { PEOPLE[p.id] = p; });
     if (!ROOM || !rooms.some(function (r) { return r.id === ROOM; })) ROOM = rooms.length ? rooms[0].id : null;
@@ -790,6 +856,7 @@ function chatV() {
     function sendFile(file, kind) {
       if (!file) return;
       if (file.size > MAXF) return status(t("maxSize"), true);
+      if (kind === "video" && file.size > MAXV) return status(t("vidMax"), true);
       var cap = f.b.value.trim();
       status(t("sending"));
       [$("batt"), $("bmic"), $("bsend")].forEach(function (x) { x.disabled = true; });
@@ -956,7 +1023,7 @@ function teachersDlg(existing) {
     (function next() {
       if (i >= todo.length) {
         var m2 = $("tm") || c.querySelector(".cl-msg"); if (m2) msg(m2, t("linking"));
-        return Promise.all([sb.from("subjects").select("*"), sb.from("profiles").select("*").in("role", ["teacher", "admin"])])
+        return Promise.all([allRows(function () { return sb.from("subjects").select("*").order("id"); }), allRows(function () { return sb.from("profiles").select("*").in("role", ["teacher", "admin"]).order("id"); })])
           .then(function (rs) { return linkTeachers(rs[0].data || [], rs[1].data || []); })
           .then(function (n) { info = t("linked").replace("%", n); }, function (err) { info = errText4(err); })
           .then(function () { busy = false; draw(true); });
@@ -1008,8 +1075,8 @@ function syncGroup(grp, deptHint) {
   var list = groupSubjects(sg.id);
   return Promise.all([
     sb.from("subjects").select("*").eq("grp", grp),
-    sb.from("profiles").select("*").in("role", ["teacher", "admin"]),
-    sb.from("profiles").select("*").eq("role", "student").eq("grp", grp)
+    allRows(function () { return sb.from("profiles").select("*").in("role", ["teacher", "admin"]).order("id"); }),
+    allRows(function () { return sb.from("profiles").select("*").eq("role", "student").eq("grp", grp).order("id"); })
   ]).then(function (rs) {
     rs.forEach(must);
     var have = {}, ix = teacherIndex(rs[1].data || []), studs = (rs[2].data || []).filter(live), all = (rs[0].data || []).slice();
@@ -1022,7 +1089,7 @@ function syncGroup(grp, deptHint) {
       must(r); all = all.concat(r.data || []);
       var sids = all.map(function (s) { return s.id; });
       if (!sids.length || !studs.length) return { created: add.length, enrolled: 0, total: all.length };
-      return sb.from("enrollments").select("subject_id, student_id").in("subject_id", sids).then(function (r2) {
+      return allRows(function () { return sb.from("enrollments").select("subject_id, student_id").in("subject_id", sids).order("subject_id").order("student_id"); }).then(function (r2) {
         must(r2);
         var got = {}; (r2.data || []).forEach(function (x) { got[x.subject_id + "|" + x.student_id] = 1; });
         var rows = [];
@@ -1063,7 +1130,7 @@ function groupSheet(grp) {
     rs.forEach(must);
     var ss = rs[0].data || [], st = (rs[1].data || []).filter(live);
     var ids = ss.map(function (s) { return s.id; });
-    return (ids.length ? sb.from("grades").select("*").in("subject_id", ids) : Promise.resolve({ data: [] })).then(function (r) {
+    return (ids.length ? allRows(function () { return sb.from("grades").select("*").in("subject_id", ids).neq("kind", "w").order("subject_id").order("student_id").order("kind").order("day"); }) : Promise.resolve({ data: [] })).then(function (r) {
       must(r);
       var G = {}; (r.data || []).forEach(function (g) { if (g.kind !== "w") G[g.subject_id + "|" + g.student_id + "|" + g.kind] = +g.value; });
       var spec = (st[0] && st[0].spec) || "";
@@ -1081,8 +1148,181 @@ function groupSheet(grp) {
   });
 }
 
+/* ---------- резервные копии ---------- */
+var BK_TABLES = ["profiles", "subjects", "enrollments", "grades", "mf_settings", "mf_credentials", "rooms", "room_members", "messages", "announcements", "materials", "mf_grade_log", "mf_attendance", "mf_exams", "mf_tests", "mf_test_attempts"];
+var BK_ORDER = { profiles: ["id"], subjects: ["id"], enrollments: ["subject_id", "student_id"], grades: ["subject_id", "student_id", "kind", "day"], mf_settings: ["key"], mf_credentials: ["user_id"], rooms: ["id"], room_members: ["room_id", "user_id"], messages: ["id"], announcements: ["id"], materials: ["id"], mf_grade_log: ["id"], mf_attendance: ["subject_id", "student_id", "day", "slot"], mf_exams: ["id"], mf_tests: ["id"], mf_test_attempts: ["id"] };
+function orderBy(q, cols) { cols.forEach(function (c) { q = q.order(c); }); return q; }
+function backupDl(status) {
+  var data = { app: "math-faculty", version: 1, at: new Date().toISOString(), by: ME && ME.login, tables: {} }, skipped = [];
+  return seq(BK_TABLES, function (tb) {
+    if (status) status(t("bkTable").replace("%", tb));
+    return fetchAll(function () { return orderBy(sb.from(tb).select("*"), BK_ORDER[tb] || []); }).then(function (rows) { data.tables[tb] = rows; }, function () { skipped.push(tb); });
+  }).then(function () {
+    var n = Object.keys(data.tables).reduce(function (a, k) { return a + data.tables[k].length; }, 0);
+    var a = document.createElement("a"), blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+    a.href = URL.createObjectURL(blob); a.download = "mf-backup-" + today() + ".json";
+    document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    return sb.from("mf_settings").upsert({ key: "backup", value: { at: data.at, by: data.by, rows: n }, updated_at: data.at }).then(function () { SET.backup = { at: data.at, by: data.by, rows: n }; return { rows: n, skipped: skipped }; });
+  });
+}
+// восстановление: только добавляет недостающее и обновляет совпадающее, ничего не удаляет
+var RS_KEYS = { subjects: "id", grades: "subject_id,student_id,kind,day", mf_settings: "key", mf_attendance: "subject_id,student_id,day,slot", mf_exams: "id" };
+function restoreDlg() {
+  var inp = document.createElement("input"); inp.type = "file"; inp.accept = ".json,application/json";
+  inp.onchange = function () {
+    var f = inp.files && inp.files[0]; if (!f) return;
+    var fr = new FileReader();
+    fr.onload = function () {
+      var d; try { d = JSON.parse(fr.result); } catch (x) { return alert(t("rsBad")); }
+      if (!d || d.app !== "math-faculty" || !d.tables) return alert(t("rsBad"));
+      var tb = d.tables, parts = ["subjects", "enrollments", "grades", "mf_attendance", "mf_exams", "mf_settings"].filter(function (k) { return Array.isArray(tb[k]) && tb[k].length; });
+      var sum = parts.map(function (k) { return k + ": " + tb[k].length; }).join(", ");
+      if (!parts.length) return alert(t("rsBad"));
+      if (!confirm(t("rsQ").replace("%1", fdate(String(d.at).slice(0, 10))).replace("%2", sum))) return;
+      var box = $("mbk"); msg(box, t("loading"));
+      seq(parts, function (k) {
+        var rows = tb[k].map(function (r) { var o = Object.assign({}, r); if (k === "mf_settings" && o.key === "backup") return null; return o; }).filter(Boolean);
+        if (k === "subjects") rows = rows.map(function (r) { var o = {}; ["id", "name", "dept", "teacher_id", "syllabus", "grp", "teachers", "teacher_ids"].forEach(function (c) { if (c in r) o[c] = r[c]; }); return o; });
+        msg(box, t("rsPart").replace("%", k));
+        if (k === "enrollments") {
+          return fetchAll(function () { return sb.from("enrollments").select("subject_id, student_id").order("subject_id").order("student_id"); }).then(function (have) {
+            var got = {}; have.forEach(function (x) { got[x.subject_id + "|" + x.student_id] = 1; });
+            var miss = rows.filter(function (x) { return !got[x.subject_id + "|" + x.student_id]; }).map(function (x) { return { subject_id: x.subject_id, student_id: x.student_id }; });
+            return seq(chunks(miss, 500), function (c) { return sb.from("enrollments").insert(c).then(must); });
+          });
+        }
+        return seq(chunks(rows, 500), function (c) { return sb.from(k).upsert(c, { onConflict: RS_KEYS[k] }).then(must); });
+      }).then(function () { msg(box, t("rsDone")); }, function (err) { msg(box, errText(err), true); });
+    };
+    fr.readAsText(f);
+  };
+  inp.click();
+}
+
+/* ---------- место для файлов ---------- */
+var STORE_LIMIT = 1024 * 1024 * 1024; // 1 ГБ на бесплатном тарифе Supabase
+function storageInfo(el) {
+  sb.rpc("mf_storage_usage").then(function (r) {
+    if (r.error) { el.innerHTML = '<p class="sub">' + e(needSql(r.error) ? t("needSql6") : errText(r.error)) + '</p>'; return; }
+    var rows = r.data || [], tot = rows.reduce(function (a, x) { return a + (+x.bytes || 0); }, 0), pct = Math.min(100, Math.round(tot * 100 / STORE_LIMIT));
+    el.innerHTML = '<div style="height:12px;border-radius:6px;background:var(--line);overflow:hidden"><div style="height:100%;width:' + pct + '%;background:' + (pct > 85 ? "#be123c" : pct > 60 ? "#b45309" : "#047857") + '"></div></div>' +
+      '<p class="cl-note" style="margin-top:6px">' + e(t("stUsed").replace("%1", fsize(tot)).replace("%2", pct)) + (rows.length ? ' · ' + rows.map(function (x) { return e(x.bucket) + ': ' + fsize(+x.bytes || 0) + ' (' + x.files + ')'; }).join(", ") : '') + '</p>';
+  }, function (err) { el.textContent = errText(err); });
+}
+function cleanChat(months, el) {
+  var d = new Date(); d.setMonth(d.getMonth() - months);
+  var iso = d.toISOString();
+  msg(el, t("loading"));
+  return fetchAll(function () { return sb.from("messages").select("id, file_path, body").not("file_path", "is", null).lt("created_at", iso).order("id"); }).then(function (ms) {
+    if (!ms.length) { msg(el, t("clNone")); return; }
+    if (!confirm(t("clQ").replace("%1", ms.length).replace("%2", months))) { msg(el, ""); return; }
+    var done = 0;
+    return seq(chunks(ms, 100), function (c) {
+      return sb.storage.from("chat").remove(c.map(function (m) { return m.file_path; })).then(function () {
+        return seq(c, function (m) {
+          return sb.from("messages").update({ file_path: null, file_type: null, file_name: null, body: isLabel(m.body) ? t("fileGone") : m.body }).eq("id", m.id).then(function () { done++; msg(el, t("made").replace("%1", done).replace("%2", ms.length) + "…"); });
+        });
+      });
+    }).then(function () { msg(el, t("clDone").replace("%", done)); });
+  }).catch(function (err) { msg(el, errText(err), true); });
+}
+
+/* ---------- журнал изменений баллов ---------- */
+function gradeLogDlg(subjectId, title) {
+  var box = document.createElement("div"); box.className = "mdl";
+  box.innerHTML = '<div class="card cl-f" style="max-width:720px;width:100%;max-height:92vh;overflow:auto"><h3>🕘 ' + e(t("logT")) + (title ? ' · ' + e(title) : '') + '</h3><p class="cl-msg" id="lgm">' + e(t("loading")) + '</p><div id="lgb"></div><div class="cl-act"><button type="button" class="btn2" style="margin:0" data-x="1">' + e(t("close")) + '</button></div></div>';
+  document.body.appendChild(box);
+  box.onclick = function (ev) { if (ev.target === box || (ev.target.dataset && ev.target.dataset.x)) box.remove(); };
+  var q = sb.from("mf_grade_log").select("*").order("id", { ascending: false }).limit(300);
+  if (subjectId) q = q.eq("subject_id", subjectId);
+  Promise.all([q, allRows(function () { return sb.from("subjects").select("id, name, grp").order("id"); })]).then(function (rs) {
+    if (rs[0].error) return msg($("lgm"), needSql(rs[0].error) ? t("needSql6") : errText(rs[0].error), true);
+    var L = rs[0].data || [], SN = {}; (rs[1].data || []).forEach(function (s) { SN[s.id] = s.name + (s.grp ? " · " + s.grp : ""); });
+    msg($("lgm"), L.length ? "" : t("empty"));
+    var kn = { w: t("dayS"), r1: t("r1"), r2: t("r2"), ex: t("ex"), rx: t("rx") };
+    $("lgb").innerHTML = L.length ? '<div class="jt"><table><tr><th>' + e(t("logWhen")) + '</th><th class="nm">' + e(t("logWho")) + '</th>' + (subjectId ? '' : '<th>' + e(t("subject")) + '</th>') + '<th>' + e(t("st")) + '</th><th>' + e(t("logWhat")) + '</th><th>' + e(t("logWas")) + '</th><th>' + e(t("logNow")) + '</th></tr>' +
+      L.map(function (x) {
+        var p = PEOPLE[x.student_id];
+        return '<tr><td>' + ftime(x.at) + '</td><td class="nm l">' + e(x.actor_name || "—") + '</td>' + (subjectId ? '' : '<td class="l">' + e(SN[x.subject_id] || x.subject_id) + '</td>') + '<td class="l">' + e(p ? (p.full_name || p.login) : "…" + String(x.student_id).slice(-4)) + '</td><td>' + e((kn[x.kind] || x.kind) + (x.kind === "w" ? " " + fdate(x.day).slice(0, 5) : "")) + '</td><td>' + (x.old_value == null ? "—" : +x.old_value) + '</td><td><b>' + (x.new_value == null ? "✕" : +x.new_value) + '</b></td></tr>';
+      }).join("") + '</table></div>' : '';
+  });
+}
+function loadPeople() {
+  if (Object.keys(PEOPLE).length) return Promise.resolve();
+  return fetchAll(function () { return sb.from("profiles").select("id, full_name, login, role, grp, blocked").order("id"); }).then(function (ps) { ps.forEach(function (p) { PEOPLE[p.id] = p; }); }, function () {});
+}
+
+/* ---------- двухэтапный вход (код из приложения) ---------- */
+function mfaState() {
+  if (!sb.auth.mfa) return Promise.resolve({ ok: false });
+  return Promise.all([sb.auth.mfa.listFactors(), sb.auth.mfa.getAuthenticatorAssuranceLevel()]).then(function (rs) {
+    var f = (rs[0].data && (rs[0].data.totp || rs[0].data.all || [])) || [], lv = rs[1].data || {};
+    var ver = f.filter(function (x) { return x.status === "verified"; });
+    return { ok: true, factors: f, verified: ver, current: lv.currentLevel, next: lv.nextLevel, need: lv.nextLevel === "aal2" && lv.currentLevel !== "aal2" };
+  }, function () { return { ok: false }; });
+}
+// после пароля: если включён второй шаг — спрашиваем код
+function mfaPrompt(done) {
+  mfaState().then(function (st) {
+    if (!st.ok || !st.need || !st.verified.length) return done(true);
+    var v = $("clv"), fid = st.verified[0].id;
+    v.innerHTML = '<form class="card cl-f cl-login" id="fmfa"><h3>🔐 ' + e(t("mfaT")) + '</h3><p class="cl-note">' + e(t("mfaAsk")) + '</p>' +
+      '<input name="c" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" required style="font-size:22px;letter-spacing:4px;text-align:center">' +
+      '<button class="btn2">' + e(t("inBtn")) + '</button><button type="button" class="cl-b" id="bmfx">' + e(t("logout")) + '</button><p class="cl-msg" id="mmfa"></p></form>';
+    $("bmfx").onclick = function () { sb.auth.signOut().then(function () { USER = ME = null; LAST = who(); X.render(); }); };
+    $("fmfa").onsubmit = function (ev) {
+      ev.preventDefault(); var code = ev.target.c.value.replace(/\D/g, "");
+      if (code.length !== 6) return msg($("mmfa"), t("mfaBad"), true);
+      sb.auth.mfa.challenge({ factorId: fid }).then(function (r) {
+        if (r.error) throw r.error;
+        return sb.auth.mfa.verify({ factorId: fid, challengeId: r.data.id, code: code });
+      }).then(function (r) {
+        if (r.error) throw r.error;
+        done(true);
+      }).catch(function () { msg($("mmfa"), t("mfaBad"), true); });
+    };
+  });
+}
+function mfaCard(el) {
+  mfaState().then(function (st) {
+    if (!st.ok) { el.innerHTML = ''; return; }
+    if (st.verified.length) {
+      el.innerHTML = '<div class="card cl-f"><h3>🔐 ' + e(t("mfaT")) + ': ' + e(t("mfaOn")) + '</h3><p class="cl-note">' + e(t("mfaOnHint")) + '</p><div class="cl-act"><button type="button" class="cl-b dng" id="bmfoff">' + e(t("mfaOff")) + '</button></div><p class="cl-msg" id="mmf"></p></div>';
+      $("bmfoff").onclick = function () {
+        if (!confirm(t("mfaOffQ"))) return;
+        sb.auth.mfa.unenroll({ factorId: st.verified[0].id }).then(function (r) { if (r.error) throw r.error; mfaCard(el); }).catch(function (err) { msg($("mmf"), errText(err), true); });
+      };
+      return;
+    }
+    el.innerHTML = '<div class="card cl-f"><h3>🔐 ' + e(t("mfaT")) + ': ' + e(t("mfaOffS")) + '</h3><p class="cl-note">' + e(t("mfaWhy")) + '</p><div class="cl-act"><button type="button" class="cl-b pri" id="bmfon">' + e(t("mfaEnable")) + '</button></div><div id="mfq"></div><p class="cl-msg" id="mmf"></p></div>';
+    $("bmfon").onclick = function () {
+      var btn = this; btn.disabled = true;
+      // недоделанные попытки убираем, чтобы не мешали
+      seq(st.factors.filter(function (x) { return x.status !== "verified"; }), function (x) { return sb.auth.mfa.unenroll({ factorId: x.id }); }).then(function () {
+        return sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "mf-" + Date.now() });
+      }).then(function (r) {
+        if (r.error) throw r.error;
+        var fid = r.data.id, qr = r.data.totp && r.data.totp.qr_code, sec = r.data.totp && r.data.totp.secret;
+        $("mfq").innerHTML = '<p class="cl-note">' + e(t("mfaScan")) + '</p>' + (qr ? '<img src="' + e(qr) + '" alt="QR" style="width:200px;height:200px;background:#fff;padding:8px;border-radius:12px">' : '') +
+          '<p class="cl-note">' + e(t("mfaKey")) + ' <code style="word-break:break-all">' + e(sec || "") + '</code></p>' +
+          '<input class="cl-in" id="mfc" inputmode="numeric" maxlength="6" placeholder="123456" style="font-size:20px;letter-spacing:4px;text-align:center;max-width:220px"><div class="cl-act"><button type="button" class="cl-b pri" id="bmfv">' + e(t("mfaConfirm")) + '</button></div>';
+        $("bmfv").onclick = function () {
+          var code = $("mfc").value.replace(/\D/g, "");
+          sb.auth.mfa.challenge({ factorId: fid }).then(function (c) {
+            if (c.error) throw c.error;
+            return sb.auth.mfa.verify({ factorId: fid, challengeId: c.data.id, code: code });
+          }).then(function (v2) { if (v2.error) throw v2.error; mfaCard(el); }).catch(function () { msg($("mmf"), t("mfaBad"), true); });
+        };
+      }).catch(function (err) { btn.disabled = false; msg($("mmf"), errText(err), true); });
+    };
+  });
+}
+
 /* ---------- админ ---------- */
-var AQ = "", TMP = null;
+var AQ = "", TMP = null, ADMTAB = "people";
+// вкладки страницы администратора; ADM_EXTRA/ADM_BIND дополняются другими частями
+var ADM_TABS = [["people", "👥", "tabPeople"], ["study", "📚", "tabStudy"], ["settings", "⚙", "tabSettings"]];
+var ADM_EXTRA = [], ADM_BIND = [];
 function rpc(name, args) { return sb.rpc(name, args).then(function (r) { if (r.error) throw r.error; return r; }); }
 // отдельный клиент, чтобы создание аккаунта не выкинуло администратора из его входа
 function tmpClient() { if (!TMP) TMP = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "mf-admin-new" } }); return TMP; }
@@ -1091,7 +1331,7 @@ function genPw(n) { n = n || 10; var c = "abcdefghjkmnpqrstuvwxyz23456789", a = 
 // Пароли, заданные администратором, сохраняются в таблице mf_credentials (видна только администратору).
 var CREDS = {}, CRED_OK = true;
 function loadCreds() {
-  return sb.from("mf_credentials").select("*").then(function (r) {
+  return allRows(function () { return sb.from("mf_credentials").select("*").order("user_id"); }).then(function (r) {
     CRED_OK = !r.error; CREDS = {};
     (r.data || []).forEach(function (c) { CREDS[c.user_id] = c; });
   }, function () { CRED_OK = false; });
@@ -1320,7 +1560,7 @@ function userDlg(kind) {
     createUser({ login: l, pw: pw, fio: fio, role: rl, dept: dp, grp: gp, spec: staff ? "" : f.sp.value }).then(function () {
       // студенту — предметы его группы из расписания; преподавателю — его предметы по фамилии
       if (!staff && gp) return syncGroup(gp, dp).then(function (x) { extra = syncText(x); }, function (err) { extra = errText4(err); });
-      if (staff) return Promise.all([sb.from("subjects").select("*"), sb.from("profiles").select("*").in("role", ["teacher", "admin"])])
+      if (staff) return Promise.all([allRows(function () { return sb.from("subjects").select("*").order("id"); }), allRows(function () { return sb.from("profiles").select("*").in("role", ["teacher", "admin"]).order("id"); })])
         .then(function (rs) { return linkTeachers(rs[0].data || [], rs[1].data || []); }).then(function (n) { if (n) extra = t("linked").replace("%", n); }, function () {});
     }).then(function () {
       box.dataset.ok = "1";
@@ -1332,7 +1572,7 @@ function userDlg(kind) {
 }
 function adminV() {
   var v = $("clv");
-  Promise.all([sb.from("profiles").select("*").order("full_name"), sb.from("subjects").select("*").order("name"), loadSettings(), loadCreds()]).then(function (rs) {
+  Promise.all([allRows(function () { return sb.from("profiles").select("*").order("full_name").order("id"); }), allRows(function () { return sb.from("subjects").select("*").order("name").order("id"); }), loadSettings(), loadCreds()]).then(function (rs) {
     if (rs[0].error) { v.innerHTML = '<div class="card"><p class="bad">' + e(rs[0].error.message) + '</p></div>'; return; }
     var all = rs[0].data || [], ss = rs[1].data || [];
     var staff = all.filter(function (u) { return !u.blocked && (u.role === "teacher" || u.role === "admin"); });
@@ -1365,7 +1605,10 @@ function adminV() {
         }).join("") + '</table></div><p class="cl-msg" id="mgr"></p>' : '<p class="sub">' + e(t("noGroups")) + '</p>');
     }
     function tbl(id, head, rows) { return '<div class="jt"><table id="' + id + '" class="cl-ut"><tr>' + head.map(function (h, i) { return '<th' + (i ? '' : ' class="nm"') + '>' + e(h) + '</th>'; }).join("") + '<th></th></tr>' + rows + '</table></div>'; }
-    var h = (SET.ok ? '' : '<div class="card cl-warn"><p>' + e(t("needSql")) + '</p></div>') +
+    var bkOld = !SET.backup || !SET.backup.at || (Date.now() - new Date(SET.backup.at).getTime()) > 7 * 864e5;
+    var h = '<div class="cl-tabs" id="atabs">' + ADM_TABS.map(function (x) { return '<button type="button" class="cl-b' + (ADMTAB === x[0] ? " on" : "") + '" data-tab="' + x[0] + '">' + x[1] + ' ' + e(t(x[2])) + '</button>'; }).join("") + '</div>' +
+      (bkOld ? '<div class="card cl-warn" style="margin-bottom:12px"><p>' + e(SET.backup && SET.backup.at ? t("bkOld").replace("%", fdate(String(SET.backup.at).slice(0, 10))) : t("bkNever")) + '</p><div class="cl-act"><button type="button" class="cl-b pri" data-bk="1">⬇ ' + e(t("bkBtn")) + '</button></div></div>' : '') +
+      '<div class="adm-t" data-tab="people">' + (SET.ok ? '' : '<div class="card cl-warn"><p>' + e(t("needSql")) + '</p></div>') +
       '<div class="cl-bar"><button class="cl-b pri" data-nu="staff">➕ ' + e(t("addStaff")) + '</button><button class="cl-b pri" data-nu="student">➕ ' + e(t("addStud")) + '</button><button class="cl-b pri" data-ng="1">👥 ' + e(t("addGroup")) + '</button><button class="cl-b pri" data-cr="1">🔐 ' + e(t("credT")) + '</button>' + (SCH() ? '<button class="cl-b pri" data-nt="1">👨‍🏫 ' + e(t("tchBtn")) + '</button>' : '') + '</div>' +
       '<input class="cl-in" id="uq" placeholder="🔍 ' + e(t("findU")) + '" value="' + e(AQ) + '" style="max-width:420px">' +
       grpSection() +
@@ -1376,12 +1619,21 @@ function adminV() {
       (pend.length ? '<h2>' + e(t("pendingL")) + ' · ' + pend.length + '</h2>' + tbl("tpn", [t("fio"), t("lg"), t("pw"), t("roleL"), t("grp"), t("dept")], pend.map(function (u) { return '<tr data-u="' + u.id + '" data-q="' + srch(u) + '" class="warn">' + nm(u) + '<td>' + roleSel(u, ["pending", "student", "teacher", "admin"]) + '</td>' + grp(u) + dept(u) + acts(u) + '</tr>'; }).join("")) : '') +
       (gone.length ? '<details class="card" style="margin-top:18px"><summary style="cursor:pointer;font-weight:700">' + e(t("removed")) + ' · ' + gone.length + '</summary><div class="jt" style="margin-top:8px"><table>' +
         gone.map(function (u) { return '<tr data-u="' + u.id + '" data-q="' + srch(u) + '"><td class="nm l">' + e(u.full_name || "") + '</td><td>' + e(u.login) + '</td><td>' + e(t("role")[u.role] || u.role) + (u.grp ? ' · ' + e(u.grp) : '') + '</td><td><button class="cl-b pri" data-res="1">' + e(t("restore")) + '</button></td></tr>'; }).join("") + '</table></div></details>' : '');
+    h += '</div><div class="adm-t" data-tab="settings">';
     // разрешения
     var ps = permsFor("student"), pt = permsFor("teacher"), L = t("sec");
     h += '<h2>' + e(t("perms")) + '</h2><p class="sub">' + e(t("permsSub")) + '</p><div class="jt"><table class="cl-perm" id="tperm"><tr><th class="nm">' + e(t("section")) + '</th><th>' + e(t("permStud")) + '</th><th>' + e(t("permTch")) + '</th></tr>' +
       SECS.map(function (k) {
         return '<tr><td class="nm l">' + e(L[k] || k) + '</td><td>' + (k === "subj" ? '—' : '<input type="checkbox" data-pr="student|' + k + '"' + (ps.indexOf(k) > -1 ? " checked" : "") + '>') + '</td><td><input type="checkbox" data-pr="teacher|' + k + '"' + (pt.indexOf(k) > -1 ? " checked" : "") + '></td></tr>';
       }).join("") + '</table></div><div class="cl-act"><button class="cl-b pri" id="bperm">' + e(t("save")) + '</button></div><p class="cl-msg" id="mperm"></p>';
+    // резервные копии, место для файлов, журнал изменений
+    h += '<h2>' + e(t("bkT")) + '</h2><div class="card cl-f"><p class="cl-note">' + e(SET.backup && SET.backup.at ? t("bkLast").replace("%1", ftime(SET.backup.at)).replace("%2", SET.backup.rows || 0) : t("bkNever")) + '</p>' +
+      '<p class="cl-note">' + e(t("bkHint")) + '</p><div class="cl-act"><button type="button" class="cl-b pri" data-bk="1">⬇ ' + e(t("bkBtn")) + '</button><button type="button" class="cl-b" id="brs">⬆ ' + e(t("rsBtn")) + '</button></div><p class="cl-msg" id="mbk"></p></div>' +
+      '<h2>' + e(t("stT")) + '</h2><div class="card cl-f"><div id="stinfo"><p class="sub">' + e(t("loading")) + '</p></div>' +
+      '<div class="row" style="gap:8px;align-items:center">' + e(t("clOlder")) + ' <select class="cl-in" id="clm" style="width:auto"><option value="3">3</option><option value="6" selected>6</option><option value="12">12</option></select> ' + e(t("months")) +
+      ' <button type="button" class="cl-b dng" id="bcl">🗑 ' + e(t("clBtn")) + '</button></div><p class="cl-note">' + e(t("vidMax")) + '</p><p class="cl-msg" id="mcl"></p></div>' +
+      '<h2>' + e(t("logT")) + '</h2><div class="card cl-f"><p class="cl-note">' + e(t("logHint")) + '</p><div class="cl-act"><button type="button" class="cl-b pri" id="blog">🕘 ' + e(t("logBtn")) + '</button></div></div>';
+    h += '</div><div class="adm-t" data-tab="study">';
     // специальности
     h += '<h2>' + e(t("specs")) + '</h2><p class="sub">' + e(t("specsSub")) + '</p><div class="card cl-f" id="spc">' +
       specList().map(function (x) { return '<div class="row" style="gap:8px;flex-wrap:nowrap"><input class="cl-in" data-sp="1" data-old="' + e(x) + '" value="' + e(x) + '" maxlength="120" style="flex:1"><button type="button" class="cl-b dng" data-spx="1">✕</button></div>'; }).join("") +
@@ -1395,7 +1647,27 @@ function adminV() {
       '<input class="cl-in" id="sq" placeholder="🔍 ' + e(t("findS")) + '" style="max-width:420px">' +
       '<div class="jt"><table id="stbl"><tr><th class="nm">' + e(t("subject")) + '</th><th>' + e(t("grp")) + '</th><th>' + e(t("dept")) + '</th><th>' + e(t("teacher")) + '</th><th></th></tr>' +
       ss.map(function (s) { return '<tr data-s="' + s.id + '" data-sq="' + e((s.name + " " + (s.grp || "") + " " + (s.teachers || []).join(" ")).toLowerCase()) + '"><td class="nm l"><input data-f="name" value="' + e(s.name) + '" style="width:220px"></td><td>' + e(s.grp || "—") + '</td><td><select data-f="dept">' + deptOpts(s.dept) + '</select></td><td><select data-f="teacher_id">' + tOpts(s.teacher_id) + '</select></td><td><button class="cl-b pri" data-ss="1">' + e(t("save")) + '</button> <button class="cl-b dng" data-sd="1">✕</button></td></tr>'; }).join("") + '</table></div>';
+    h += '</div>' + ADM_EXTRA.map(function (f) { return f(all, ss); }).join("");
     v.innerHTML = h;
+    function showTab(tb) {
+      ADMTAB = tb;
+      [].forEach.call(v.querySelectorAll(".adm-t"), function (x) { x.hidden = x.dataset.tab !== tb; });
+      [].forEach.call(v.querySelectorAll("#atabs [data-tab]"), function (b) { b.classList.toggle("on", b.dataset.tab === tb); });
+      ADM_BIND.forEach(function (f) { f(tb, all, ss); });
+    }
+    $("atabs").onclick = function (ev) { var b = ev.target.closest && ev.target.closest("[data-tab]"); if (b) showTab(b.dataset.tab); };
+    [].forEach.call(v.querySelectorAll("[data-bk]"), function (b) {
+      b.onclick = function () {
+        var m = $("mbk"); b.disabled = true;
+        if (ADMTAB !== "settings") showTab("settings");
+        backupDl(function (x) { msg($("mbk"), x); }).then(function (r) { b.disabled = false; msg($("mbk"), t("bkDone").replace("%", r.rows)); }, function (err) { b.disabled = false; msg($("mbk"), errText(err), true); });
+      };
+    });
+    $("brs").onclick = restoreDlg;
+    $("bcl").onclick = function () { cleanChat(+$("clm").value, $("mcl")).then(function () { storageInfo($("stinfo")); }); };
+    $("blog").onclick = function () { loadPeople().then(function () { gradeLogDlg(null); }); };
+    storageInfo($("stinfo"));
+    showTab(ADMTAB);
 
     function vals(tr) {
       var o = {};
@@ -1501,7 +1773,7 @@ function adminV() {
 
 /* ---------- запуск ---------- */
 var LAST = null;
-function who() { return ME ? ME.id + ME.role + JSON.stringify(SET.perms || "") : ""; }
+function who() { return ME ? ME.id + ME.role + (MFA_NEED ? "m" : "") + JSON.stringify(SET.perms || "") : ""; }
 function unlock() { document.documentElement.classList.remove("mf-lock"); }
 window.MFC = { nav: nav, view: view, bind: bind };
 // Охрана страниц: без входа — только форма входа, после входа — только разрешённые разделы.
