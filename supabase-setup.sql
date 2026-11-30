@@ -408,6 +408,117 @@ language sql stable security definer set search_path = public as $$
      );
 $$;
 
+-- ---------- supabase-update-7-part1.sql ----------
+-- Посещаемость: p — был, a — нб, l — опоздал, e — уважительная причина
+create table if not exists public.mf_attendance (
+  subject_id bigint not null references public.subjects (id) on delete cascade,
+  student_id uuid not null,
+  day date not null,
+  slot int not null default 0,
+  status text not null check (status in ('p', 'a', 'l', 'e')),
+  marked_by uuid default auth.uid(),
+  at timestamptz not null default now(),
+  primary key (subject_id, student_id, day, slot)
+);
+do $$ begin
+  perform public.mf_pol('mf_attendance', 'SELECT', 'public.mf_is_admin() or public.mf_teaches(subject_id) or (student_id = auth.uid() and public.mf_is_member())', null);
+  perform public.mf_pol('mf_attendance', 'INSERT', null, 'public.mf_is_admin() or public.mf_teaches(subject_id)');
+  perform public.mf_pol('mf_attendance', 'UPDATE', 'public.mf_is_admin() or public.mf_teaches(subject_id)', 'public.mf_is_admin() or public.mf_teaches(subject_id)');
+  perform public.mf_pol('mf_attendance', 'DELETE', 'public.mf_is_admin() or public.mf_teaches(subject_id)', null);
+end $$;
+revoke all on public.mf_attendance from anon;
+grant select, insert, update, delete on public.mf_attendance to authenticated;
+
+-- Баллы: rx — пересдача экзамена (0–100), открывается вместе с экзаменом
+create or replace function public.mf_guard_grade() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare v_start date; v_today date := (now() at time zone 'Asia/Dushanbe')::date;
+begin
+  if new.kind = 'w' and (new.value < 0 or new.value > 10) then raise exception 'Дневной балл — от 0 до 10'; end if;
+  if new.kind in ('r1', 'r2', 'ex', 'rx') and (new.value < 0 or new.value > 100) then raise exception 'Рубеж и экзамен — от 0 до 100'; end if;
+  if auth.uid() is not null and not public.mf_is_admin() and new.kind in ('r1', 'r2', 'ex', 'rx') then
+    begin
+      select (value->>'start')::date into v_start from public.mf_settings where key = 'semester';
+    exception when others then v_start := null;
+    end;
+    if v_start is not null then
+      if new.kind = 'r1' and v_today < v_start + 56 then
+        raise exception 'Рубеж 1 откроется %', to_char(v_start + 56, 'DD.MM.YYYY');
+      end if;
+      if new.kind in ('r2', 'ex', 'rx') and v_today < v_start + 112 then
+        raise exception 'Рубеж 2 и экзамен откроются %', to_char(v_start + 112, 'DD.MM.YYYY');
+      end if;
+    end if;
+  end if;
+  return new;
+end $$;
+
+-- Расписание сессии: экзамены и пересдачи групп
+create table if not exists public.mf_exams (
+  id bigserial primary key,
+  grp text not null,
+  subject_id bigint references public.subjects (id) on delete set null,
+  subject_name text not null,
+  kind text not null default 'ex' check (kind in ('ex', 'rx')),
+  at timestamptz not null,
+  room text,
+  teacher text,
+  note text,
+  created_by uuid default auth.uid()
+);
+create index if not exists mf_exams_grp on public.mf_exams (grp, at);
+do $$ begin
+  perform public.mf_pol('mf_exams', 'SELECT', 'public.mf_is_member()', null);
+  perform public.mf_pol('mf_exams', 'INSERT', null, 'public.mf_is_admin()');
+  perform public.mf_pol('mf_exams', 'UPDATE', 'public.mf_is_admin()', 'public.mf_is_admin()');
+  perform public.mf_pol('mf_exams', 'DELETE', 'public.mf_is_admin()', null);
+end $$;
+revoke all on public.mf_exams from anon;
+grant select, insert, update, delete on public.mf_exams to authenticated;
+grant usage, select on sequence public.mf_exams_id_seq to authenticated;
+
+-- ---------- supabase-update-7-part2.sql ----------
+-- Итог и оценка студента по предмету: та же формула, что на сайте
+-- итог = (рубеж 1 + рубеж 2) / 2 × 60% + экзамен (или пересдача) × 40%
+create or replace function public.mf_totals()
+returns table (subject_id bigint, student_id uuid, r1 numeric, r2 numeric, ex numeric, rx numeric, total numeric, mark text, absences bigint)
+language sql stable security definer set search_path = public as $$
+  with e as (
+    select en.subject_id, en.student_id from public.enrollments en
+    join public.profiles p on p.id = en.student_id and not p.blocked
+  ), g as (
+    select gr.subject_id, gr.student_id,
+      max(gr.value) filter (where gr.kind = 'r1') r1, max(gr.value) filter (where gr.kind = 'r2') r2,
+      max(gr.value) filter (where gr.kind = 'ex') ex, max(gr.value) filter (where gr.kind = 'rx') rx
+    from public.grades gr where gr.kind in ('r1', 'r2', 'ex', 'rx') group by 1, 2
+  ), a as (
+    select at.subject_id, at.student_id, count(*) filter (where at.status = 'a') n
+    from public.mf_attendance at group by 1, 2
+  ), x as (
+    select e.subject_id, e.student_id, g.r1, g.r2, g.ex, g.rx, coalesce(a.n, 0) absences,
+      round(((coalesce(g.r1, 0) + coalesce(g.r2, 0)) / 2 * 0.6 + coalesce(g.rx, g.ex, 0) * 0.4)::numeric, 1) total,
+      (g.r1 is not null and g.r2 is not null and coalesce(g.rx, g.ex) is not null) done
+    from e left join g using (subject_id, student_id) left join a using (subject_id, student_id)
+  )
+  select subject_id, student_id, r1, r2, ex, rx,
+    case when r1 is null and r2 is null and ex is null and rx is null then null else total end,
+    case when not done then null when total >= 91 then '5' when total >= 76 then '4' when total >= 51 then '3' when total >= 45 then 'Fx' else 'F' end,
+    absences
+  from x
+  where public.mf_is_admin();
+$$;
+revoke all on function public.mf_totals() from public, anon;
+grant execute on function public.mf_totals() to authenticated;
+
+-- Последнее изменение баллов по каждому предмету (для списка неактивных преподавателей)
+create or replace function public.mf_last_entry()
+returns table (subject_id bigint, last_at timestamptz)
+language sql stable security definer set search_path = public as $$
+  select l.subject_id, max(l.at) from public.mf_grade_log l where public.mf_is_admin() group by 1;
+$$;
+revoke all on function public.mf_last_entry() from public, anon;
+grant execute on function public.mf_last_entry() to authenticated;
+
 -- ---------- права на функции ----------
 revoke all on function public.mf_admin_setup_user(uuid, text, text, text, int, text) from public, anon;
 revoke all on function public.mf_admin_set_blocked(uuid, boolean) from public, anon;
