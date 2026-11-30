@@ -62,6 +62,9 @@ ru: {
   attach: "Фото или видео", voice: "Голосовое сообщение", rec: "Запись", cancel: "Отмена", sending: "Отправка…",
   noRec: "Этот браузер не умеет записывать голос.", noMic: "Нет доступа к микрофону. Разрешите его в настройках браузера.",
   needSql3: "Чтобы сохранять специальность, запустите в Supabase файл supabase-update-3.sql.",
+  credT: "Логины и пароли", credMiss: "Пароль не сохранён у % чел.: он был задан раньше. Можно задать им новые пароли — тогда они появятся здесь.",
+  credBulk: "Задать новые пароли", credBulkQ: "Задать новые пароли для % человек? Их старые пароли перестанут работать — раздайте им новые.",
+  credBad: "Не удалось задать пароль: %.", needSql5: "Чтобы пароли сохранялись, запустите в Supabase файл supabase-update-5.sql.",
   tchBtn: "Преподаватели из расписания", tchT: "Аккаунты преподавателей из расписания",
   tchInfo: "В расписании преподавателей: %1, уже есть аккаунт: %2, новых: %3. Снимите галочку, кого создавать не нужно. ФИО потом можно дополнить в таблице «Сотрудники».",
   tchNone: "У всех преподавателей из расписания уже есть аккаунты.", linking: "Привязываю предметы к преподавателям…",
@@ -130,6 +133,9 @@ tj: {
   attach: "Акс ё видео", voice: "Паёми овозӣ", rec: "Сабт", cancel: "Бекор", sending: "Фиристода мешавад…",
   noRec: "Ин браузер овозро сабт карда наметавонад.", noMic: "Ба микрофон дастрасӣ нест. Онро дар танзимоти браузер иҷозат диҳед.",
   needSql3: "Барои захираи ихтисос дар Supabase файли supabase-update-3.sql-ро иҷро кунед.",
+  credT: "Логинҳо ва паролҳо", credMiss: "Парол захира нашудааст: % нафар (пеш гузошта шуда буд). Метавонед пароли нав гузоред — он гоҳ дар ин ҷо пайдо мешавад.",
+  credBulk: "Гузоштани паролҳои нав", credBulkQ: "Барои % нафар пароли нав гузошта шавад? Паролҳои кӯҳнаашон кор намекунанд — паролҳои навро ба онҳо диҳед.",
+  credBad: "Парол гузошта нашуд: %.", needSql5: "Барои захираи паролҳо дар Supabase файли supabase-update-5.sql-ро иҷро кунед.",
   tchBtn: "Омӯзгорон аз ҷадвал", tchT: "Ҳисобҳои омӯзгорон аз ҷадвал",
   tchInfo: "Омӯзгорон дар ҷадвал: %1, ҳисоб доранд: %2, нав: %3. Касеро, ки сохтан лозим нест, қайдро гиред. Ному насабро баъд дар ҷадвали «Кормандон» пурра кардан мумкин аст.",
   tchNone: "Ҳамаи омӯзгорони ҷадвал аллакай ҳисоб доранд.", linking: "Фанҳо ба омӯзгорон пайваст мешаванд…",
@@ -1082,8 +1088,82 @@ function rpc(name, args) { return sb.rpc(name, args).then(function (r) { if (r.e
 function tmpClient() { if (!TMP) TMP = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "mf-admin-new" } }); return TMP; }
 function genPw(n) { n = n || 10; var c = "abcdefghjkmnpqrstuvwxyz23456789", a = new Uint32Array(n), r = ""; crypto.getRandomValues(a); for (var i = 0; i < n; i++) r += c[a[i] % c.length]; return r; }
 // Создание аккаунта: сначала функцией в базе (без писем и лимитов), если её нет — обычной регистрацией.
+// Пароли, заданные администратором, сохраняются в таблице mf_credentials (видна только администратору).
+var CREDS = {}, CRED_OK = true;
+function loadCreds() {
+  return sb.from("mf_credentials").select("*").then(function (r) {
+    CRED_OK = !r.error; CREDS = {};
+    (r.data || []).forEach(function (c) { CREDS[c.user_id] = c; });
+  }, function () { CRED_OK = false; });
+}
+function saveCred(id, login, pw) {
+  if (!id || !pw) return Promise.resolve();
+  CREDS[id] = { user_id: id, login: login, password: pw };
+  return sb.from("mf_credentials").upsert({ user_id: id, login: login, password: pw, updated_at: new Date().toISOString() }).then(function (r) { if (r.error) CRED_OK = false; }, function () { CRED_OK = false; });
+}
+function setPassword(u, pw) {
+  return rpc("mf_admin_set_password", { p_id: u.id, p_password: pw }).then(function () { return saveCred(u.id, u.login, pw); });
+}
 function createUser(o) {
-  return createUser0(o).then(function (id) { return o.spec && id ? setSpec(id, o.spec).then(function () { return id; }) : id; });
+  return createUser0(o).then(function (id) {
+    return saveCred(id, o.login, o.pw).then(function () { return o.spec && id ? setSpec(id, o.spec) : null; }).then(function () { return id; });
+  });
+}
+// Окно «Логины и пароли»: все аккаунты, поиск, копирование, пароли для тех, у кого он не сохранён
+function credsDlg(all) {
+  var box = document.createElement("div"), q = "", busy = false;
+  box.className = "mdl";
+  var people = all.filter(function (u) { return live(u) && u.role !== "pending"; }).sort(function (a, b) {
+    var ra = a.role === "student" ? 1 : 0, rb = b.role === "student" ? 1 : 0;
+    return ra - rb || String(a.grp || "").localeCompare(String(b.grp || ""), "ru", { numeric: true }) || String(a.full_name || "").localeCompare(String(b.full_name || ""));
+  });
+  box.innerHTML = '<div class="card cl-f" style="max-width:640px;width:100%;max-height:92vh;overflow:auto" id="crd"></div>';
+  document.body.appendChild(box);
+  var c = box.querySelector("#crd");
+  function line(u) { var cr = CREDS[u.id]; return t("fio") + ": " + (u.full_name || "") + "\n" + t("lg") + ": " + u.login + "\n" + t("pw") + ": " + (cr ? cr.password : "—") + "\n" + location.origin + location.pathname; }
+  function rows() {
+    var ql = q.trim().toLowerCase(), list = people.filter(function (u) { return !ql || ((u.full_name || "") + " " + u.login + " " + (u.grp || "")).toLowerCase().indexOf(ql) > -1; });
+    return list.map(function (u) {
+      var cr = CREDS[u.id];
+      return '<tr data-id="' + u.id + '"><td class="nm l">' + e(u.full_name || "") + '</td><td>' + e(u.role === "student" ? (u.grp || "") : t("role")[u.role]) + '</td><td><b>' + e(u.login) + '</b></td><td>' +
+        (cr ? '<code style="font-size:15px">' + e(cr.password) + '</code>' : '<span class="sub">—</span>') + '</td><td style="white-space:nowrap">' +
+        (cr ? '<button type="button" class="cl-b" data-cp="1">' + e(t("copy")) + '</button> ' : '') + '<button type="button" class="cl-b" data-np="1" title="' + e(t("pwBtn")) + '">🔑</button></td></tr>';
+    }).join("");
+  }
+  function draw() {
+    var miss = people.filter(function (u) { return !CREDS[u.id] && u.id !== ME.id; });
+    c.innerHTML = '<h3>🔐 ' + e(t("credT")) + '</h3>' + (CRED_OK ? '' : '<p class="cl-msg bad">' + e(t("needSql5")) + '</p>') +
+      '<input class="cl-in" id="crq" placeholder="🔍 ' + e(t("findU")) + '" value="' + e(q) + '">' +
+      (miss.length ? '<p class="cl-note">' + e(t("credMiss").replace("%", miss.length)) + ' <button type="button" class="cl-b" data-bulk="1">' + e(t("credBulk")) + '</button></p>' : '') +
+      '<p class="cl-msg" id="crm"></p><div class="jt"><table id="crt"><tr><th class="nm">' + e(t("fio")) + '</th><th>' + e(t("grp")) + '</th><th>' + e(t("lg")) + '</th><th>' + e(t("pw")) + '</th><th></th></tr>' + rows() +
+      '</table></div><div class="cl-act"><button type="button" class="cl-b pri" data-csv="1">⬇ ' + e(t("dlCsv")) + '</button><button type="button" class="btn2" style="margin:0" data-x="1">' + e(t("close")) + '</button></div>';
+    $("crq").oninput = function () { q = this.value; var tb = $("crt"); tb.innerHTML = tb.rows[0].outerHTML + rows(); };
+  }
+  function byId(id) { return people.filter(function (u) { return u.id === id; })[0]; }
+  box.onclick = function (ev) {
+    var b = ev.target.closest ? ev.target.closest("button") : null, d = b ? b.dataset : {};
+    if ((ev.target === box || d.x) && !busy) { box.remove(); adminV(); return; }
+    if (!b || b.disabled || busy) return;
+    var tr = b.closest("tr"), u = tr && byId(tr.dataset.id);
+    if (d.cp && u && navigator.clipboard) navigator.clipboard.writeText(line(u)).then(function () { b.textContent = t("copied"); }, function () {});
+    if (d.np && u) {
+      var np = prompt(t("pwSetQ").replace("%", u.full_name || u.login), genPw(8)); if (np == null) return;
+      if (np.trim().length < 8) return alert(t("pwShort"));
+      setPassword(u, np.trim()).then(draw, function (err) { msg($("crm"), errText(err), true); });
+    }
+    if (d.bulk) {
+      var miss = people.filter(function (x) { return !CREDS[x.id] && x.id !== ME.id; });
+      if (!confirm(t("credBulkQ").replace("%", miss.length))) return;
+      busy = true; var i = 0, bad = 0;
+      (function next() {
+        if (i >= miss.length) { busy = false; draw(); if (bad) msg($("crm"), t("credBad").replace("%", bad), true); return; }
+        var x = miss[i++]; msg($("crm"), t("made").replace("%1", i).replace("%2", miss.length) + "…");
+        setPassword(x, genPw(8)).catch(function () { bad++; }).then(next);
+      })();
+    }
+    if (d.csv) csvDl([["№", t("fio"), t("roleL"), t("grp"), t("lg"), t("pw"), t("site")]].concat(people.map(function (u, i) { var cr = CREDS[u.id]; return [i + 1, u.full_name || "", t("role")[u.role] || u.role, u.grp || "", u.login, cr ? cr.password : "", location.origin + location.pathname]; })), "loginy-paroli.csv");
+  };
+  draw();
 }
 function createUser0(o) {
   return sb.rpc("mf_admin_create_user", { p_login: o.login, p_password: o.pw, p_full_name: o.fio, p_role: o.role, p_dept: o.dept, p_grp: o.grp || "" }).then(function (r) {
@@ -1252,7 +1332,7 @@ function userDlg(kind) {
 }
 function adminV() {
   var v = $("clv");
-  Promise.all([sb.from("profiles").select("*").order("full_name"), sb.from("subjects").select("*").order("name"), loadSettings()]).then(function (rs) {
+  Promise.all([sb.from("profiles").select("*").order("full_name"), sb.from("subjects").select("*").order("name"), loadSettings(), loadCreds()]).then(function (rs) {
     if (rs[0].error) { v.innerHTML = '<div class="card"><p class="bad">' + e(rs[0].error.message) + '</p></div>'; return; }
     var all = rs[0].data || [], ss = rs[1].data || [];
     var staff = all.filter(function (u) { return !u.blocked && (u.role === "teacher" || u.role === "admin"); });
@@ -1266,7 +1346,7 @@ function adminV() {
         (u.id === ME.id ? '' : ' <button class="cl-b dng" data-del="1" title="' + e(t("delUser")) + '">🗑 ' + e(t("delUser")) + '</button>') + '</td>';
     }
     function srch(u) { return e(((u.full_name || "") + " " + (u.login || "") + " " + (u.grp || "") + " " + (u.spec || "")).toLowerCase()); }
-    function nm(u) { return '<td class="nm l"><input data-f="full_name" value="' + e(u.full_name || "") + '" maxlength="120" style="width:220px"></td><td>' + e(u.login) + '</td>'; }
+    function nm(u) { return '<td class="nm l"><input data-f="full_name" value="' + e(u.full_name || "") + '" maxlength="120" style="width:220px"></td><td>' + e(u.login) + '</td><td>' + (CREDS[u.id] ? '<code>' + e(CREDS[u.id].password) + '</code>' : '<span class="sub">—</span>') + '</td>'; }
     function dept(u) { return '<td><select data-f="dept"><option value="">—</option>' + deptOpts(u.dept || "") + '</select></td>'; }
     function grp(u) { return '<td><input data-f="grp" value="' + e(u.grp || "") + '" maxlength="40" style="width:110px"></td>'; }
     function spc(u) { return '<td><select data-f="spec">' + specOpts(u.spec || "") + '</select></td>'; }
@@ -1286,14 +1366,14 @@ function adminV() {
     }
     function tbl(id, head, rows) { return '<div class="jt"><table id="' + id + '" class="cl-ut"><tr>' + head.map(function (h, i) { return '<th' + (i ? '' : ' class="nm"') + '>' + e(h) + '</th>'; }).join("") + '<th></th></tr>' + rows + '</table></div>'; }
     var h = (SET.ok ? '' : '<div class="card cl-warn"><p>' + e(t("needSql")) + '</p></div>') +
-      '<div class="cl-bar"><button class="cl-b pri" data-nu="staff">➕ ' + e(t("addStaff")) + '</button><button class="cl-b pri" data-nu="student">➕ ' + e(t("addStud")) + '</button><button class="cl-b pri" data-ng="1">👥 ' + e(t("addGroup")) + '</button>' + (SCH() ? '<button class="cl-b pri" data-nt="1">👨‍🏫 ' + e(t("tchBtn")) + '</button>' : '') + '</div>' +
+      '<div class="cl-bar"><button class="cl-b pri" data-nu="staff">➕ ' + e(t("addStaff")) + '</button><button class="cl-b pri" data-nu="student">➕ ' + e(t("addStud")) + '</button><button class="cl-b pri" data-ng="1">👥 ' + e(t("addGroup")) + '</button><button class="cl-b pri" data-cr="1">🔐 ' + e(t("credT")) + '</button>' + (SCH() ? '<button class="cl-b pri" data-nt="1">👨‍🏫 ' + e(t("tchBtn")) + '</button>' : '') + '</div>' +
       '<input class="cl-in" id="uq" placeholder="🔍 ' + e(t("findU")) + '" value="' + e(AQ) + '" style="max-width:420px">' +
       grpSection() +
       '<h2>' + e(t("staff")) + ' · ' + staff.length + '</h2>' +
-      (staff.length ? tbl("tst", [t("fio"), t("lg"), t("roleL"), t("dept")], staff.map(function (u) { return '<tr data-u="' + u.id + '" data-q="' + srch(u) + '">' + nm(u) + '<td>' + roleSel(u, ["teacher", "admin"]) + '</td>' + dept(u) + acts(u) + '</tr>'; }).join("")) : '<p class="sub">' + e(t("empty")) + '</p>') +
+      (staff.length ? tbl("tst", [t("fio"), t("lg"), t("pw"), t("roleL"), t("dept")], staff.map(function (u) { return '<tr data-u="' + u.id + '" data-q="' + srch(u) + '">' + nm(u) + '<td>' + roleSel(u, ["teacher", "admin"]) + '</td>' + dept(u) + acts(u) + '</tr>'; }).join("")) : '<p class="sub">' + e(t("empty")) + '</p>') +
       '<h2>' + e(t("students")) + ' · ' + studs.length + '</h2>' +
-      (studs.length ? tbl("tsd", [t("fio"), t("lg"), t("grp"), t("spec"), t("dept")], studs.map(function (u) { return '<tr data-u="' + u.id + '" data-q="' + srch(u) + '">' + nm(u) + grp(u) + spc(u) + dept(u) + acts(u) + '</tr>'; }).join("")) : '<p class="sub">' + e(t("empty")) + '</p>') +
-      (pend.length ? '<h2>' + e(t("pendingL")) + ' · ' + pend.length + '</h2>' + tbl("tpn", [t("fio"), t("lg"), t("roleL"), t("grp"), t("dept")], pend.map(function (u) { return '<tr data-u="' + u.id + '" data-q="' + srch(u) + '" class="warn">' + nm(u) + '<td>' + roleSel(u, ["pending", "student", "teacher", "admin"]) + '</td>' + grp(u) + dept(u) + acts(u) + '</tr>'; }).join("")) : '') +
+      (studs.length ? tbl("tsd", [t("fio"), t("lg"), t("pw"), t("grp"), t("spec"), t("dept")], studs.map(function (u) { return '<tr data-u="' + u.id + '" data-q="' + srch(u) + '">' + nm(u) + grp(u) + spc(u) + dept(u) + acts(u) + '</tr>'; }).join("")) : '<p class="sub">' + e(t("empty")) + '</p>') +
+      (pend.length ? '<h2>' + e(t("pendingL")) + ' · ' + pend.length + '</h2>' + tbl("tpn", [t("fio"), t("lg"), t("pw"), t("roleL"), t("grp"), t("dept")], pend.map(function (u) { return '<tr data-u="' + u.id + '" data-q="' + srch(u) + '" class="warn">' + nm(u) + '<td>' + roleSel(u, ["pending", "student", "teacher", "admin"]) + '</td>' + grp(u) + dept(u) + acts(u) + '</tr>'; }).join("")) : '') +
       (gone.length ? '<details class="card" style="margin-top:18px"><summary style="cursor:pointer;font-weight:700">' + e(t("removed")) + ' · ' + gone.length + '</summary><div class="jt" style="margin-top:8px"><table>' +
         gone.map(function (u) { return '<tr data-u="' + u.id + '" data-q="' + srch(u) + '"><td class="nm l">' + e(u.full_name || "") + '</td><td>' + e(u.login) + '</td><td>' + e(t("role")[u.role] || u.role) + (u.grp ? ' · ' + e(u.grp) : '') + '</td><td><button class="cl-b pri" data-res="1">' + e(t("restore")) + '</button></td></tr>'; }).join("") + '</table></div></details>' : '');
     // разрешения
@@ -1336,6 +1416,7 @@ function adminV() {
       if (d.nu) return userDlg(d.nu);
       if (d.ng) return groupAddDlg(all);
       if (d.nt) return teachersDlg(all);
+      if (d.cr) return credsDlg(all);
       var gtr = el.closest("tr[data-g]");
       if (gtr) {
         var g = gtr.dataset.g, o = GR[g] || {};
@@ -1362,7 +1443,7 @@ function adminV() {
         var np = prompt(t("pwSetQ").replace("%", name), genPw());
         if (np == null) return;
         if (np.trim().length < 8) return alert(t("pwShort"));
-        rpc("mf_admin_set_password", { p_id: id, p_password: np.trim() }).then(function () { alert(t("pwOk") + "\n" + t("lg") + ": " + u.login + "\n" + t("pw") + ": " + np.trim()); }, function (err) { alert(errText(err)); });
+        setPassword(u, np.trim()).then(function () { alert(t("pwOk") + "\n" + t("lg") + ": " + u.login + "\n" + t("pw") + ": " + np.trim()); adminV(); }, function (err) { alert(errText(err)); });
       }
       if (d.del && confirm(t("delUserQ").replace("%", name))) rpc("mf_admin_set_blocked", { p_id: id, p_blocked: true }).then(adminV, function (err) { alert(errText(err)); });
       if (d.res) rpc("mf_admin_set_blocked", { p_id: id, p_blocked: false }).then(adminV, function (err) { alert(errText(err)); });

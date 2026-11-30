@@ -326,6 +326,20 @@ grant execute on function public.mf_admin_create_user(text, text, text, text, in
 grant execute on function public.mf_teaches(bigint) to authenticated;
 grant execute on function public.mf_room_owner(bigint) to authenticated;
 
+-- ---------- 7. Логины и пароли для администратора ----------
+create table if not exists public.mf_credentials (
+  user_id uuid primary key references auth.users (id) on delete cascade,
+  login text,
+  password text not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.mf_credentials enable row level security;
+drop policy if exists "mf credentials admin" on public.mf_credentials;
+create policy "mf credentials admin" on public.mf_credentials for all to authenticated
+  using (public.mf_is_admin()) with check (public.mf_is_admin());
+revoke all on public.mf_credentials from anon;
+grant select, insert, update, delete on public.mf_credentials to authenticated;
+
 -- ---------- права на функции ----------
 revoke all on function public.mf_admin_setup_user(uuid, text, text, text, int, text) from public, anon;
 revoke all on function public.mf_admin_set_blocked(uuid, boolean) from public, anon;
