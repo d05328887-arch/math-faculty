@@ -335,7 +335,11 @@ css.textContent =
 ".lj-h{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);padding:4px 0}.lj-row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}" +
 ".lj-n{flex:1 1 150px;font-weight:600}.lj-c{display:flex;gap:6px;align-items:center}.lj-c input{width:64px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);text-align:center;font-size:16px}.lj-c input.sv{border-color:#047857}.lj-c input.er{border-color:#be123c}" +
 ".at-b{min-width:40px;padding:6px 8px}.at-b.on.p{background:#047857;border-color:#047857;color:#fff}.at-b.on.a{background:#be123c;border-color:#be123c;color:#fff}.at-b.on.l{background:#b45309;border-color:#b45309;color:#fff}.at-b.on.e{background:#475569;border-color:#475569;color:#fff}" +
-".cl-big{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:99;cursor:zoom-out}.cl-big img{max-width:96vw;max-height:94vh}";
+".cl-big{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:99;cursor:zoom-out}.cl-big img{max-width:96vw;max-height:94vh}" +
+".ch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;align-items:start}.ch{display:block;max-width:100%;height:auto;overflow:visible;touch-action:pan-y}.ch-g{stroke:var(--line);stroke-width:1}.ch-t{fill:var(--muted);font-size:12px}.ch-v{fill:var(--text);font-size:12px;font-weight:600}" +
+".ch-b{fill:var(--accent)}.ch-l{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.ch-d{fill:var(--accent);stroke:var(--card);stroke-width:2}" +
+".ch-tip{position:fixed;z-index:200;display:none;pointer-events:none;background:var(--card);color:var(--text);border:1px solid var(--line);box-shadow:var(--sh);border-radius:8px;padding:5px 9px;font-size:13px;max-width:260px}" +
+".sv5{display:flex;gap:6px;flex-wrap:wrap}.sv5 .cl-b{min-width:46px;min-height:42px;font-size:16px}";
 document.head.appendChild(css);
 
 /* ---------- состояние ---------- */
@@ -496,7 +500,8 @@ function loginV() {
     v.innerHTML = '<form class="card cl-f cl-login" id="fin"><h3>' + e(t("inT")) + '</h3><p class="cl-note">' + e(t("loginOnly")) + '</p>' +
       '<input name="l" placeholder="' + e(t("lg")) + '" autocomplete="username" autocapitalize="none" spellcheck="false" required>' +
       '<input name="p" type="password" placeholder="' + e(t("pw")) + '" autocomplete="current-password" required>' +
-      '<button class="btn2">' + e(t("inBtn")) + '</button><p class="cl-msg" id="min"></p></form>';
+      '<button class="btn2">' + e(t("inBtn")) + '</button><p class="cl-msg" id="min"></p><p style="margin:0;text-align:center"><a href="#login" id="afg">' + e(t("fgLink")) + '</a></p></form>';
+    $("afg").onclick = function (ev) { ev.preventDefault(); forgotV(v, $("fin").l.value.trim().toLowerCase()); };
     $("fin").onsubmit = function (ev) {
       ev.preventDefault(); var f = ev.target, l = f.l.value.trim().toLowerCase(), btn = f.querySelector("button");
       if (!l || !f.p.value) return;
@@ -520,28 +525,35 @@ function loginV() {
     var to = landing();
     if (to !== "login" && location.hash !== "#" + to) location.hash = to; else X.render();
   });
+  if (isParent()) return parentV(v);
   var h = '<div class="card"><h3 style="font-size:20px">' + e(ME.full_name || ME.login) + '</h3><p>' + e(t("lg")) + ': ' + e(ME.login) + ' · ' + e(t("role")[ME.role]) +
     (ME.dept ? ' · ' + e(deptName(ME.dept)) : '') + (ME.grp ? ' · ' + e(t("grp")) + ' ' + e(ME.grp) : '') + '</p>' + (ME.spec ? '<p>' + e(t("spec")) + ': ' + e(ME.spec) + '</p>' : '') +
     (ME.role === "pending" ? '<p style="margin-top:10px;color:var(--text)">' + e(t("pending")) + '</p>' : '') +
     '<div class="cl-act">' + ((isTeacher() || isAdmin()) ? '<a class="cl-b" href="#subj">' + e(t("subj")) + '</a>' : '') + (isAdmin() ? '<a class="cl-b" href="#admin">' + e(t("admin")) + '</a>' : '') +
-    '<button class="cl-b dng" id="bout">' + e(t("out")) + '</button></div></div>' + '<div id="mytd" style="margin-top:14px"></div><div id="myex"></div><div id="mytst"></div><div id="mytg"></div>' + (isAdmin() ? '<div id="mfac"></div>' : '') + '<div id="myg"></div>';
+    (ME.role === "student" && isMember() ? '<button class="cl-b" id="btr">📘 ' + e(t("trBtn")) + '</button>' : '') + (ME.role !== "pending" ? '<button class="cl-b" id="bcp">🔑 ' + e(t("cpBtn")) + '</button>' : '') +
+    '<button class="cl-b dng" id="bout">' + e(t("out")) + '</button></div></div>' + '<div id="mytd" style="margin-top:14px"></div><div id="mywl"></div><div id="mysv"></div><div id="myex"></div><div id="myhw"></div><div id="mytst"></div><div id="mycur"></div><div id="mysvr"></div><div id="myrq"></div><div id="mytg"></div>' + (isAdmin() ? '<div id="mfac"></div>' : '') + '<div id="myg"></div>';
   v.innerHTML = h;
   if ($("mfac")) mfaCard($("mfac"));
+  if ($("bcp")) $("bcp").onclick = pwDlg;
+  if ($("btr")) $("btr").onclick = function () { transcriptDlg(ME); };
+  if (isMember() && ME.role === "student") { hwStudent($("myhw")); reqCard($("myrq")); surveyCard($("mysv")); }
+  if (isMember() && ME.role !== "student") { curatorCard($("mycur")); surveyMine($("mysvr")); workloadMine($("mywl")); }
   if (isMember()) { tgCard($("mytg")); if (ME.role === "student") myTests($("mytst")); todayCard($("mytd")); (ME.role === "student" ? Promise.resolve() : subjCache().catch(function () {})).then(function () { if ($("myex")) myExams($("myex")); }); }
   $("bout").onclick = function () { sb.auth.signOut().then(function () { USER = ME = null; X.render(); }); };
   if (isMember()) myGrades();
 }
-function myGrades() {
+function myGrades(p, el) {
+  p = p || ME; el = el || $("myg");
   Promise.all([
-    sb.from("enrollments").select("subject_id, subjects(name, dept)").eq("student_id", ME.id),
-    allRows(function () { return sb.from("grades").select("*").eq("student_id", ME.id).order("subject_id").order("kind").order("day"); }),
-    allRows(function () { return sb.from("mf_attendance").select("subject_id, status").eq("student_id", ME.id).order("subject_id").order("day").order("slot"); })
+    sb.from("enrollments").select("subject_id, subjects(*)").eq("student_id", p.id),
+    allRows(function () { return sb.from("grades").select("*").eq("student_id", p.id).order("subject_id").order("kind").order("day"); }),
+    allRows(function () { return sb.from("mf_attendance").select("subject_id, status").eq("student_id", p.id).order("subject_id").order("day").order("slot"); })
   ]).then(function (rs) {
-    var en = rs[0].data || [], gr = rs[1].data || [], si = semInfo(), AB = {};
+    var en = (rs[0].data || []).filter(function (x) { return !(x.subjects && x.subjects.archived); }), gr = rs[1].data || [], si = semInfo(), AB = {};
     (rs[2].data || []).forEach(function (x) { if (x.status === "a") AB[x.subject_id] = (AB[x.subject_id] || 0) + 1; });
-    if (!en.length || !$("myg")) return;
+    if (!en.length || !el) return;
     function wl(arr) { return arr.length ? arr.map(function (q) { return fdate(q.day).slice(0, 5) + " — <b>" + (+q.value) + "</b>"; }).join(", ") : "—"; }
-    var h = '<h2>' + e(t("myGr")) + '</h2><div class="grid">';
+    var h = '<h2>' + e(p === ME ? t("myGr") : t("grades")) + '</h2><div class="grid">';
     en.forEach(function (x) {
       var g = gr.filter(function (q) { return q.subject_id === x.subject_id; }), o = {}, w = [];
       g.forEach(function (q) { if (q.kind === "w") w.push(q); else o[q.kind] = +q.value; });
@@ -561,7 +573,7 @@ function myGrades() {
       h += (o.rx != null ? '<p>' + e(t("rx")) + ': <b>' + o.rx + '</b></p>' : '') + '<p style="margin-top:6px;color:var(--text)">' + e(t("tot")) + ': <b>' + total(o) + '</b>' + (mk ? ' · ' + e(t("markL")) + ': <b>' + mk + '</b>' : '') + '</p>' +
         (AB[x.subject_id] ? '<p class="sub">' + e(t("dAbs")) + ': ' + AB[x.subject_id] + '</p>' : '') + '</div>';
     });
-    $("myg").innerHTML = h + '</div>';
+    el.innerHTML = h + '</div>';
   });
 }
 function total(o) {
@@ -712,13 +724,17 @@ function openMat(m) {
 }
 
 /* ---------- мои предметы ---------- */
+var SUBJ_ARCH = false;
+function archToggle() { return '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="sarch"' + (SUBJ_ARCH ? " checked" : "") + '> ' + e(t("showArch")) + '</label>'; }
+function bindArch() { if ($("sarch")) $("sarch").onchange = function () { SUBJ_ARCH = this.checked; subjV(); }; }
 function subjV() {
   var v = $("clv"), q = allRows(function () { return sb.from("subjects").select("*").order("name").order("id"); });
   q.then(function (r) {
-    var ss = (r.data || []).filter(function (s) { return isAdmin() || mySubj(s); });
-    if (!ss.length) { v.innerHTML = '<div class="card"><p>' + e(t("noSubj")) + '</p></div>'; return; }
+    var ss = (r.data || []).filter(function (s) { return (isAdmin() || mySubj(s)) && (!s.archived || (isAdmin() && SUBJ_ARCH)); });
+    if (!ss.length) { v.innerHTML = (isAdmin() ? archToggle() : '') + '<div class="card"><p>' + e(t("noSubj")) + '</p></div>'; bindArch(); return; }
     if (!SUBJ || !ss.some(function (s) { return s.id === SUBJ; })) SUBJ = ss[0].id;
-    v.innerHTML = '<div class="ctl"><label>' + e(t("subject")) + '<select id="ssel">' + ss.map(function (s) { return '<option value="' + s.id + '"' + (s.id === SUBJ ? " selected" : "") + '>' + e(s.name) + ' · ' + e(s.grp || deptName(s.dept)) + '</option>'; }).join("") + '</select></label></div><div id="sbody"></div>';
+    v.innerHTML = '<div class="ctl"><label>' + e(t("subject")) + '<select id="ssel">' + ss.map(function (s) { return '<option value="' + s.id + '"' + (s.id === SUBJ ? " selected" : "") + '>' + e(s.name) + ' · ' + e(s.grp || deptName(s.dept)) + (s.archived ? ' · ' + e(t("archS")) + ' ' + e(s.sem || "") : '') + '</option>'; }).join("") + '</select></label>' + (isAdmin() ? archToggle() : '') + '</div><div id="sbody"></div>';
+    bindArch();
     $("ssel").onchange = function () { SUBJ = +this.value; subjBody(ss.filter(function (s) { return s.id === SUBJ; })[0]); };
     subjBody(ss.filter(function (s) { return s.id === SUBJ; })[0]);
   });
@@ -727,7 +743,7 @@ function subjBody(s) {
   var b = $("sbody");
   b.innerHTML = '<form class="card cl-f" id="fsy"><h3>' + e(t("syl")) + '</h3><textarea name="y" maxlength="20000" style="min-height:160px">' + e(s.syllabus) + '</textarea><button class="btn2">' + e(t("save")) + '</button><p class="cl-msg" id="msy"></p></form>' +
     '<h2>' + e(t("studs")) + '</h2><div class="card"><div class="cl-f"><div class="row" style="gap:8px"><input class="cl-in" id="sgf" placeholder="' + e(t("grF")) + '" style="flex:1 1 140px"><select class="cl-in" id="sadd" style="flex:3 1 220px"></select><button class="cl-b pri" id="badd">' + e(t("addSt")) + '</button></div></div><div id="slst" style="margin-top:10px"></div></div>' +
-    '<h2>' + e(t("grades")) + '</h2><p class="sub">' + e(t("grHint")) + '</p><div class="row" style="gap:8px;margin-bottom:10px"><input type="date" class="cl-in" id="wkd" value="' + today() + '" style="width:auto"><button class="cl-b pri" id="bwk">' + e(t("day")) + '</button><button class="cl-b" id="bved">⬇ ' + e(t("vedBtn")) + '</button><button class="cl-b" id="blg">🕘 ' + e(t("logBtnS")) + '</button></div><div class="row" style="gap:8px;margin:-2px 0 10px"><select class="cl-in" id="wks" style="width:auto"></select><button class="cl-b pri" id="blj">📋 ' + e(t("ljBtn")) + '</button></div><p class="sub" id="semi"></p><div class="jt cl-tbl" id="gtbl"></div><div id="tsec" style="margin-top:18px"></div>';
+    '<h2>' + e(t("grades")) + '</h2><p class="sub">' + e(t("grHint")) + '</p><div class="row" style="gap:8px;margin-bottom:10px"><input type="date" class="cl-in" id="wkd" value="' + today() + '" style="width:auto"><button class="cl-b pri" id="bwk">' + e(t("day")) + '</button><button class="cl-b" id="bved">⬇ ' + e(t("vedBtn")) + '</button><button class="cl-b" id="bvp">🖨 ' + e(t("prBtn")) + '</button><button class="cl-b" id="blg">🕘 ' + e(t("logBtnS")) + '</button></div><div class="row" style="gap:8px;margin:-2px 0 10px"><select class="cl-in" id="wks" style="width:auto"></select><button class="cl-b pri" id="blj">📋 ' + e(t("ljBtn")) + '</button></div><p class="sub" id="semi"></p><div class="jt cl-tbl" id="gtbl"></div><div id="tsec" style="margin-top:18px"></div><div id="hwsec" style="margin-top:18px"></div>';
   $("fsy").onsubmit = function (ev) {
     ev.preventDefault();
     sb.from("subjects").update({ syllabus: ev.target.y.value }).eq("id", s.id).then(function (r) { r.error ? fail($("msy"), r.error) : (s.syllabus = ev.target.y.value, msg($("msy"), t("saved"))); });
@@ -735,7 +751,7 @@ function subjBody(s) {
   var EXTRA = [];
   function load() {
     Promise.all([
-      sb.from("enrollments").select("student_id, profiles(id, full_name, login, grp)").eq("subject_id", s.id),
+      sb.from("enrollments").select("student_id, profiles(id, full_name, login, grp, spec)").eq("subject_id", s.id),
       allRows(function () { return sb.from("grades").select("*").eq("subject_id", s.id).order("student_id").order("kind").order("day"); }),
       allRows(function () { return sb.from("profiles").select("*").eq("role", "student").order("full_name").order("id"); }),
       allRows(function () { return sb.from("mf_attendance").select("student_id, status").eq("subject_id", s.id).order("student_id").order("day").order("slot"); })
@@ -782,6 +798,7 @@ function subjBody(s) {
         });
         csvDl(rows, "vedomost-" + fileSafe(s.name) + (s.grp ? "-" + fileSafe(s.grp) : "") + ".csv");
       };
+      $("bvp").onclick = function () { vedPrint(s, en, G); };
       $("gtbl").innerHTML = en.length ? '<table>' + head +
         en.map(function (p) {
           var o = { r1: G[p.id + "|r1|2000-01-01"], r2: G[p.id + "|r2|2000-01-01"], ex: G[p.id + "|ex|2000-01-01"], rx: G[p.id + "|rx|2000-01-01"] };
@@ -808,6 +825,7 @@ function subjBody(s) {
   $("wkd").addEventListener("change", slotsFor); slotsFor();
   $("blj").onclick = function () { lessonDlg(s, $("wkd").value || today(), +$("wks").value, load); };
   testsSection(s, $("tsec"));
+  hwTeacher(s, $("hwsec"));
   $("blg").onclick = function () { loadPeople().then(function () { gradeLogDlg(s.id, s.name + (s.grp ? " · " + s.grp : "")); }); };
   $("bwk").onclick = function () { var d = $("wkd").value; if (d && EXTRA.indexOf(d) < 0) { EXTRA.push(d); load(); } };
   load();
@@ -1173,7 +1191,7 @@ function syncGroup(grp, deptHint) {
     allRows(function () { return sb.from("profiles").select("*").eq("role", "student").eq("grp", grp).order("id"); })
   ]).then(function (rs) {
     rs.forEach(must);
-    var have = {}, ix = teacherIndex(rs[1].data || []), studs = (rs[2].data || []).filter(live), all = (rs[0].data || []).slice();
+    var have = {}, ix = teacherIndex(rs[1].data || []), studs = (rs[2].data || []).filter(live), all = (rs[0].data || []).filter(function (s) { return !s.archived; });
     all.forEach(function (s) { have[nkey(s.name)] = 1; });
     var add = list.filter(function (x) { return !have[nkey(x.name)]; }).map(function (x) {
       var ids = matchTeachers(x.teachers, ix), t0 = ids.length ? (rs[1].data || []).filter(function (u) { return u.id === ids[0]; })[0] : null;
@@ -1222,7 +1240,7 @@ function groupSheet(grp) {
     sb.from("profiles").select("*").eq("role", "student").eq("grp", grp).order("full_name")
   ]).then(function (rs) {
     rs.forEach(must);
-    var ss = rs[0].data || [], st = (rs[1].data || []).filter(live);
+    var ss = (rs[0].data || []).filter(function (s) { return !s.archived; }), st = (rs[1].data || []).filter(live);
     var ids = ss.map(function (s) { return s.id; });
     return (ids.length ? allRows(function () { return sb.from("grades").select("*").in("subject_id", ids).neq("kind", "w").order("subject_id").order("student_id").order("kind").order("day"); }) : Promise.resolve({ data: [] })).then(function (r) {
       must(r);
@@ -1243,8 +1261,8 @@ function groupSheet(grp) {
 }
 
 /* ---------- резервные копии ---------- */
-var BK_TABLES = ["profiles", "subjects", "enrollments", "grades", "mf_settings", "mf_credentials", "rooms", "room_members", "messages", "announcements", "materials", "mf_grade_log", "mf_attendance", "mf_exams", "mf_tests", "mf_test_attempts"];
-var BK_ORDER = { profiles: ["id"], subjects: ["id"], enrollments: ["subject_id", "student_id"], grades: ["subject_id", "student_id", "kind", "day"], mf_settings: ["key"], mf_credentials: ["user_id"], rooms: ["id"], room_members: ["room_id", "user_id"], messages: ["id"], announcements: ["id"], materials: ["id"], mf_grade_log: ["id"], mf_attendance: ["subject_id", "student_id", "day", "slot"], mf_exams: ["id"], mf_tests: ["id"], mf_test_attempts: ["id"] };
+var BK_TABLES = ["profiles", "subjects", "enrollments", "grades", "mf_settings", "mf_credentials", "rooms", "room_members", "messages", "announcements", "materials", "mf_grade_log", "mf_attendance", "mf_exams", "mf_tests", "mf_test_attempts", "mf_hw", "mf_hw_sub", "mf_curators", "mf_parents", "mf_requests", "mf_surveys"];
+var BK_ORDER = { profiles: ["id"], subjects: ["id"], enrollments: ["subject_id", "student_id"], grades: ["subject_id", "student_id", "kind", "day"], mf_settings: ["key"], mf_credentials: ["user_id"], rooms: ["id"], room_members: ["room_id", "user_id"], messages: ["id"], announcements: ["id"], materials: ["id"], mf_grade_log: ["id"], mf_attendance: ["subject_id", "student_id", "day", "slot"], mf_exams: ["id"], mf_tests: ["id"], mf_test_attempts: ["id"], mf_hw: ["id"], mf_hw_sub: ["id"], mf_curators: ["grp"], mf_parents: ["parent_id", "student_id"], mf_requests: ["id"], mf_surveys: ["id"] };
 function orderBy(q, cols) { cols.forEach(function (c) { q = q.order(c); }); return q; }
 function backupDl(status) {
   var data = { app: "math-faculty", version: 1, at: new Date().toISOString(), by: ME && ME.login, tables: {} }, skipped = [];
@@ -1666,17 +1684,23 @@ function userDlg(kind) {
 }
 function adminV() {
   var v = $("clv");
-  Promise.all([allRows(function () { return sb.from("profiles").select("*").order("full_name").order("id"); }), allRows(function () { return sb.from("subjects").select("*").order("name").order("id"); }), loadSettings(), loadCreds()]).then(function (rs) {
+  Promise.all([allRows(function () { return sb.from("profiles").select("*").order("full_name").order("id"); }), allRows(function () { return sb.from("subjects").select("*").order("name").order("id"); }), loadSettings(), loadCreds(),
+    sb.from("mf_curators").select("*").then(function (r) { return r; }, function () { return {}; }), allRows(function () { return sb.from("mf_parents").select("*").order("parent_id").order("student_id"); })]).then(function (rs) {
     if (rs[0].error) { v.innerHTML = '<div class="card"><p class="bad">' + e(rs[0].error.message) + '</p></div>'; return; }
     var all = rs[0].data || [], ss = rs[1].data || [];
     var staff = all.filter(function (u) { return !u.blocked && (u.role === "teacher" || u.role === "admin"); });
     var studs = all.filter(function (u) { return !u.blocked && u.role === "student"; });
     var pend = all.filter(function (u) { return !u.blocked && u.role === "pending"; });
     var gone = all.filter(function (u) { return u.blocked; });
+    var pars = all.filter(function (u) { return !u.blocked && u.role === "parent"; }), CUR = {}, PK = {}, PB = {};
+    (rs[4].data || []).forEach(function (x) { CUR[x.grp] = x.teacher_id; });
+    all.forEach(function (u) { PB[u.id] = u; });
+    (rs[5].data || []).forEach(function (x) { (PK[x.parent_id] = PK[x.parent_id] || []).push(x.student_id); });
+    var CUR_OK = !rs[4].error;
     function tOpts(sel) { return '<option value="">—</option>' + staff.map(function (u) { return '<option value="' + u.id + '"' + (u.id === sel ? " selected" : "") + '>' + e(u.full_name || u.login) + '</option>'; }).join(""); }
     function roleSel(u, list) { return '<select data-f="role"' + (u.id === ME.id ? " disabled" : "") + '>' + list.map(function (r) { return '<option value="' + r + '"' + (u.role === r ? " selected" : "") + '>' + e(t("role")[r]) + '</option>'; }).join("") + '</select>'; }
     function acts(u) {
-      return '<td style="white-space:nowrap"><button class="cl-b pri" data-sv="1">' + e(t("save")) + '</button> <button class="cl-b" data-pw="1" title="' + e(t("pwBtn")) + '">🔑</button>' +
+      return '<td style="white-space:nowrap"><button class="cl-b pri" data-sv="1">' + e(t("save")) + '</button> <button class="cl-b" data-pw="1" title="' + e(t("pwBtn")) + '">🔑</button>' + (u.role === "student" ? ' <button class="cl-b" data-tr="1" title="' + e(t("trBtn")) + '">📘</button>' : '') +
         (u.id === ME.id ? '' : ' <button class="cl-b dng" data-del="1" title="' + e(t("delUser")) + '">🗑 ' + e(t("delUser")) + '</button>') + '</td>';
     }
     function srch(u) { return e(((u.full_name || "") + " " + (u.login || "") + " " + (u.grp || "") + " " + (u.spec || "")).toLowerCase()); }
@@ -1690,12 +1714,12 @@ function adminV() {
     var SN = {}; ss.forEach(function (x) { if (x.grp) SN[x.grp] = (SN[x.grp] || 0) + 1; });
     function grpSection() {
       var gl = Object.keys(GR).sort(function (a, b) { return a.localeCompare(b, "ru", { numeric: true }); });
-      return '<h2>' + e(t("groups")) + ' · ' + gl.length + '</h2>' + (gl.length ? '<div class="jt"><table id="tgr"><tr><th class="nm">' + e(t("grp")) + '</th><th>' + e(t("spec")) + '</th><th>' + e(t("studsN")) + '</th><th>' + e(t("subjN")) + '</th><th></th></tr>' +
+      return '<h2>' + e(t("groups")) + ' · ' + gl.length + '</h2>' + (gl.length ? '<div class="jt"><table id="tgr"><tr><th class="nm">' + e(t("grp")) + '</th><th>' + e(t("spec")) + '</th><th>' + e(t("studsN")) + '</th><th>' + e(t("subjN")) + '</th>' + (CUR_OK ? '<th>' + e(t("curT")) + '</th>' : '') + '<th></th></tr>' +
         gl.map(function (g) {
           var o = GR[g], sg = schedGroup(g);
-          return '<tr data-g="' + e(g) + '"><td class="nm l"><b>' + e(g) + '</b></td><td>' + e(o.spec || (sg ? sg.spec : "—")) + '</td><td>' + o.n + '</td><td>' + (SN[g] || 0) + (sg ? '' : ' <span class="sub" title="' + e(t("grpNoSch")) + '">⚠</span>') + '</td>' +
+          return '<tr data-g="' + e(g) + '"><td class="nm l"><b>' + e(g) + '</b></td><td>' + e(o.spec || (sg ? sg.spec : "—")) + '</td><td>' + o.n + '</td><td>' + (SN[g] || 0) + (sg ? '' : ' <span class="sub" title="' + e(t("grpNoSch")) + '">⚠</span>') + '</td>' + (CUR_OK ? '<td><select data-cur="1">' + tOpts(CUR[g]) + '</select></td>' : '') +
             '<td style="white-space:nowrap"><button class="cl-b" data-gv="1" title="' + e(t("showGrp")) + '">👁</button> <button class="cl-b pri" data-ga="1">➕ ' + e(t("addToGrpS")) + '</button> ' +
-            (sg ? '<button class="cl-b" data-gs="1" title="' + e(t("syncBtn")) + '">🔄 ' + e(t("syncBtnS")) + '</button> ' : '') + '<button class="cl-b" data-gx="1">⬇ ' + e(t("vedBtn")) + '</button></td></tr>';
+            (sg ? '<button class="cl-b" data-gs="1" title="' + e(t("syncBtn")) + '">🔄 ' + e(t("syncBtnS")) + '</button> ' : '') + '<button class="cl-b" data-gx="1">⬇ ' + e(t("vedBtn")) + '</button> <button class="cl-b" data-gp="1" title="' + e(t("prT")) + '">🖨</button></td></tr>';
         }).join("") + '</table></div><p class="cl-msg" id="mgr"></p>' : '<p class="sub">' + e(t("noGroups")) + '</p>');
     }
     function tbl(id, head, rows) { return '<div class="jt"><table id="' + id + '" class="cl-ut"><tr>' + head.map(function (h, i) { return '<th' + (i ? '' : ' class="nm"') + '>' + e(h) + '</th>'; }).join("") + '<th></th></tr>' + rows + '</table></div>'; }
@@ -1703,13 +1727,15 @@ function adminV() {
     var h = '<div class="cl-tabs" id="atabs">' + ADM_TABS.map(function (x) { return '<button type="button" class="cl-b' + (ADMTAB === x[0] ? " on" : "") + '" data-tab="' + x[0] + '">' + x[1] + ' ' + e(t(x[2])) + '</button>'; }).join("") + '</div>' +
       (bkOld ? '<div class="card cl-warn" style="margin-bottom:12px"><p>' + e(SET.backup && SET.backup.at ? t("bkOld").replace("%", fdate(String(SET.backup.at).slice(0, 10))) : t("bkNever")) + '</p><div class="cl-act"><button type="button" class="cl-b pri" data-bk="1">⬇ ' + e(t("bkBtn")) + '</button></div></div>' : '') +
       '<div class="adm-t" data-tab="people">' + (SET.ok ? '' : '<div class="card cl-warn"><p>' + e(t("needSql")) + '</p></div>') +
-      '<div class="cl-bar"><button class="cl-b pri" data-nu="staff">➕ ' + e(t("addStaff")) + '</button><button class="cl-b pri" data-nu="student">➕ ' + e(t("addStud")) + '</button><button class="cl-b pri" data-ng="1">👥 ' + e(t("addGroup")) + '</button><button class="cl-b pri" data-cr="1">🔐 ' + e(t("credT")) + '</button>' + (SCH() ? '<button class="cl-b pri" data-nt="1">👨‍🏫 ' + e(t("tchBtn")) + '</button>' : '') + '</div>' +
+      '<div class="cl-bar"><button class="cl-b pri" data-nu="staff">➕ ' + e(t("addStaff")) + '</button><button class="cl-b pri" data-nu="student">➕ ' + e(t("addStud")) + '</button><button class="cl-b pri" data-ng="1">👥 ' + e(t("addGroup")) + '</button><button class="cl-b pri" data-cr="1">🔐 ' + e(t("credT")) + '</button><button class="cl-b pri" data-np2="1">👪 ' + e(t("parAdd")) + '</button>' + (SCH() ? '<button class="cl-b pri" data-nt="1">👨‍🏫 ' + e(t("tchBtn")) + '</button>' : '') + '</div>' +
       '<input class="cl-in" id="uq" placeholder="🔍 ' + e(t("findU")) + '" value="' + e(AQ) + '" style="max-width:420px">' +
       grpSection() +
       '<h2>' + e(t("staff")) + ' · ' + staff.length + '</h2>' +
       (staff.length ? tbl("tst", [t("fio"), t("lg"), t("pw"), t("roleL"), t("dept")], staff.map(function (u) { return '<tr data-u="' + u.id + '" data-q="' + srch(u) + '">' + nm(u) + '<td>' + roleSel(u, ["teacher", "admin"]) + '</td>' + dept(u) + acts(u) + '</tr>'; }).join("")) : '<p class="sub">' + e(t("empty")) + '</p>') +
       '<h2>' + e(t("students")) + ' · ' + studs.length + '</h2>' +
       (studs.length ? tbl("tsd", [t("fio"), t("lg"), t("pw"), t("grp"), t("spec"), t("dept")], studs.map(function (u) { return '<tr data-u="' + u.id + '" data-q="' + srch(u) + '">' + nm(u) + grp(u) + spc(u) + dept(u) + acts(u) + '</tr>'; }).join("")) : '<p class="sub">' + e(t("empty")) + '</p>') +
+      '<h2>👪 ' + e(t("parT")) + ' · ' + pars.length + '</h2>' + (pars.length ? tbl("tpa", [t("fio"), t("lg"), t("pw"), t("parKids")], pars.map(function (u) { return '<tr data-u="' + u.id + '" data-q="' + srch(u) + ' ' + e((PK[u.id] || []).map(function (id) { return PB[id] ? (PB[id].full_name || "") + " " + (PB[id].grp || "") : ""; }).join(" ").toLowerCase()) + '">' + nm(u) + '<td class="l">' +
+        (PK[u.id] || []).map(function (id) { var k = PB[id]; return '<span class="cl-tag">' + e(k ? (k.full_name || k.login) + (k.grp ? " · " + k.grp : "") : "?") + ' <button type="button" class="cl-b dng" style="padding:0 6px" data-pkx="' + id + '">✕</button></span>'; }).join(" ") + ' <button type="button" class="cl-b" data-pk="1" title="' + e(t("parKidAdd")) + '">➕</button></td>' + acts(u) + '</tr>'; }).join("")) : '<p class="sub">' + e(t("empty")) + '</p>') +
       (pend.length ? '<h2>' + e(t("pendingL")) + ' · ' + pend.length + '</h2>' + tbl("tpn", [t("fio"), t("lg"), t("pw"), t("roleL"), t("grp"), t("dept")], pend.map(function (u) { return '<tr data-u="' + u.id + '" data-q="' + srch(u) + '" class="warn">' + nm(u) + '<td>' + roleSel(u, ["pending", "student", "teacher", "admin"]) + '</td>' + grp(u) + dept(u) + acts(u) + '</tr>'; }).join("")) : '') +
       (gone.length ? '<details class="card" style="margin-top:18px"><summary style="cursor:pointer;font-weight:700">' + e(t("removed")) + ' · ' + gone.length + '</summary><div class="jt" style="margin-top:8px"><table>' +
         gone.map(function (u) { return '<tr data-u="' + u.id + '" data-q="' + srch(u) + '"><td class="nm l">' + e(u.full_name || "") + '</td><td>' + e(u.login) + '</td><td>' + e(t("role")[u.role] || u.role) + (u.grp ? ' · ' + e(u.grp) : '') + '</td><td><button class="cl-b pri" data-res="1">' + e(t("restore")) + '</button></td></tr>'; }).join("") + '</table></div></details>' : '');
@@ -1779,6 +1805,11 @@ function adminV() {
     function flash(btn, r) { var l0 = btn.dataset.l0 || btn.textContent; btn.dataset.l0 = l0; btn.textContent = r && r.error ? "⚠ " + errText(r.error) : "✓"; setTimeout(function () { btn.textContent = l0; }, r && r.error ? 4000 : 1500); }
     function filt() { var q = AQ.trim().toLowerCase(); [].forEach.call(v.querySelectorAll("tr[data-u]"), function (tr) { tr.style.display = !q || tr.dataset.q.indexOf(q) > -1 ? "" : "none"; }); }
     $("uq").oninput = function () { AQ = this.value; filt(); }; filt();
+    if ($("tgr")) $("tgr").onchange = function (ev) {
+      var sel = ev.target; if (!sel.dataset || !sel.dataset.cur) return;
+      var g = sel.closest("tr").dataset.g, q = sel.value ? sb.from("mf_curators").upsert({ grp: g, teacher_id: sel.value }, { onConflict: "grp" }) : sb.from("mf_curators").delete().eq("grp", g);
+      q.then(function (r) { sel.style.borderColor = r.error ? "#be123c" : "#047857"; if (r.error) msg($("mgr"), errText(r.error), true); else CUR[g] = sel.value || null; });
+    };
     v.onclick = function (ev) {
       var el = ev.target.closest ? ev.target.closest("button") : null; if (!el) return;
       var d = el.dataset, tr = el.closest("tr"), id = tr && tr.dataset.u, u = id && all.filter(function (x) { return x.id === id; })[0];
@@ -1786,6 +1817,7 @@ function adminV() {
       if (d.ng) return groupAddDlg(all);
       if (d.nt) return teachersDlg(all);
       if (d.cr) return credsDlg(all);
+      if (d.np2) return parentDlg(all);
       var gtr = el.closest("tr[data-g]");
       if (gtr) {
         var g = gtr.dataset.g, o = GR[g] || {};
@@ -1793,9 +1825,13 @@ function adminV() {
         if (d.ga) groupAddDlg(all, { grp: g, spec: o.spec || "", dept: o.dept || "" });
         if (d.gs) { el.disabled = true; msg($("mgr"), t("syncing")); syncGroup(g, o.dept ? +o.dept : null).then(function (x) { msg($("mgr"), g + ": " + syncText(x)); setTimeout(adminV, 1500); }, function (err) { el.disabled = false; msg($("mgr"), errText4(err), true); }); }
         if (d.gx) groupSheet(g).catch(function (err) { msg($("mgr"), errText4(err), true); });
+        if (d.gp) groupPrint(g).catch(function (err) { msg($("mgr"), errText4(err), true); });
         return;
       }
       if (!u) return;
+      if (d.tr) return transcriptDlg(u);
+      if (d.pk) return kidAddDlg(u, all, adminV);
+      if (d.pkx) return sb.from("mf_parents").delete().eq("parent_id", u.id).eq("student_id", d.pkx).then(adminV);
       var name = u.full_name || u.login;
       if (d.sv) {
         var o = vals(tr), wasRole = u.role;
@@ -1967,7 +2003,7 @@ function subjCache() {
 }
 function findSubject(list, grp, name) {
   var k = nkey(name);
-  return list.filter(function (s) { if (!s.grp || (s.grp !== grp && gkey(s.grp) !== gkey(grp))) return false; var sk = nkey(s.name); return sk === k || sk.indexOf(k) === 0 || k.indexOf(sk) === 0; })[0] || null;
+  return list.filter(function (s) { if (s.archived || !s.grp || (s.grp !== grp && gkey(s.grp) !== gkey(grp))) return false; var sk = nkey(s.name); return sk === k || sk.indexOf(k) === 0 || k.indexOf(sk) === 0; })[0] || null;
 }
 function todayCard(el) {
   var now = new Date(), dow = now.getDay() - 1, sc = SCH();
@@ -2049,16 +2085,17 @@ function bindExams(all, ss) {
   list();
 }
 // «Мои экзамены» в кабинете
-function myExams(el) {
+function myExams(el, p) {
+  var P = p || ME;
   sb.from("mf_exams").select("*").gte("at", new Date(Date.now() - 864e5).toISOString()).order("at").then(function (r) {
     if (r.error || !r.data) { el.innerHTML = ""; return; }
-    var k = tkey(ME.full_name), sg = ME.grp ? schedGroup(ME.grp) : null;
+    var k = tkey(P.full_name), sg = P.grp ? schedGroup(P.grp) : null;
     var mine = r.data.filter(function (x) {
-      if (ME.role === "student") return x.grp === ME.grp || (sg && x.grp === sg.id);
+      if (P.role === "student") return x.grp === P.grp || (sg && x.grp === sg.id);
       return splitTeachers(x.teacher).some(function (n) { return tkey(n) === k; }) || (SUBJ_CACHE || []).some(function (s) { return s.id === x.subject_id && mySubj(s); });
     });
     el.innerHTML = mine.length ? '<div class="card" style="margin-top:14px"><h3>📝 ' + e(t("myExams")) + '</h3>' + mine.map(function (x) {
-      return '<div style="padding:6px 0;border-top:1px solid var(--line)"><b>' + e(fdt(x.at)) + '</b> · ' + e(x.subject_name) + ' <span class="tag">' + e(examKind(x.kind)) + '</span><p class="sub" style="margin:2px 0 0">' + e((ME.role === "student" ? "" : x.grp + " · ") + (x.room ? t("roomS") + " " + x.room : "") + (x.teacher && ME.role === "student" ? " · " + x.teacher : "")) + '</p></div>';
+      return '<div style="padding:6px 0;border-top:1px solid var(--line)"><b>' + e(fdt(x.at)) + '</b> · ' + e(x.subject_name) + ' <span class="tag">' + e(examKind(x.kind)) + '</span><p class="sub" style="margin:2px 0 0">' + e((P.role === "student" ? "" : x.grp + " · ") + (x.room ? t("roomS") + " " + x.room : "") + (x.teacher && P.role === "student" ? " · " + x.teacher : "")) + '</p></div>';
     }).join("") + '</div>' : "";
   });
 }
@@ -2104,6 +2141,8 @@ function dashLoad(el, all, ss) {
         risk.slice(0, 300).map(function (x) { return '<tr><td class="nm l">' + e(x.name) + '</td><td>' + e(x.grp) + '</td><td class="l">' + e(x.subj) + '</td><td>' + (x.total == null ? "—" : +x.total) + '</td><td>' + (x.mark ? '<b class="bad">' + e(x.mark) + '</b>' : "") + '</td><td>' + (x.abs >= 4 ? '<b class="bad">' + x.abs + '</b>' : x.abs) + '</td></tr>'; }).join("") + '</table></div>' : '<p class="sub">' + e(t("dRiskNone")) + '</p>') +
       '<h2>' + e(t("dTeach")) + '</h2><p class="sub">' + e(t("dTeachSub")) + '</p>' + (TA.length ? '<div class="jt"><table><tr><th class="nm">' + e(t("teacher")) + '</th><th>' + e(t("subjN")) + '</th><th>' + e(t("dLast")) + '</th></tr>' +
         TA.map(function (x) { var bad = !x.last || new Date(x.last).getTime() < old; return '<tr><td class="nm l">' + e(x.u.full_name || x.u.login) + '</td><td>' + x.n + '</td><td>' + (bad ? '<b class="bad">' : '') + e(x.last ? ftime(x.last) : t("dNever")) + (bad ? '</b>' : '') + '</td></tr>'; }).join("") + '</table></div>' : '<p class="sub">' + e(t("empty")) + '</p>');
+    el.firstChild.insertAdjacentHTML("afterend", '<div id="dch" style="margin-top:14px"></div>');
+    dashCharts($("dch"), T, P, S);
     if ($("brx")) $("brx").onclick = function () {
       var rx = risk.filter(function (x) { return x.mark === "Fx" || x.mark === "F"; });
       csvDl([[t("rxSheet")], [t("dateL"), fdate(today())], [], ["№", t("fio"), t("grp"), t("subject"), t("tot"), t("markL"), t("rx"), t("sign")]].concat(rx.map(function (x, i) { return [i + 1, x.name, x.grp, x.subj, x.total == null ? "" : +x.total, x.mark, x.rx == null ? "" : +x.rx, ""]; })), "peresdacha.csv");
@@ -2498,6 +2537,865 @@ function journalBanner() {
         (r.noStud.length ? " " + t("mjNoStud") + ": " + r.noStud.slice(0, 8).join(", ") + (r.noStud.length > 8 ? "…" : "") : ""), !!(r.noSubj.length || r.noStud.length || r.errs));
     }, function (err) { b.disabled = false; msg($("mmj"), errText(err), true); });
   };
+}
+
+/* ---------- обновление 9: тексты ---------- */
+Object.assign(S.ru, {
+  needSql9: "Запустите в Supabase файлы supabase-update-9 (части 1–7).", semN: "% семестр",
+  uni: "Худжандский государственный университет имени академика Бободжона Гафурова", facM: "Факультет математики",
+  cpBtn: "Сменить пароль", cpT: "Смена пароля", cpOld: "Старый пароль", cpNew: "Новый пароль (не короче 8 символов)", cpNew2: "Повторите новый пароль",
+  cpHint: "После смены пароля старый перестанет работать. Администратор факультета видит новый пароль, чтобы помочь, если вы его забудете.",
+  cpDiff: "Новые пароли не совпадают", cpBad: "Старый пароль неверный", cpOk: "Пароль изменён",
+  fgLink: "Забыли пароль?", fgT: "Восстановление пароля", fgHint: "Введите логин. Заявка уйдёт в деканат, администратор выдаст новый пароль (если подключён Telegram — пароль придёт туда).",
+  fgNote: "Как с вами связаться (телефон, группа) — необязательно", fgSend: "Отправить заявку", fgSent: "Заявка отправлена. Обратитесь в деканат или дождитесь сообщения в Telegram.", fgBack: "← Ко входу",
+  hwT: "Домашние задания", hwNew: "Новое задание", hwTitle: "Название задания", hwBody: "Текст задания", hwDue: "Срок сдачи", hwMax: "Максимум баллов",
+  hwToJ: "Записать оценку в журнал как дневной балл (из 10) за дату:", hwSubs: "Сдали", hwChecked: "Проверено", hwOpen: "Открыть",
+  hwNone: "Заданий пока нет.", hwAns: "Ваш ответ", hwFile: "Файл (до 20 МБ)", hwSubmit: "Сдать", hwUpd: "Обновить ответ", hwSent: "Сдано",
+  hwLate: "Срок прошёл — работа будет отмечена как сданная с опозданием.", hwLateS: "поздно", hwNot: "не сдано", hwWait: "на проверке", hwGraded: "проверено",
+  hwPts: "Баллы", hwCom: "Комментарий", hwGrade: "Оценить", hwNoSub: "не сдал(а)", hwBig: "Файл больше 20 МБ", hwDelQ: "Удалить задание вместе со сданными работами?",
+  hwMy: "Мои домашние задания", hwAll: "Показать все", hwMax2: "из", hwDueS: "срок",
+  curT: "Куратор", curMy: "Куратор группы", curNone: "—", curOpen: "Открыть группу", curAvg: "Средний итог", curDebt: "Долги (Fx/F)", curAbs: "Пропуски",
+  trBtn: "Зачётка", trT: "Зачётная книжка (выписка)", trCur: "Текущий семестр", trOld: "Прошлые семестры", trAvg: "Средний итог", trNone: "Оценок пока нет.", trPrint: "Печать",
+  parT: "Родители", parAdd: "Добавить родителя", parNew: "Новый родитель", parKids: "Дети", parKid: "Ребёнок (студент)", parKidAdd: "Привязать ещё ребёнка",
+  parNoKids: "К вашему аккаунту пока не привязан ни один студент. Обратитесь в деканат.", parFind: "Найдите студента по ФИО или группе", parPick: "Выберите студента",
+  prT: "Официальная ведомость", prBtn: "Печать", vedOff: "ЭКЗАМЕНАЦИОННАЯ ВЕДОМОСТЬ", vedGrpOff: "СВОДНАЯ ВЕДОМОСТЬ УСПЕВАЕМОСТИ", course: "Курс", semL: "Семестр", sign: "Подпись",
+  sgTeacher: "Преподаватель", sgHead: "Заведующий кафедрой", sgDean: "Декан факультета", cnt: "Итого",
+  mk5: "отлично", mk4: "хорошо", mk3: "удовлетворительно", mkF: "неудовлетворительно",
+  wlT: "Нагрузка преподавателей", wlHint: "По расписанию: одна пара = 2 академических часа, семестр ≈ 16 недель. «Проведено» — занятия, отмеченные в журнале с начала семестра.",
+  wlPairs: "Пар в неделю", wlLec: "Лекции", wlPr: "Практика", wlLab: "Лаб.", wlOth: "Другое", wlHw: "Часов в неделю", wlHs: "Часов за семестр", wlGr: "Групп", wlDone: "Проведено",
+  wlMy: "Моя нагрузка по расписанию: %1 пар в неделю (≈ %2 ч, за семестр ≈ %3 ч)",
+  svT: "Анкета «Преподаватель глазами студентов»", svNew: "Новая анкета", svDefT: "Преподаватель глазами студентов", svOpen: "открыта", svClosed: "закрыта",
+  svCloseB: "Закрыть", svOpenB: "Открыть", svRes: "Результаты", svAns: "Ответили студентов: %1, анкет: %2", svN: "Ответов", svAvg: "Средняя",
+  svCall: "Анонимная анкета: оцените ваших преподавателей", svLeft: "Осталось: %", svGo: "Заполнить", svAnon: "Анкета анонимная: никто, даже администратор, не увидит, кто как ответил.",
+  svCom: "Комментарий (необязательно)", svSend: "Отправить", svSkip: "Позже", svThanks: "Спасибо! Все анкеты заполнены.", svNeedAll: "Ответьте на все 5 вопросов",
+  svMine: "Результаты анкеты студентов", svFew: "Результаты появятся, когда ответят хотя бы 3 студента.", svComments: "Комментарии",
+  svQ: ["Понятно объясняет материал", "Занятия проходят регулярно и вовремя", "Оценивает справедливо и прозрачно", "Уважительно относится к студентам", "Отвечает на вопросы, помогает"],
+  svQs: ["Объясняет", "Вовремя", "Справедливо", "Уважение", "Помогает"],
+  rqT: "Справки", rqOrder: "Заказать справку", rqType: "Какая справка", rqQty: "Сколько экземпляров", rqNote: "Для чего / куда (необязательно)",
+  rqTypes: ["Справка с места учёбы", "Справка для военкомата", "Справка для соцзащиты / пенсионного фонда", "Справка для банка / налоговой", "Академическая справка (выписка оценок)", "Другое"],
+  rqSent: "Заявка отправлена. Когда справка будет готова, статус изменится здесь (и придёт сообщение в Telegram).",
+  rqSt: { "new": "в работе", ready: "готова — заберите в деканате", done: "выдана", rejected: "отклонена" },
+  tabReq: "Заявки", rqNewOnly: "Только новые", rqAllL: "Все", rqPw: "Забыли пароль", rqCert: "Справка", rqNoUser: "логин не найден",
+  rqPwBtn: "Выдать новый пароль", rqPwDone: "Новый пароль для %1: %2", rqPwTg: "Пароль отправлен человеку в Telegram.", rqPwNoTg: "Telegram у человека не подключён — передайте пароль лично.",
+  rqReady: "Готова", rqDoneB: "Выдана", rqRej: "Отклонить", rqRejQ: "Причина отказа:", rqPrint: "Печать справки", rqEmpty: "Заявок нет.",
+  crTitle: "СПРАВКА", crBody: "Дана %1 в том, что он(а) действительно является студентом(кой) %2 курса очной формы обучения факультета математики Худжандского государственного университета имени академика Бободжона Гафурова, специальность: %3, группа %4.",
+  crFor: "Справка выдана для предъявления: %", crPlace: "по месту требования",
+  smT: "Переход на новый семестр", smHint: "Порядок: 1) сохраните копию; 2) отправьте предметы текущего семестра в архив (баллы сохранятся и будут в зачётке); 3) в конце учебного года переведите студентов на следующий курс; 4) загрузите новое расписание во вкладке «Расписание»; 5) создайте предметы нового семестра; 6) укажите дату начала семестра выше.",
+  smLabel: "Название семестра для архива", smArch: "Отправить в архив предметов: %", smArchQ: "Отправить %1 предметов в архив «%2»? Изменить баллы в них сможет только администратор.",
+  smArchOk: "В архив отправлено предметов: %", smProm: "Перевод на следующий курс", smPromHint: "Делается один раз в год, в конце учебного года. Номер группы увеличится: 101а → 201а. Кураторы переходят вместе с группами.",
+  smGrad: "Выпускникам (4 курс) закрыть вход (оценки сохранятся)", smPromBtn: "Перевести студентов", smPromQ: "Перевести на следующий курс студентов: %? Это действие делается один раз в год.",
+  smPromOk: "Переведено студентов: %1, выпускников: %2", smSync: "Создать предметы нового семестра для всех групп (по расписанию)", smSyncOk: "Готово: групп %1, новых предметов %2",
+  smGradL: "выпуск", showArch: "Показать архив", archS: "архив",
+  chMarks: "Итоговые оценки", chGroups: "Средний итог по группам", chWeek: "Средний дневной балл по неделям (из 10)", chAtt: "Посещаемость по неделям, %", chAll: "Весь факультет", chNo: "Пока нет данных для графика.", chWk: "неделя с"
+});
+Object.assign(S.tj, {
+  needSql9: "Дар Supabase файлҳои supabase-update-9-ро (қисмҳои 1–7) иҷро кунед.", semN: "семестри %",
+  uni: "Донишгоҳи давлатии Хуҷанд ба номи академик Бобоҷон Ғафуров", facM: "Факултаи математика",
+  cpBtn: "Иваз кардани парол", cpT: "Иваз кардани парол", cpOld: "Пароли кӯҳна", cpNew: "Пароли нав (на камтар аз 8 аломат)", cpNew2: "Пароли навро такрор кунед",
+  cpHint: "Пас аз иваз пароли кӯҳна кор намекунад. Маъмури факулта пароли навро мебинад, то агар фаромӯш кунед, кӯмак кунад.",
+  cpDiff: "Паролҳои нав мувофиқ нестанд", cpBad: "Пароли кӯҳна нодуруст аст", cpOk: "Парол иваз шуд",
+  fgLink: "Паролро фаромӯш кардед?", fgT: "Барқарор кардани парол", fgHint: "Логинро ворид кунед. Дархост ба деканат меравад, маъмур пароли нав медиҳад (агар Telegram пайваст бошад — парол ба он ҷо меояд).",
+  fgNote: "Чӣ тавр бо шумо тамос гирем (телефон, гурӯҳ) — ҳатмӣ нест", fgSend: "Фиристодани дархост", fgSent: "Дархост фиристода шуд. Ба деканат муроҷиат кунед ё паёмро дар Telegram интизор шавед.", fgBack: "← Ба воридшавӣ",
+  hwT: "Вазифаҳои хонагӣ", hwNew: "Вазифаи нав", hwTitle: "Номи вазифа", hwBody: "Матни вазифа", hwDue: "Мӯҳлати супоридан", hwMax: "Ҳадди аксари балл",
+  hwToJ: "Баҳоро ба журнал ҳамчун баҳои рӯзона (аз 10) барои сана сабт кунед:", hwSubs: "Супориданд", hwChecked: "Санҷида шуд", hwOpen: "Кушодан",
+  hwNone: "Ҳоло вазифа нест.", hwAns: "Ҷавоби шумо", hwFile: "Файл (то 20 МБ)", hwSubmit: "Супоридан", hwUpd: "Навсозии ҷавоб", hwSent: "Супорида шуд",
+  hwLate: "Мӯҳлат гузашт — кор ҳамчун дер супоридашуда қайд мешавад.", hwLateS: "дер", hwNot: "супорида нашуд", hwWait: "дар санҷиш", hwGraded: "санҷида шуд",
+  hwPts: "Балл", hwCom: "Шарҳ", hwGrade: "Баҳо додан", hwNoSub: "насупорид", hwBig: "Файл аз 20 МБ калон аст", hwDelQ: "Вазифаро бо корҳои супоридашуда нест кунем?",
+  hwMy: "Вазифаҳои хонагии ман", hwAll: "Ҳамаро нишон додан", hwMax2: "аз", hwDueS: "мӯҳлат",
+  curT: "Куратор", curMy: "Куратори гурӯҳ", curNone: "—", curOpen: "Кушодани гурӯҳ", curAvg: "Ҷамъбасти миёна", curDebt: "Қарздорӣ (Fx/F)", curAbs: "Ғоибҳо",
+  trBtn: "Дафтарчаи баҳо", trT: "Дафтарчаи баҳо (иқтибос)", trCur: "Семестри ҷорӣ", trOld: "Семестрҳои гузашта", trAvg: "Ҷамъбасти миёна", trNone: "Ҳоло баҳо нест.", trPrint: "Чоп",
+  parT: "Волидайн", parAdd: "Илова кардани волид", parNew: "Волиди нав", parKids: "Фарзандон", parKid: "Фарзанд (донишҷӯ)", parKidAdd: "Боз як фарзандро пайваст кардан",
+  parNoKids: "Ба аккаунти шумо ҳоло ягон донишҷӯ пайваст нест. Ба деканат муроҷиат кунед.", parFind: "Донишҷӯро аз рӯи ному насаб ё гурӯҳ ёбед", parPick: "Донишҷӯро интихоб кунед",
+  prT: "Ведомости расмӣ", prBtn: "Чоп", vedOff: "ВЕДОМОСТИ ИМТИҲОНӢ", vedGrpOff: "ВЕДОМОСТИ ҶАМЪБАСТИИ ПЕШРАФТ", course: "Курс", semL: "Семестр", sign: "Имзо",
+  sgTeacher: "Омӯзгор", sgHead: "Мудири кафедра", sgDean: "Декани факулта", cnt: "Ҳамагӣ",
+  mk5: "аъло", mk4: "хуб", mk3: "қаноатбахш", mkF: "ғайриқаноатбахш",
+  wlT: "Сарбории омӯзгорон", wlHint: "Аз рӯи ҷадвал: як ҷуфт = 2 соати академӣ, семестр ≈ 16 ҳафта. «Гузаронида шуд» — дарсҳое, ки аз оғози семестр дар журнал қайд шудаанд.",
+  wlPairs: "Ҷуфт дар ҳафта", wlLec: "Лексия", wlPr: "Амалӣ", wlLab: "Лаб.", wlOth: "Дигар", wlHw: "Соат дар ҳафта", wlHs: "Соат дар семестр", wlGr: "Гурӯҳҳо", wlDone: "Гузаронида шуд",
+  wlMy: "Сарбории ман аз рӯи ҷадвал: %1 ҷуфт дар ҳафта (≈ %2 соат, дар семестр ≈ %3 соат)",
+  svT: "Пурсишнома «Омӯзгор аз нигоҳи донишҷӯён»", svNew: "Пурсишномаи нав", svDefT: "Омӯзгор аз нигоҳи донишҷӯён", svOpen: "кушода", svClosed: "пӯшида",
+  svCloseB: "Пӯшидан", svOpenB: "Кушодан", svRes: "Натиҷаҳо", svAns: "Донишҷӯён ҷавоб доданд: %1, пурсишномаҳо: %2", svN: "Ҷавобҳо", svAvg: "Миёна",
+  svCall: "Пурсишномаи беном: омӯзгорони худро баҳо диҳед", svLeft: "Монд: %", svGo: "Пур кардан", svAnon: "Пурсишнома беном аст: ҳеҷ кас, ҳатто маъмур, намебинад, ки кӣ чӣ ҷавоб дод.",
+  svCom: "Шарҳ (ҳатмӣ нест)", svSend: "Фиристодан", svSkip: "Баъдтар", svThanks: "Ташаккур! Ҳамаи пурсишномаҳо пур карда шуданд.", svNeedAll: "Ба ҳамаи 5 савол ҷавоб диҳед",
+  svMine: "Натиҷаҳои пурсиши донишҷӯён", svFew: "Натиҷаҳо вақте пайдо мешаванд, ки ҳадди ақал 3 донишҷӯ ҷавоб диҳанд.", svComments: "Шарҳҳо",
+  svQ: ["Маводро фаҳмо шарҳ медиҳад", "Дарсҳо мунтазам ва сари вақт мегузаранд", "Одилона ва шаффоф баҳо медиҳад", "Ба донишҷӯён эҳтиромона муносибат мекунад", "Ба саволҳо ҷавоб медиҳад, кӯмак мекунад"],
+  svQs: ["Шарҳ", "Сари вақт", "Одилона", "Эҳтиром", "Кӯмак"],
+  rqT: "Маълумотномаҳо", rqOrder: "Фармоиши маълумотнома", rqType: "Кадом маълумотнома", rqQty: "Чанд нусха", rqNote: "Барои чӣ / ба куҷо (ҳатмӣ нест)",
+  rqTypes: ["Маълумотнома аз ҷои таҳсил", "Маълумотнома барои комиссариати ҳарбӣ", "Маълумотнома барои ҳифзи иҷтимоӣ / нафақа", "Маълумотнома барои бонк / андоз", "Маълумотномаи академӣ (иқтибоси баҳоҳо)", "Дигар"],
+  rqSent: "Дархост фиристода шуд. Вақте маълумотнома тайёр шавад, ҳолат дар ин ҷо иваз мешавад (ва дар Telegram паём меояд).",
+  rqSt: { "new": "дар кор", ready: "тайёр — аз деканат гиред", done: "дода шуд", rejected: "рад шуд" },
+  tabReq: "Дархостҳо", rqNewOnly: "Танҳо навҳо", rqAllL: "Ҳама", rqPw: "Паролро фаромӯш кард", rqCert: "Маълумотнома", rqNoUser: "логин ёфт нашуд",
+  rqPwBtn: "Додани пароли нав", rqPwDone: "Пароли нав барои %1: %2", rqPwTg: "Парол ба Telegram-и шахс фиристода шуд.", rqPwNoTg: "Telegram пайваст нест — паролро шахсан диҳед.",
+  rqReady: "Тайёр", rqDoneB: "Дода шуд", rqRej: "Рад кардан", rqRejQ: "Сабаби рад:", rqPrint: "Чопи маълумотнома", rqEmpty: "Дархост нест.",
+  crTitle: "МАЪЛУМОТНОМА", crBody: "Ба %1 дода мешавад дар он, ки ӯ дар ҳақиқат донишҷӯи курси %2-юми шакли рӯзонаи таҳсили факултаи математикаи Донишгоҳи давлатии Хуҷанд ба номи академик Бобоҷон Ғафуров, ихтисос: %3, гурӯҳи %4 мебошад.",
+  crFor: "Маълумотнома барои пешниҳод дода шуд: %", crPlace: "ба ҷои талаб",
+  smT: "Гузариш ба семестри нав", smHint: "Тартиб: 1) нусха нигоҳ доред; 2) фанҳои семестри ҷориро ба бойгонӣ фиристед (баҳоҳо нигоҳ дошта мешаванд ва дар дафтарча мемонанд); 3) дар охири соли таҳсил донишҷӯёнро ба курси навбатӣ гузаронед; 4) ҷадвали навро дар ҷадвалчаи «Ҷадвал» бор кунед; 5) фанҳои семестри навро созед; 6) санаи оғози семестрро дар боло нишон диҳед.",
+  smLabel: "Номи семестр барои бойгонӣ", smArch: "Ба бойгонӣ фиристодани фанҳо: %", smArchQ: "%1 фанро ба бойгонии «%2» фиристем? Баҳоҳоро дар онҳо танҳо маъмур иваз карда метавонад.",
+  smArchOk: "Ба бойгонӣ фиристода шуд: %", smProm: "Гузариш ба курси навбатӣ", smPromHint: "Як бор дар сол, дар охири соли таҳсил. Рақами гурӯҳ зиёд мешавад: 101а → 201а. Кураторҳо бо гурӯҳҳо мегузаранд.",
+  smGrad: "Ба хатмкунандагон (курси 4) воридшавиро пӯшидан (баҳоҳо мемонанд)", smPromBtn: "Гузаронидани донишҷӯён", smPromQ: "Донишҷӯёнро ба курси навбатӣ гузаронем: %? Ин як бор дар сол иҷро мешавад.",
+  smPromOk: "Гузаронида шуд: %1, хатмкунандагон: %2", smSync: "Сохтани фанҳои семестри нав барои ҳамаи гурӯҳҳо (аз рӯи ҷадвал)", smSyncOk: "Тайёр: гурӯҳҳо %1, фанҳои нав %2",
+  smGradL: "хатм", showArch: "Нишон додани бойгонӣ", archS: "бойгонӣ",
+  chMarks: "Баҳоҳои ниҳоӣ", chGroups: "Ҷамъбасти миёна аз рӯи гурӯҳҳо", chWeek: "Баҳои миёнаи рӯзона аз рӯи ҳафтаҳо (аз 10)", chAtt: "Иштирок аз рӯи ҳафтаҳо, %", chAll: "Тамоми факулта", chNo: "Ҳоло барои график маълумот нест.", chWk: "ҳафта аз"
+});
+S.ru.role.parent = "родитель"; S.tj.role.parent = "волид";
+S.ru.tabParents = S.ru.parT; S.tj.tabParents = S.tj.parT;
+
+/* ---------- обновление 9: общие помощники ---------- */
+function reAdmin(ms) { setTimeout(function () { if (location.hash === "#admin") adminV(); }, ms || 0); }
+function isParent() { return !!ME && !ME.blocked && ME.role === "parent"; }
+function modal(html, wide) {
+  var box = document.createElement("div"); box.className = "mdl";
+  box.innerHTML = '<div class="card cl-f" style="max-width:' + (wide || 560) + 'px;width:100%;max-height:92vh;overflow:auto">' + html + '</div>';
+  document.body.appendChild(box);
+  box.addEventListener("click", function (ev) { var d = ev.target.dataset || {}; if (ev.target === box || d.x) box.remove(); });
+  return box;
+}
+function courseOf(g) { var m = /^\s*(\d)/.exec(g || ""); return m ? +m[1] : null; }
+function nextGroup(g) { return String(g).replace(/^(\s*)(\d)/, function (m, sp, d) { return sp + (+d + 1); }); }
+function mkWord(mk) { return mk === "5" ? t("mk5") : mk === "4" ? t("mk4") : mk === "3" ? t("mk3") : mk ? t("mkF") : ""; }
+function curSemLabel() {
+  var d = SET.sem ? new Date(SET.sem + "T12:00:00") : new Date(), y = d.getFullYear(), m = d.getMonth();
+  return m >= 7 ? y + "–" + (y + 1) + ", " + t("semN").replace("%", 1) : (y - 1) + "–" + y + ", " + t("semN").replace("%", 2);
+}
+function gradesOf(rows) { var o = {}; rows.forEach(function (g) { if (g.kind !== "w") o[g.kind] = +g.value; }); return o; }
+function uniHead() { return '<p class="c" style="margin:0">' + e(t("uni")) + '</p><p class="c" style="margin:0 0 10px">' + e(t("facM")) + '</p>'; }
+// Печать: документ в новой вкладке (если браузер не дал — через скрытую рамку)
+function printDoc(title, body) {
+  var html = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + e(title) + '</title><style>' +
+    'body{font:14px/1.45 "Times New Roman",Times,serif;color:#000;background:#fff;margin:24px auto;max-width:900px;padding:0 14px}h1,h2{text-align:center;margin:6px 0}h1{font-size:17px}h2{font-size:15px;font-weight:normal}.c{text-align:center}' +
+    'table{border-collapse:collapse;width:100%;margin-top:10px}td,th{border:1px solid #000;padding:3px 5px;font-size:13px;text-align:center}th{background:#f1f1f1}.l{text-align:left}' +
+    '.kv td{border:0;text-align:left;padding:1px 4px}.sig{margin-top:30px;line-height:2.4}.np{margin:0 0 14px;text-align:right}.np button{font:inherit;padding:8px 18px;cursor:pointer}p{margin:6px 0}' +
+    '@media print{.np{display:none}body{margin:0;max-width:none}@page{margin:12mm}}</style></head><body><div class="np"><button onclick="window.print()">🖨 ' + e(t("trPrint")) + '</button></div>' + body + '</body></html>';
+  var w = null;
+  try { w = window.open("", "_blank"); } catch (x) {}
+  if (w && w.document) { w.document.open(); w.document.write(html); w.document.close(); return w; }
+  var f = document.createElement("iframe"); f.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0"; document.body.appendChild(f);
+  f.contentDocument.open(); f.contentDocument.write(html); f.contentDocument.close();
+  setTimeout(function () { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (x) {} setTimeout(function () { f.remove(); }, 60000); }, 300);
+  return null;
+}
+
+/* ---------- смена пароля и «Забыли пароль?» ---------- */
+function pwDlg() {
+  var box = modal('<form id="fcp" class="cl-f"><h3>🔑 ' + e(t("cpT")) + '</h3><input name="o" type="password" placeholder="' + e(t("cpOld")) + '" autocomplete="current-password" required>' +
+    '<input name="n" type="password" placeholder="' + e(t("cpNew")) + '" autocomplete="new-password" required><input name="n2" type="password" placeholder="' + e(t("cpNew2")) + '" autocomplete="new-password" required>' +
+    '<p class="cl-note">' + e(t("cpHint")) + '</p><div class="cl-act"><button class="btn2" style="margin:0">' + e(t("save")) + '</button><button type="button" class="cl-b" data-x="1">' + e(t("close")) + '</button></div><p class="cl-msg" id="mcp"></p></form>', 420);
+  var f = box.querySelector("form"); f.o.focus();
+  f.onsubmit = function (ev) {
+    ev.preventDefault(); var m = $("mcp"), b = f.querySelector(".btn2");
+    if (f.n.value !== f.n2.value) return msg(m, t("cpDiff"), true);
+    if (f.n.value.length < 8) return msg(m, t("pwShort"), true);
+    b.disabled = true; msg(m, t("loading"));
+    sb.rpc("mf_change_password", { p_old: f.o.value, p_new: f.n.value }).then(function (r) {
+      b.disabled = false;
+      if (r.error) return msg(m, needSql(r.error) ? t("needSql9") : /неверн/i.test(r.error.message) ? t("cpBad") : errText(r.error), true);
+      msg(m, t("cpOk")); f.reset(); setTimeout(function () { box.remove(); }, 1400);
+    });
+  };
+}
+function forgotV(v, login) {
+  v.innerHTML = '<form class="card cl-f cl-login" id="ffg"><h3>' + e(t("fgT")) + '</h3><p class="cl-note">' + e(t("fgHint")) + '</p>' +
+    '<input name="l" placeholder="' + e(t("lg")) + '" autocomplete="username" autocapitalize="none" spellcheck="false" required value="' + e(login || "") + '">' +
+    '<input name="n" placeholder="' + e(t("fgNote")) + '" maxlength="200"><button class="btn2">' + e(t("fgSend")) + '</button><p class="cl-msg" id="mfg"></p>' +
+    '<p><a href="#login" id="fgb">' + e(t("fgBack")) + '</a></p></form>';
+  $("fgb").onclick = function (ev) { ev.preventDefault(); loginV(); };
+  $("ffg").onsubmit = function (ev) {
+    ev.preventDefault(); var f = ev.target, l = f.l.value.trim().toLowerCase(), b = f.querySelector(".btn2");
+    if (!/^[a-z0-9._-]{3,30}$/.test(l)) return msg($("mfg"), t("lgHint"), true);
+    b.disabled = true; msg($("mfg"), t("loading"));
+    sb.rpc("mf_request_password", { p_login: l, p_note: f.n.value.trim() }).then(function (r) {
+      if (r.error) { b.disabled = false; return msg($("mfg"), needSql(r.error) ? t("needSql9") : errText(r.error), true); }
+      msg($("mfg"), t("fgSent"));
+    });
+  };
+}
+
+/* ---------- зачётка ---------- */
+function transcriptDlg(p) {
+  var box = modal('<div id="trb"><p class="sub">' + e(t("loading")) + '</p></div>', 720), el = box.querySelector("#trb");
+  Promise.all([
+    sb.from("enrollments").select("subject_id, subjects(*)").eq("student_id", p.id),
+    allRows(function () { return sb.from("grades").select("*").eq("student_id", p.id).neq("kind", "w").order("subject_id").order("kind"); })
+  ]).then(function (rs) {
+    if (rs[0].error || rs[1].error) { el.innerHTML = '<p class="cl-msg bad">' + e(errText(rs[0].error || rs[1].error)) + '</p><div class="cl-act"><button type="button" class="cl-b" data-x="1">' + e(t("close")) + '</button></div>'; return; }
+    var GR = {}; (rs[1].data || []).forEach(function (g) { (GR[g.subject_id] = GR[g.subject_id] || []).push(g); });
+    var SEM = {}, order = [];
+    (rs[0].data || []).forEach(function (x) {
+      var s = x.subjects; if (!s) return;
+      var key = s.archived ? (s.sem || t("trOld")) : t("trCur"), o = gradesOf(GR[s.id] || []), tt = total(o), mk = mark(o);
+      if (!SEM[key]) { SEM[key] = []; order.push(key); }
+      SEM[key].push({ name: s.name, o: o, tt: tt, mk: mk, cur: !s.archived });
+    });
+    order.sort(function (a, b) { return a === t("trCur") ? 1 : b === t("trCur") ? -1 : a.localeCompare(b, "ru", { numeric: true }); });
+    var all = [], c = { "5": 0, "4": 0, "3": 0, Fx: 0, F: 0 };
+    order.forEach(function (k) { SEM[k].sort(function (a, b) { return a.name.localeCompare(b.name); }); SEM[k].forEach(function (x) { if (x.mk) { all.push(+x.tt); c[x.mk]++; } }); });
+    var avg = all.length ? Math.round(all.reduce(function (a, b) { return a + b; }, 0) / all.length * 10) / 10 : "—";
+    function v(x) { return x == null ? "" : x; }
+    function tables(print) {
+      return order.map(function (k) {
+        return (print ? '<h2>' : '<h3 style="margin-top:12px">') + e(t("semL")) + ': ' + e(k) + (print ? '</h2>' : '</h3>') + '<div class="jt"><table><tr><th>№</th><th class="nm l">' + e(t("subject")) + '</th><th>' + e(t("r1")) + '</th><th>' + e(t("r2")) + '</th><th>' + e(t("ex")) + '</th><th>' + e(t("tot")) + '</th><th>' + e(t("markL")) + '</th></tr>' +
+          SEM[k].map(function (x, i) { return '<tr><td>' + (i + 1) + '</td><td class="nm l">' + e(x.name) + '</td><td>' + v(x.o.r1) + '</td><td>' + v(x.o.r2) + '</td><td>' + v(x.o.rx != null ? x.o.rx : x.o.ex) + '</td><td>' + (x.tt === "—" ? "" : x.tt) + '</td><td>' + (x.mk ? (x.mk === "Fx" || x.mk === "F" ? '<b class="bad">' + e(x.mk) + '</b>' : e(x.mk)) + (print ? ' (' + e(mkWord(x.mk)) + ')' : '') : '') + '</td></tr>'; }).join("") + '</table></div>';
+      }).join("");
+    }
+    var sum = t("trAvg") + ': ' + avg + ' · 5: ' + c["5"] + ' · 4: ' + c["4"] + ' · 3: ' + c["3"] + ' · Fx/F: ' + (c.Fx + c.F);
+    el.innerHTML = '<h3>📘 ' + e(t("trT")) + '</h3><p><b>' + e(p.full_name || p.login) + '</b>' + (p.grp ? ' · ' + e(t("grp")) + ' ' + e(p.grp) : '') + (p.spec ? '<br><span class="sub">' + e(p.spec) + '</span>' : '') + '</p>' +
+      (order.length ? '<p class="cl-note">' + e(sum) + '</p>' + tables(false) : '<p class="sub">' + e(t("trNone")) + '</p>') +
+      '<div class="cl-act"><button type="button" class="cl-b pri" id="btrp">🖨 ' + e(t("trPrint")) + '</button><button type="button" class="cl-b" data-x="1">' + e(t("close")) + '</button></div>';
+    $("btrp").onclick = function () {
+      printDoc(t("trT") + " — " + (p.full_name || p.login), uniHead() + '<h1>' + e(t("trT").toUpperCase()) + '</h1><table class="kv"><tr><td>' + e(t("fio")) + ':</td><td><b>' + e(p.full_name || p.login) + '</b></td></tr>' +
+        (p.grp ? '<tr><td>' + e(t("grp")) + ':</td><td>' + e(p.grp) + (courseOf(p.grp) ? ' · ' + e(t("course")) + ' ' + courseOf(p.grp) : '') + '</td></tr>' : '') + (p.spec ? '<tr><td>' + e(t("spec")) + ':</td><td>' + e(p.spec) + '</td></tr>' : '') +
+        '<tr><td>' + e(t("dateL")) + ':</td><td>' + fdate(today()) + '</td></tr></table>' + tables(true) + '<p style="margin-top:12px">' + e(sum) + '</p><div class="sig">' + e(t("sgDean")) + ' ______________________</div>');
+    };
+  });
+}
+
+/* ---------- домашние задания: преподаватель ---------- */
+function hwTeacher(s, el) {
+  el.innerHTML = '<h2>📚 ' + e(t("hwT")) + '</h2><div class="cl-act"><button type="button" class="cl-b pri" id="bhwn">➕ ' + e(t("hwNew")) + '</button></div><div id="hwl"><p class="sub">' + e(t("loading")) + '</p></div>';
+  function list() {
+    sb.from("mf_hw").select("*").eq("subject_id", s.id).order("id", { ascending: false }).then(function (r) {
+      if (r.error) { $("hwl").innerHTML = '<p class="sub">' + e(needSql(r.error) ? t("needSql9") : errText(r.error)) + '</p>'; $("bhwn").disabled = true; return; }
+      var H = r.data || [], ids = H.map(function (x) { return x.id; });
+      (ids.length ? allRows(function () { return sb.from("mf_hw_sub").select("id, hw_id, points").in("hw_id", ids).order("id"); }) : Promise.resolve({ data: [] })).then(function (r2) {
+        var SB = r2.data || [];
+        $("hwl").innerHTML = H.length ? '<div class="jt"><table><tr><th class="nm">' + e(t("title")) + '</th><th>' + e(t("hwDue")) + '</th><th>' + e(t("hwSubs")) + '</th><th>' + e(t("hwChecked")) + '</th><th></th></tr>' +
+          H.map(function (h) {
+            var mine = SB.filter(function (x) { return x.hw_id === h.id; });
+            return '<tr data-hw="' + h.id + '"><td class="nm l">' + e(h.title) + '</td><td>' + (h.due_at ? e(fdt(h.due_at)) : "—") + '</td><td>' + mine.length + '</td><td>' + mine.filter(function (x) { return x.points != null; }).length + '</td>' +
+              '<td style="white-space:nowrap"><button type="button" class="cl-b pri" data-ho="1">' + e(t("hwOpen")) + '</button> <button type="button" class="cl-b" data-he="1">✎</button> <button type="button" class="cl-b dng" data-hd="1">✕</button></td></tr>';
+          }).join("") + '</table></div>' : '<p class="sub">' + e(t("hwNone")) + '</p>';
+        $("hwl").onclick = function (ev) {
+          var b = ev.target.closest ? ev.target.closest("button") : null, tr = b && b.closest("tr[data-hw]"); if (!tr) return;
+          var h = H.filter(function (x) { return x.id === +tr.dataset.hw; })[0];
+          if (b.dataset.ho) hwSubsDlg(s, h, list);
+          if (b.dataset.he) hwEditDlg(s, h, list);
+          if (b.dataset.hd && confirm(t("hwDelQ"))) sb.from("mf_hw").delete().eq("id", h.id).then(list);
+        };
+      });
+    });
+  }
+  $("bhwn").onclick = function () { hwEditDlg(s, null, list); };
+  list();
+}
+function hwEditDlg(s, h, done) {
+  h = h || {};
+  var box = modal('<form class="cl-f"><h3>📚 ' + e(h.id ? h.title : t("hwNew")) + '</h3><input name="ti" maxlength="200" required placeholder="' + e(t("hwTitle")) + '" value="' + e(h.title || "") + '">' +
+    '<textarea name="bo" maxlength="20000" placeholder="' + e(t("hwBody")) + '" style="min-height:140px">' + e(h.body || "") + '</textarea>' +
+    '<label>' + e(t("hwDue")) + '<input type="datetime-local" name="du" value="' + e(dtLocal(h.due_at)) + '"></label>' +
+    '<label>' + e(t("hwMax")) + '<input type="number" name="mx" min="1" max="100" step="1" value="' + e(h.max_points || 10) + '"></label>' +
+    '<label style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input type="checkbox" name="tj" style="width:22px;height:22px"' + (h.grade_day ? " checked" : "") + '> ' + e(t("hwToJ")) + ' <input type="date" name="gd" value="' + e(h.grade_day || today()) + '" style="width:auto"></label>' +
+    '<div class="cl-act"><button class="btn2" style="margin:0">' + e(t("save")) + '</button><button type="button" class="cl-b" data-x="1">' + e(t("close")) + '</button></div><p class="cl-msg" id="mhe"></p></form>', 560);
+  var f = box.querySelector("form"); f.ti.focus();
+  f.onsubmit = function (ev) {
+    ev.preventDefault();
+    var o = { title: f.ti.value.trim(), body: f.bo.value, due_at: f.du.value ? new Date(f.du.value).toISOString() : null, max_points: Math.max(1, +f.mx.value || 10), grade_day: f.tj.checked ? (f.gd.value || today()) : null };
+    if (!o.title) return;
+    var q = h.id ? sb.from("mf_hw").update(o).eq("id", h.id) : sb.from("mf_hw").insert(Object.assign({ subject_id: s.id }, o));
+    q.then(function (r) { if (r.error) return msg($("mhe"), needSql(r.error) ? t("needSql9") : errText(r.error), true); box.remove(); done(); });
+  };
+}
+function hwFileLink(path) {
+  return sb.storage.from("hw").createSignedUrls([path], 3600).then(function (r) { var u = r.data && r.data[0] && r.data[0].signedUrl; if (u) window.open(u, "_blank"); });
+}
+function hwSubsDlg(s, h, done) {
+  var box = modal('<div id="hws"><p class="sub">' + e(t("loading")) + '</p></div>', 760), el = box.querySelector("#hws");
+  box.addEventListener("click", function (ev) { if (ev.target === box || (ev.target.dataset && ev.target.dataset.x)) done(); });
+  Promise.all([
+    sb.from("enrollments").select("student_id, profiles(id, full_name, login, grp, blocked)").eq("subject_id", s.id),
+    sb.from("mf_hw_sub").select("*").eq("hw_id", h.id)
+  ]).then(function (rs) {
+    var studs = (rs[0].data || []).map(function (x) { return x.profiles; }).filter(live).sort(function (a, b) { return (a.full_name || "").localeCompare(b.full_name || ""); });
+    var SB = {}; (rs[1].data || []).forEach(function (x) { SB[x.student_id] = x; });
+    el.innerHTML = '<h3>📚 ' + e(h.title) + '</h3>' + (h.due_at ? '<p class="sub">' + e(t("hwDue")) + ': ' + e(fdt(h.due_at)) + ' · ' + e(t("hwMax")) + ': ' + (+h.max_points) + '</p>' : '') +
+      (h.body ? '<p style="white-space:pre-wrap">' + e(h.body) + '</p>' : '') +
+      studs.map(function (p) {
+        var x = SB[p.id];
+        if (!x) return '<div class="lj-row"><span class="lj-n">' + e(p.full_name || p.login) + '</span><span class="sub">' + e(t("hwNoSub")) + '</span></div>';
+        var late = h.due_at && x.submitted_at > h.due_at;
+        return '<div class="lj-row" data-sb="' + x.id + '" data-st="' + p.id + '" style="align-items:flex-start"><div style="flex:1 1 260px"><b>' + e(p.full_name || p.login) + '</b> <span class="sub">' + e(ftime(x.submitted_at)) + (late ? ' · <b class="bad">' + e(t("hwLateS")) + '</b>' : '') + '</span>' +
+          (x.body ? '<p style="white-space:pre-wrap;margin:4px 0">' + e(x.body) + '</p>' : '') + (x.file_path ? '<button type="button" class="cl-b" data-fp="' + e(x.file_path) + '">📎 ' + e(x.file_name || "file") + '</button>' : '') + '</div>' +
+          '<div class="lj-c" style="flex-wrap:wrap"><input type="number" min="0" max="' + (+h.max_points) + '" step="0.5" inputmode="decimal" data-pt="1" value="' + (x.points == null ? "" : +x.points) + '" placeholder="' + e(t("hwPts")) + '">' +
+          '<input data-cm="1" value="' + e(x.comment || "") + '" placeholder="' + e(t("hwCom")) + '" style="width:150px;text-align:left;padding:0 8px"><button type="button" class="cl-b pri" data-gr="1">' + e(t("hwGrade")) + '</button></div></div>';
+      }).join("") + '<div class="cl-act"><button type="button" class="cl-b" data-x="1">' + e(t("close")) + '</button></div>';
+    el.onclick = function (ev) {
+      var b = ev.target.closest ? ev.target.closest("button") : null; if (!b) return;
+      if (b.dataset.fp) return hwFileLink(b.dataset.fp);
+      if (!b.dataset.gr) return;
+      var row = b.closest("[data-sb]"), pi = row.querySelector("[data-pt]"), raw = pi.value.trim(), pts = raw === "" ? null : +raw;
+      if (pts != null && (isNaN(pts) || pts < 0 || pts > +h.max_points)) { pi.className = "er"; return; }
+      b.disabled = true;
+      sb.from("mf_hw_sub").update({ points: pts, comment: row.querySelector("[data-cm]").value.trim() || null, graded_at: pts == null ? null : new Date().toISOString() }).eq("id", +row.dataset.sb).then(function (r) {
+        if (r.error) { b.disabled = false; pi.className = "er"; pi.title = r.error.message; return; }
+        // оценка в журнал как дневной балл
+        var j = h.grade_day && pts != null ? sb.from("grades").upsert({ subject_id: s.id, student_id: row.dataset.st, kind: "w", day: h.grade_day, value: Math.round(pts / +h.max_points * 20) / 2 }) : Promise.resolve({});
+        return j.then(function (r2) { b.disabled = false; pi.className = r2 && r2.error ? "er" : "sv"; b.textContent = "✓"; });
+      });
+    };
+  });
+}
+
+/* ---------- домашние задания: студент ---------- */
+var HW_ALL = false;
+function hwStudent(el) {
+  Promise.all([sb.from("mf_hw").select("*").order("id", { ascending: false }), sb.from("mf_hw_sub").select("*").eq("student_id", ME.id), subjCache().catch(function () { return []; })]).then(function (rs) {
+    if (rs[0].error || !(rs[0].data || []).length) { el.innerHTML = ""; return; }
+    var SJ = {}; rs[2].forEach(function (s) { SJ[s.id] = s; });
+    var SB = {}; (rs[1].data || []).forEach(function (x) { SB[x.hw_id] = x; });
+    var now = new Date().toISOString();
+    var H = rs[0].data.filter(function (h) { return !(SJ[h.subject_id] && SJ[h.subject_id].archived); }).map(function (h) {
+      var x = SB[h.id], st = !x ? "not" : x.points != null ? "graded" : "wait";
+      return { h: h, x: x, st: st, rank: st === "not" ? 0 : st === "wait" ? 1 : 2 };
+    }).sort(function (a, b) { return a.rank - b.rank || String(a.h.due_at || "9").localeCompare(String(b.h.due_at || "9")); });
+    var show = HW_ALL ? H : H.slice(0, 8);
+    el.innerHTML = '<div class="card" style="margin-top:14px"><h3>📚 ' + e(t("hwMy")) + '</h3>' + show.map(function (o) {
+      var h = o.h, sj = SJ[h.subject_id], late = o.st === "not" && h.due_at && h.due_at < now;
+      var tag = o.st === "graded" ? '<span class="tag" style="background:#047857">' + e(t("hwGraded")) + ': ' + (+o.x.points) + ' ' + e(t("hwMax2")) + ' ' + (+h.max_points) + '</span>'
+        : o.st === "wait" ? '<span class="tag">' + e(t("hwWait")) + '</span>' : '<span class="tag" style="background:' + (late ? '#be123c' : '#b45309') + '">' + e(t("hwNot")) + '</span>';
+      return '<div class="lj-row" data-h="' + h.id + '" style="cursor:pointer"><div style="flex:1"><b>' + e(h.title) + '</b> ' + tag + '<p class="sub" style="margin:2px 0 0">' + e(sj ? sj.name : "") + (h.due_at ? ' · ' + e(t("hwDueS")) + ' ' + e(fdt(h.due_at)) : '') + '</p></div><button type="button" class="cl-b">' + e(t("hwOpen")) + '</button></div>';
+    }).join("") + (H.length > show.length ? '<div class="cl-act"><button type="button" class="cl-b" id="bhwa">' + e(t("hwAll")) + ' (' + H.length + ')</button></div>' : '') + '</div>';
+    if ($("bhwa")) $("bhwa").onclick = function () { HW_ALL = true; hwStudent(el); };
+    el.onclick = function (ev) {
+      var row = ev.target.closest ? ev.target.closest("[data-h]") : null; if (!row) return;
+      var o = H.filter(function (q) { return q.h.id === +row.dataset.h; })[0];
+      if (o) hwDoDlg(o.h, o.x, SJ[o.h.subject_id], function () { hwStudent(el); });
+    };
+  });
+}
+function hwDoDlg(h, x, sj, done) {
+  var graded = x && x.points != null, late = h.due_at && h.due_at < new Date().toISOString();
+  var box = modal('<h3>📚 ' + e(h.title) + '</h3><p class="sub">' + e(sj ? sj.name : "") + (h.due_at ? ' · ' + e(t("hwDue")) + ': ' + e(fdt(h.due_at)) : '') + ' · ' + e(t("hwMax")) + ': ' + (+h.max_points) + '</p>' +
+    (h.body ? '<p style="white-space:pre-wrap">' + e(h.body) + '</p>' : '') +
+    (graded ? '<div class="card" style="border-left:4px solid #047857"><p><b>' + e(t("hwGraded")) + ': ' + (+x.points) + ' ' + e(t("hwMax2")) + ' ' + (+h.max_points) + '</b></p>' + (x.comment ? '<p style="white-space:pre-wrap">' + e(x.comment) + '</p>' : '') + '</div>' +
+      (x.body ? '<p class="sub">' + e(t("hwAns")) + ':</p><p style="white-space:pre-wrap">' + e(x.body) + '</p>' : '') + (x.file_path ? '<button type="button" class="cl-b" data-fp="1">📎 ' + e(x.file_name || "file") + '</button>' : '') +
+      '<div class="cl-act"><button type="button" class="cl-b" data-x="1">' + e(t("close")) + '</button></div>'
+      : '<form class="cl-f" id="fhw">' + (late ? '<p class="cl-msg bad">' + e(t("hwLate")) + '</p>' : '') + '<textarea name="a" maxlength="20000" placeholder="' + e(t("hwAns")) + '" style="min-height:140px">' + e(x ? x.body || "" : "") + '</textarea>' +
+        (x && x.file_path ? '<p><button type="button" class="cl-b" data-fp="1">📎 ' + e(x.file_name || "file") + '</button></p>' : '') +
+        '<label>' + e(t("hwFile")) + '<input type="file" name="f"></label><div class="cl-act"><button class="btn2" style="margin:0">' + e(x ? t("hwUpd") : t("hwSubmit")) + '</button><button type="button" class="cl-b" data-x="1">' + e(t("close")) + '</button></div><p class="cl-msg" id="mhw"></p></form>'), 600);
+  box.addEventListener("click", function (ev) { if (ev.target.dataset && ev.target.dataset.fp && x && x.file_path) hwFileLink(x.file_path); });
+  var f = box.querySelector("#fhw"); if (!f) return;
+  f.onsubmit = function (ev) {
+    ev.preventDefault(); var file = f.f.files && f.f.files[0], b = f.querySelector(".btn2"), m = $("mhw");
+    if (!f.a.value.trim() && !file && !(x && x.file_path)) return f.a.focus();
+    if (file && file.size > 20 * 1024 * 1024) return msg(m, t("hwBig"), true);
+    b.disabled = true; msg(m, t("loading"));
+    var up = Promise.resolve(null);
+    if (file) {
+      var path = h.id + "/" + ME.id + "/" + Date.now() + "-" + (lat(file.name) || "file").replace(/[^\w.-]+/g, "-").slice(-60);
+      up = sb.storage.from("hw").upload(path, file, { contentType: file.type || "application/octet-stream" }).then(function (r) { if (r.error) throw r.error; return { path: path, type: file.type || "", name: file.name.slice(0, 200) }; });
+    }
+    up.then(function (fl) {
+      var row = { hw_id: h.id, student_id: ME.id, body: f.a.value, submitted_at: new Date().toISOString() };
+      if (fl) { row.file_path = fl.path; row.file_type = fl.type; row.file_name = fl.name; }
+      return sb.from("mf_hw_sub").upsert(row, { onConflict: "hw_id,student_id" }).then(function (r) {
+        if (r.error) throw r.error;
+        if (fl && x && x.file_path) sb.storage.from("hw").remove([x.file_path]).catch(function () {});
+      });
+    }).then(function () { msg(m, t("hwSent")); setTimeout(function () { box.remove(); done(); }, 800); }, function (err) { b.disabled = false; msg(m, needSql(err) ? t("needSql9") : errText(err), true); });
+  };
+}
+
+/* ---------- справки (студент) ---------- */
+function reqCard(el) {
+  sb.from("mf_requests").select("*").eq("kind", "cert").order("id", { ascending: false }).limit(20).then(function (r) {
+    if (r.error) { el.innerHTML = ""; return; }
+    var R = r.data || [];
+    el.innerHTML = '<div class="card cl-f" style="margin-top:14px"><h3>📄 ' + e(t("rqT")) + '</h3>' +
+      R.map(function (x) { return '<div class="lj-row"><span class="lj-n">' + e(x.cert_type) + (x.qty > 1 ? ' × ' + x.qty : '') + ' <span class="sub">' + fdate(String(x.created_at).slice(0, 10)) + '</span></span><span class="tag" style="background:' + (x.status === "ready" ? "#047857" : x.status === "rejected" ? "#be123c" : x.status === "done" ? "#475569" : "#b45309") + '">' + e(t("rqSt")[x.status] || x.status) + '</span>' + (x.answer ? '<span class="sub" style="flex-basis:100%">' + e(x.answer) + '</span>' : '') + '</div>'; }).join("") +
+      '<details' + (R.length ? '' : ' open') + '><summary style="cursor:pointer;font-weight:600;margin:6px 0">➕ ' + e(t("rqOrder")) + '</summary><form class="cl-f" id="frq" style="margin-top:8px"><label>' + e(t("rqType")) + '<select name="ty">' + t("rqTypes").map(function (x) { return '<option>' + e(x) + '</option>'; }).join("") + '</select></label>' +
+      '<label>' + e(t("rqQty")) + '<input type="number" name="q" min="1" max="10" value="1"></label><input name="n" maxlength="300" placeholder="' + e(t("rqNote")) + '"><button class="btn2">' + e(t("rqOrder")) + '</button><p class="cl-msg" id="mrq"></p></form></details></div>';
+    $("frq").onsubmit = function (ev) {
+      ev.preventDefault(); var f = ev.target, b = f.querySelector(".btn2"); b.disabled = true;
+      sb.rpc("mf_request_cert", { p_type: f.ty.value, p_qty: +f.q.value || 1, p_note: f.n.value.trim() }).then(function (r2) {
+        b.disabled = false;
+        if (r2.error) return msg($("mrq"), needSql(r2.error) ? t("needSql9") : errText(r2.error), true);
+        msg($("mrq"), t("rqSent")); setTimeout(function () { reqCard(el); }, 1500);
+      });
+    };
+  });
+}
+
+/* ---------- анкета: студент и преподаватель ---------- */
+function surveyCard(el) {
+  sb.from("mf_surveys").select("*").eq("is_open", true).order("id", { ascending: false }).limit(1).then(function (r) {
+    var sv = r.data && r.data[0]; if (r.error || !sv) { el.innerHTML = ""; return; }
+    sb.rpc("mf_survey_todo", { p_survey: sv.id }).then(function (r2) {
+      var todo = r2.data || []; if (r2.error || !todo.length) { el.innerHTML = ""; return; }
+      el.innerHTML = '<div class="card cl-warn" style="margin-top:14px"><h3>📝 ' + e(t("svCall")) + '</h3><p class="cl-note">' + e(t("svAnon")) + '</p><p>' + e(t("svLeft").replace("%", todo.length)) + '</p><div class="cl-act"><button type="button" class="cl-b pri" id="bsv">' + e(t("svGo")) + '</button></div></div>';
+      $("bsv").onclick = function () { surveyDlg(sv, todo, function () { surveyCard(el); }); };
+    });
+  });
+}
+function surveyDlg(sv, todo, done) {
+  var i = 0, box = modal('<div id="svb"></div>', 560), el = box.querySelector("#svb");
+  box.addEventListener("click", function (ev) { if (ev.target === box || (ev.target.dataset && ev.target.dataset.x)) done(); });
+  function draw() {
+    if (i >= todo.length) { el.innerHTML = '<h3>✓ ' + e(t("svThanks")) + '</h3><div class="cl-act"><button type="button" class="cl-b pri" data-x="1">' + e(t("close")) + '</button></div>'; return; }
+    var x = todo[i], A = [0, 0, 0, 0, 0];
+    el.innerHTML = '<p class="sub">' + (i + 1) + ' / ' + todo.length + ' · ' + e(t("svAnon")) + '</p><h3>' + e(x.teacher) + '</h3><p class="sub">' + e(x.subject) + '</p>' +
+      t("svQ").map(function (q, k) { return '<div style="margin:8px 0"><p style="margin:0 0 4px;color:var(--text)">' + (k + 1) + '. ' + e(q) + '</p><div class="sv5" data-q="' + k + '">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" class="cl-b" data-v="' + n + '">' + n + '</button>'; }).join("") + '</div></div>'; }).join("") +
+      '<textarea id="svc" maxlength="1000" placeholder="' + e(t("svCom")) + '"></textarea><div class="cl-act"><button type="button" class="btn2" style="margin:0" id="svs">' + e(t("svSend")) + '</button><button type="button" class="cl-b" id="svk">' + e(t("svSkip")) + '</button></div><p class="cl-msg" id="msv"></p>';
+    el.onclick = function (ev) {
+      var b = ev.target.closest ? ev.target.closest("button[data-v]") : null; if (!b) return;
+      var g = b.parentNode; A[+g.dataset.q] = +b.dataset.v;
+      [].forEach.call(g.children, function (c) { c.classList.toggle("pri", c === b); });
+    };
+    $("svk").onclick = function () { i++; draw(); };
+    $("svs").onclick = function () {
+      if (A.some(function (v) { return !v; })) return msg($("msv"), t("svNeedAll"), true);
+      this.disabled = true;
+      sb.rpc("mf_survey_submit", { p_survey: sv.id, p_subject: x.subject_id, p_teacher: x.teacher_id, p_q: A, p_comment: $("svc").value }).then(function (r) {
+        if (r.error) { $("svs").disabled = false; return msg($("msv"), errText(r.error), true); }
+        todo.splice(i, 1); draw();
+      });
+    };
+  }
+  draw();
+}
+function surveyMine(el) {
+  sb.from("mf_surveys").select("*").order("id", { ascending: false }).limit(1).then(function (r) {
+    var sv = r.data && r.data[0]; if (r.error || !sv) { el.innerHTML = ""; return; }
+    sb.rpc("mf_survey_results", { p_survey: sv.id }).then(function (r2) {
+      if (r2.error) { el.innerHTML = ""; return; }
+      var x = (r2.data || []).filter(function (y) { return y.teacher_id === ME.id; })[0];
+      el.innerHTML = '<div class="card" style="margin-top:14px"><h3>📝 ' + e(t("svMine")) + '</h3><p class="sub">' + e(sv.title) + '</p>' + (x
+        ? '<p><b style="font-size:22px">' + (+x.avg) + '</b> / 5 · ' + e(t("svN")) + ': ' + x.n + '</p>' + t("svQ").map(function (q, k) { return '<p class="sub" style="margin:2px 0">' + e(q) + ': <b>' + (+x["q" + (k + 1)]) + '</b></p>'; }).join("") +
+          ((x.comments || []).length ? '<details style="margin-top:6px"><summary style="cursor:pointer">' + e(t("svComments")) + ' · ' + x.comments.length + '</summary>' + x.comments.map(function (c) { return '<p style="white-space:pre-wrap;border-top:1px solid var(--line);padding-top:4px">' + e(c) + '</p>'; }).join("") + '</details>' : '')
+        : '<p class="sub">' + e(t("svFew")) + '</p>') + '</div>';
+    });
+  });
+}
+
+/* ---------- куратор ---------- */
+function curatorCard(el) {
+  sb.from("mf_curators").select("grp").eq("teacher_id", ME.id).then(function (r) {
+    var G = (r.data || []).map(function (x) { return x.grp; }); if (r.error || !G.length) { el.innerHTML = ""; return; }
+    el.innerHTML = '<div class="card" style="margin-top:14px"><h3>👥 ' + e(t("curMy")) + '</h3>' + G.map(function (g) { return '<div class="lj-row"><span class="lj-n">' + e(g) + '</span><button type="button" class="cl-b pri" data-cg="' + e(g) + '">' + e(t("curOpen")) + '</button></div>'; }).join("") + '</div>';
+    el.onclick = function (ev) { var b = ev.target.closest ? ev.target.closest("[data-cg]") : null; if (b) curatorDlg(b.dataset.cg); };
+  });
+}
+function groupData(grp) {
+  return Promise.all([
+    sb.from("subjects").select("*").eq("grp", grp).order("name"),
+    sb.from("profiles").select("*").eq("role", "student").eq("grp", grp).order("full_name")
+  ]).then(function (rs) {
+    rs.forEach(must);
+    var ss = (rs[0].data || []).filter(function (s) { return !s.archived; }), st = (rs[1].data || []).filter(live), ids = ss.map(function (s) { return s.id; });
+    return Promise.all([
+      ids.length ? allRows(function () { return sb.from("grades").select("*").in("subject_id", ids).neq("kind", "w").order("subject_id").order("student_id").order("kind").order("day"); }) : Promise.resolve({ data: [] }),
+      ids.length ? allRows(function () { return sb.from("mf_attendance").select("subject_id, student_id, status").in("subject_id", ids).eq("status", "a").order("subject_id").order("student_id").order("day").order("slot"); }) : Promise.resolve({ data: [] })
+    ]).then(function (r2) {
+      must(r2[0]);
+      var G = {}, AB = {};
+      (r2[0].data || []).forEach(function (g) { G[g.subject_id + "|" + g.student_id + "|" + g.kind] = +g.value; });
+      (r2[1].data || []).forEach(function (a) { AB[a.student_id] = (AB[a.student_id] || 0) + 1; });
+      function cell(s, p) { var o = { r1: G[s.id + "|" + p.id + "|r1"], r2: G[s.id + "|" + p.id + "|r2"], ex: G[s.id + "|" + p.id + "|ex"], rx: G[s.id + "|" + p.id + "|rx"] }; return { o: o, tt: total(o), mk: mark(o) }; }
+      return { ss: ss, st: st, cell: cell, AB: AB, spec: (st[0] && st[0].spec) || "" };
+    });
+  });
+}
+function groupPrint(grp) {
+  return groupData(grp).then(function (D) {
+    var c = { "5": 0, "4": 0, "3": 0, Fx: 0, F: 0 };
+    var body = uniHead() + '<h1>' + e(t("vedGrpOff")) + '</h1><table class="kv"><tr><td>' + e(t("grp")) + ':</td><td><b>' + e(grp) + '</b>' + (courseOf(grp) ? ' · ' + e(t("course")) + ' ' + courseOf(grp) : '') + '</td></tr>' +
+      (D.spec ? '<tr><td>' + e(t("spec")) + ':</td><td>' + e(D.spec) + '</td></tr>' : '') + '<tr><td>' + e(t("dateL")) + ':</td><td>' + fdate(today()) + '</td></tr></table>' +
+      '<table><tr><th>№</th><th class="l">' + e(t("fio")) + '</th>' + D.ss.map(function (s) { return '<th>' + e(s.name) + '</th>'; }).join("") + '<th>' + e(t("dAbs")) + '</th></tr>' +
+      D.st.map(function (p, i) {
+        return '<tr><td>' + (i + 1) + '</td><td class="l">' + e(p.full_name || p.login) + '</td>' + D.ss.map(function (s) { var x = D.cell(s, p); if (x.mk) c[x.mk]++; return '<td>' + (x.tt === "—" ? "" : x.tt + (x.mk ? " (" + x.mk + ")" : "")) + '</td>'; }).join("") + '<td>' + (D.AB[p.id] || "") + '</td></tr>';
+      }).join("") + '</table><p>' + e(t("cnt")) + ': 5 — ' + c["5"] + ', 4 — ' + c["4"] + ', 3 — ' + c["3"] + ', Fx — ' + c.Fx + ', F — ' + c.F + '</p>' +
+      '<div class="sig">' + e(t("sgDean")) + ' ______________________</div>';
+    printDoc(t("vedGrpOff") + " " + grp, body);
+    return D.st.length;
+  });
+}
+function curatorDlg(grp) {
+  var box = modal('<div id="cgb"><p class="sub">' + e(t("loading")) + '</p></div>', 760), el = box.querySelector("#cgb");
+  groupData(grp).then(function (D) {
+    var rows = D.st.map(function (p) {
+      var tot = [], debt = 0;
+      D.ss.forEach(function (s) { var x = D.cell(s, p); if (x.tt !== "—") tot.push(+x.tt); if (x.mk === "Fx" || x.mk === "F") debt++; });
+      return { p: p, avg: tot.length ? Math.round(tot.reduce(function (a, b) { return a + b; }, 0) / tot.length * 10) / 10 : null, debt: debt, ab: D.AB[p.id] || 0 };
+    });
+    el.innerHTML = '<h3>👥 ' + e(t("curMy")) + ' ' + e(grp) + '</h3>' + (D.spec ? '<p class="sub">' + e(D.spec) + '</p>' : '') +
+      '<div class="jt"><table><tr><th class="nm">' + e(t("fio")) + '</th><th>' + e(t("curAvg")) + '</th><th>' + e(t("curDebt")) + '</th><th>' + e(t("curAbs")) + '</th><th></th></tr>' +
+      rows.map(function (x) { return '<tr data-p="' + x.p.id + '"><td class="nm l">' + e(x.p.full_name || x.p.login) + '</td><td>' + (x.avg == null ? "—" : x.avg) + '</td><td>' + (x.debt ? '<b class="bad">' + x.debt + '</b>' : 0) + '</td><td>' + (x.ab >= 4 ? '<b class="bad">' + x.ab + '</b>' : x.ab) + '</td><td><button type="button" class="cl-b" data-tr="1">📘</button></td></tr>'; }).join("") + '</table></div>' +
+      '<div class="cl-act"><button type="button" class="cl-b pri" id="bcgp">🖨 ' + e(t("prBtn")) + '</button><button type="button" class="cl-b" id="bcgx">⬇ ' + e(t("vedBtn")) + '</button><button type="button" class="cl-b" data-x="1">' + e(t("close")) + '</button></div><p class="cl-msg" id="mcg"></p>';
+    el.onclick = function (ev) { var b = ev.target.closest ? ev.target.closest("[data-tr]") : null, tr = b && b.closest("tr"); if (tr) transcriptDlg(D.st.filter(function (p) { return p.id === tr.dataset.p; })[0]); };
+    $("bcgp").onclick = function () { groupPrint(grp).catch(function (err) { msg($("mcg"), errText(err), true); }); };
+    $("bcgx").onclick = function () { groupSheet(grp).catch(function (err) { msg($("mcg"), errText(err), true); }); };
+  }, function (err) { el.innerHTML = '<p class="cl-msg bad">' + e(errText(err)) + '</p><div class="cl-act"><button type="button" class="cl-b" data-x="1">' + e(t("close")) + '</button></div>'; });
+}
+
+/* ---------- нагрузка преподавателей ---------- */
+function schedLoad() {
+  var sc = SCH(), W = {}; if (!sc) return W;
+  sc.lessons.forEach(function (l) {
+    splitTeachers(l.t).forEach(function (n) {
+      var k = tkey(n); if (!k) return;
+      var o = W[k] || (W[k] = { name: n, pairs: 0, lec: 0, pr: 0, lab: 0, oth: 0, grp: {} });
+      o.pairs++;
+      if (l.y === "л") o.lec++; else if (l.y === "а") o.pr++; else if (l.y === "лаб") o.lab++; else o.oth++;
+      (l.g || []).forEach(function (g) { o.grp[g] = 1; });
+    });
+  });
+  return W;
+}
+function workloadMine(el) {
+  var W = schedLoad(), o = W[tkey(ME.full_name)];
+  el.innerHTML = o ? '<p class="cl-note" style="margin:0 0 14px">📊 ' + e(t("wlMy").replace("%1", o.pairs).replace("%2", o.pairs * 2).replace("%3", o.pairs * 32)) + '</p>' : "";
+}
+function workloadSec(el, all) {
+  var W = schedLoad(), keys = Object.keys(W).sort(function (a, b) { return W[b].pairs - W[a].pairs || W[a].name.localeCompare(W[b].name); });
+  if (!keys.length) { el.innerHTML = '<p class="sub">' + e(t("empty")) + '</p>'; return; }
+  var DONE = {};
+  function draw() {
+    el.innerHTML = '<p class="sub">' + e(t("wlHint")) + '</p><div class="cl-act" style="margin:0 0 8px"><button type="button" class="cl-b" id="bwlx">⬇ ' + e(t("dlCsv")) + '</button></div><div class="jt"><table><tr><th class="nm">' + e(t("teacher")) + '</th><th>' + e(t("wlPairs")) + '</th><th>' + e(t("wlLec")) + '</th><th>' + e(t("wlPr")) + '</th><th>' + e(t("wlLab")) + '</th><th>' + e(t("wlOth")) + '</th><th>' + e(t("wlHw")) + '</th><th>' + e(t("wlHs")) + '</th><th>' + e(t("wlGr")) + '</th><th>' + e(t("wlDone")) + '</th></tr>' +
+      keys.map(function (k) { var o = W[k]; return '<tr><td class="nm l">' + e(o.name) + '</td><td><b>' + o.pairs + '</b></td><td>' + o.lec + '</td><td>' + o.pr + '</td><td>' + o.lab + '</td><td>' + o.oth + '</td><td>' + o.pairs * 2 + '</td><td>' + o.pairs * 32 + '</td><td>' + Object.keys(o.grp).length + '</td><td>' + (DONE[k] != null ? DONE[k] : "—") + '</td></tr>'; }).join("") + '</table></div>';
+    $("bwlx").onclick = function () { csvDl([[t("wlT")], [t("dateL"), fdate(today())], [], [t("teacher"), t("wlPairs"), t("wlLec"), t("wlPr"), t("wlLab"), t("wlOth"), t("wlHw"), t("wlHs"), t("wlGr"), t("wlDone")]].concat(keys.map(function (k) { var o = W[k]; return [o.name, o.pairs, o.lec, o.pr, o.lab, o.oth, o.pairs * 2, o.pairs * 32, Object.keys(o.grp).length, DONE[k] != null ? DONE[k] : ""]; })), "nagruzka.csv"); };
+  }
+  draw();
+  var P = {}; (all || []).forEach(function (u) { P[u.id] = u; });
+  sb.rpc("mf_workload", { p_from: SET.sem || addDays(today(), -120), p_to: today() }).then(function (r) {
+    if (r.error) return;
+    (r.data || []).forEach(function (x) { var u = P[x.teacher_id], k = u && tkey(u.full_name); if (k) DONE[k] = (DONE[k] || 0) + (+x.lessons || 0); });
+    draw();
+  });
+}
+
+/* ---------- родители ---------- */
+function parentV(v) {
+  v.innerHTML = '<div class="card"><h3 style="font-size:20px">' + e(ME.full_name || ME.login) + '</h3><p>' + e(t("lg")) + ': ' + e(ME.login) + ' · ' + e(t("role").parent) + '</p>' +
+    '<div class="cl-act"><button type="button" class="cl-b" id="bcp">🔑 ' + e(t("cpBtn")) + '</button><button class="cl-b dng" id="bout">' + e(t("out")) + '</button></div></div><div id="pkids"><p class="sub">' + e(t("loading")) + '</p></div><div id="mytg"></div>';
+  $("bcp").onclick = pwDlg;
+  $("bout").onclick = function () { sb.auth.signOut().then(function () { USER = ME = null; X.render(); }); };
+  tgCard($("mytg"));
+  sb.from("mf_parents").select("student_id").eq("parent_id", ME.id).then(function (r) {
+    var ids = (r.data || []).map(function (x) { return x.student_id; });
+    if (r.error || !ids.length) { $("pkids").innerHTML = '<div class="card" style="margin-top:14px"><p>' + e(r.error && needSql(r.error) ? t("needSql9") : t("parNoKids")) + '</p></div>'; return; }
+    sb.from("profiles").select("*").in("id", ids).then(function (r2) {
+      var kids = (r2.data || []).filter(live).sort(function (a, b) { return (a.full_name || "").localeCompare(b.full_name || ""); });
+      $("pkids").innerHTML = kids.map(function (p, i) {
+        return '<div class="card" style="margin-top:14px"><h3>👤 ' + e(p.full_name || p.login) + '</h3><p class="sub">' + (p.grp ? e(t("grp")) + ' ' + e(p.grp) : '') + (p.spec ? ' · ' + e(p.spec) : '') + '</p><div class="cl-act"><button type="button" class="cl-b pri" data-ktr="' + i + '">📘 ' + e(t("trBtn")) + '</button></div></div><div id="kex' + i + '"></div><div id="kg' + i + '"></div>';
+      }).join("");
+      $("pkids").onclick = function (ev) { var b = ev.target.closest ? ev.target.closest("[data-ktr]") : null; if (b) transcriptDlg(kids[+b.dataset.ktr]); };
+      kids.forEach(function (p, i) { myGrades(p, $("kg" + i)); myExams($("kex" + i), p); });
+    });
+  });
+}
+function parentDlg(all, preset) {
+  var studs = all.filter(function (u) { return live(u) && u.role === "student"; }), used = {}, kids = preset ? [preset] : [];
+  all.forEach(function (u) { if (u.login) used[u.login] = 1; });
+  var box = modal('<form class="cl-f" id="fpa"><h3>👪 ' + e(t("parNew")) + '</h3><input name="f" placeholder="' + e(t("fio")) + '" maxlength="120" required>' +
+    '<input name="l" placeholder="' + e(t("lg")) + '" autocapitalize="none" spellcheck="false" required><p class="cl-note">' + e(t("lgHint")) + '</p>' +
+    '<div class="row" style="gap:8px;flex-wrap:nowrap"><input class="cl-in" name="p" autocomplete="off" required style="flex:1"><button type="button" class="cl-b" data-g="1">' + e(t("genPw")) + '</button></div>' +
+    '<label>' + e(t("parKid")) + '<input class="cl-in" id="pkq" placeholder="🔍 ' + e(t("parFind")) + '"></label><select class="cl-in" id="pks"></select><div id="pkl"></div>' +
+    '<div class="cl-act"><button class="btn2" style="margin:0">' + e(t("create")) + '</button><button type="button" class="cl-b" data-x="1">' + e(t("close")) + '</button></div><p class="cl-msg" id="mpa"></p></form>', 460);
+  var f = box.querySelector("form"); f.p.value = genPw(8);
+  function opts() {
+    var q = ($("pkq").value || "").trim().toLowerCase();
+    $("pks").innerHTML = '<option value="">— ' + e(t("parPick")) + ' —</option>' + studs.filter(function (p) { return kids.indexOf(p) < 0 && (!q || ((p.full_name || "") + " " + (p.grp || "")).toLowerCase().indexOf(q) > -1); }).slice(0, 200)
+      .map(function (p) { return '<option value="' + p.id + '">' + e(p.full_name || p.login) + (p.grp ? ' · ' + e(p.grp) : '') + '</option>'; }).join("");
+    $("pkl").innerHTML = kids.map(function (p, i) { return '<div class="lj-row"><span class="lj-n">👤 ' + e(p.full_name || p.login) + ' <span class="sub">' + e(p.grp || "") + '</span></span><button type="button" class="cl-b dng" data-kx="' + i + '">✕</button></div>'; }).join("");
+  }
+  opts(); $("pkq").oninput = opts;
+  $("pks").onchange = function () { var p = studs.filter(function (x) { return x.id === this.value; }, this)[0]; if (p) { kids.push(p); $("pkq").value = ""; opts(); } };
+  f.f.oninput = function () { if (!f.l.dataset.touched) { var u2 = Object.assign({}, used); f.l.value = makeLogin(f.f.value.trim(), u2); } };
+  f.l.oninput = function () { f.l.dataset.touched = "1"; };
+  box.addEventListener("click", function (ev) {
+    var d = ev.target.dataset || {};
+    if (d.g) f.p.value = genPw(8);
+    if (d.kx != null) { kids.splice(+d.kx, 1); opts(); }
+    if (d.cp) { var tx = box.querySelector("pre").textContent; (navigator.clipboard ? navigator.clipboard.writeText(tx) : Promise.reject()).then(function () { ev.target.textContent = t("copied"); }, function () {}); }
+    if ((ev.target === box || d.x) && box.dataset.ok) adminV();
+  });
+  f.onsubmit = function (ev) {
+    ev.preventDefault();
+    var fio = f.f.value.trim(), l = f.l.value.trim().toLowerCase(), pw = f.p.value.trim(), m = $("mpa"), b = f.querySelector(".btn2");
+    if (!fio) return;
+    if (!/^[a-z0-9._-]{3,30}$/.test(l)) return msg(m, t("lgHint"), true);
+    if (pw.length < 8) return msg(m, t("pwShort"), true);
+    if (!kids.length) return msg(m, t("parPick"), true);
+    b.disabled = true; msg(m, t("loading"));
+    createUser({ login: l, pw: pw, fio: fio, role: "parent", dept: null, grp: "" }).then(function (id) {
+      return sb.from("mf_parents").insert(kids.map(function (p) { return { parent_id: id, student_id: p.id }; })).then(must);
+    }).then(function () {
+      box.dataset.ok = "1";
+      f.innerHTML = '<h3>✓ ' + e(fio) + '</h3><p>' + e(t("created")) + '</p><pre style="background:var(--line);padding:10px 12px;border-radius:10px;font-size:16px;white-space:pre-wrap">' +
+        e(t("lg") + ": " + l + "\n" + t("pw") + ": " + pw + "\n" + location.origin + location.pathname) + '</pre><p class="cl-note">' + e(t("parKids") + ": " + kids.map(function (p) { return p.full_name; }).join(", ")) + '</p>' +
+        '<div class="cl-act"><button type="button" class="cl-b pri" data-cp="1">' + e(t("copy")) + '</button><button type="button" class="cl-b" data-x="1">' + e(t("close")) + '</button></div>';
+    }).catch(function (err) { b.disabled = false; msg(m, needSql(err) || /parent|Неверная роль/i.test(String(err && err.message)) ? t("needSql9") : errText(err), true); });
+  };
+}
+function kidAddDlg(parent, all, done) {
+  var studs = all.filter(function (u) { return live(u) && u.role === "student"; });
+  var box = modal('<h3>👪 ' + e(parent.full_name || parent.login) + '</h3><input class="cl-in" id="kaq" placeholder="🔍 ' + e(t("parFind")) + '"><select class="cl-in" id="kas"></select><div class="cl-act"><button type="button" class="cl-b pri" id="bka">' + e(t("parKidAdd")) + '</button><button type="button" class="cl-b" data-x="1">' + e(t("close")) + '</button></div><p class="cl-msg" id="mka"></p>', 440);
+  function opts() { var q = $("kaq").value.trim().toLowerCase(); $("kas").innerHTML = studs.filter(function (p) { return !q || ((p.full_name || "") + " " + (p.grp || "")).toLowerCase().indexOf(q) > -1; }).slice(0, 200).map(function (p) { return '<option value="' + p.id + '">' + e(p.full_name || p.login) + (p.grp ? ' · ' + e(p.grp) : '') + '</option>'; }).join(""); }
+  opts(); $("kaq").oninput = opts;
+  $("bka").onclick = function () { var id = $("kas").value; if (!id) return; sb.from("mf_parents").insert({ parent_id: parent.id, student_id: id }).then(function (r) { if (r.error) return msg($("mka"), errText(r.error), true); box.remove(); done(); }); };
+}
+
+/* ---------- официальная ведомость предмета ---------- */
+function vedPrint(s, en, G) {
+  var c = { "5": 0, "4": 0, "3": 0, Fx: 0, F: 0 }, sp = (en.filter(function (p) { return p.spec; })[0] || {}).spec || "", grp = s.grp || (en[0] && en[0].grp) || "";
+  function g(p, k) { var x = G[p.id + "|" + k + "|2000-01-01"]; return x == null ? "" : x; }
+  var rows = en.map(function (p, i) {
+    var o = { r1: G[p.id + "|r1|2000-01-01"], r2: G[p.id + "|r2|2000-01-01"], ex: G[p.id + "|ex|2000-01-01"], rx: G[p.id + "|rx|2000-01-01"] }, tt = total(o), mk = mark(o);
+    if (mk) c[mk]++;
+    return '<tr><td>' + (i + 1) + '</td><td class="l">' + e(p.full_name || p.login) + '</td><td>' + g(p, "r1") + '</td><td>' + g(p, "r2") + '</td><td>' + g(p, "ex") + '</td><td>' + g(p, "rx") + '</td><td>' + (tt === "—" ? "" : tt) + '</td><td>' + (mk ? e(mk) + ' (' + e(mkWord(mk)) + ')' : '') + '</td><td style="width:70px"></td></tr>';
+  }).join("");
+  var teach = s.teachers && s.teachers.length ? s.teachers.join(", ") : (ME.full_name || "");
+  printDoc(t("vedOff") + " — " + s.name, uniHead() + '<h1>' + e(t("vedOff")) + '</h1><table class="kv">' +
+    '<tr><td>' + e(t("subject")) + ':</td><td><b>' + e(s.name) + '</b></td></tr>' + (s.dept ? '<tr><td>' + e(t("dept")) + ':</td><td>' + e(deptName(s.dept)) + '</td></tr>' : '') +
+    (grp ? '<tr><td>' + e(t("grp")) + ':</td><td>' + e(grp) + (courseOf(grp) ? ' · ' + e(t("course")) + ' ' + courseOf(grp) : '') + '</td></tr>' : '') + (sp ? '<tr><td>' + e(t("spec")) + ':</td><td>' + e(sp) + '</td></tr>' : '') +
+    '<tr><td>' + e(t("semL")) + ':</td><td>' + e(s.sem || curSemLabel()) + '</td></tr><tr><td>' + e(t("sgTeacher")) + ':</td><td>' + e(teach) + '</td></tr><tr><td>' + e(t("dateL")) + ':</td><td>' + fdate(today()) + '</td></tr></table>' +
+    '<table><tr><th>№</th><th class="l">' + e(t("fio")) + '</th><th>' + e(t("r1")) + '</th><th>' + e(t("r2")) + '</th><th>' + e(t("ex")) + '</th><th>' + e(t("rx")) + '</th><th>' + e(t("tot")) + '</th><th>' + e(t("markL")) + '</th><th>' + e(t("sign")) + '</th></tr>' + rows + '</table>' +
+    '<p>' + e(t("cnt")) + ': 5 (' + e(t("mk5")) + ') — ' + c["5"] + ', 4 (' + e(t("mk4")) + ') — ' + c["4"] + ', 3 (' + e(t("mk3")) + ') — ' + c["3"] + ', Fx/F (' + e(t("mkF")) + ') — ' + (c.Fx + c.F) + '</p>' +
+    '<div class="sig">' + e(t("sgTeacher")) + ' ______________________ ' + e(teach) + '<br>' + e(t("sgHead")) + ' ______________________<br>' + e(t("sgDean")) + ' ______________________</div>');
+}
+
+/* ---------- админ: переход на новый семестр ---------- */
+ADM_EXTRA.push(function (all, ss) {
+  var cur = ss.filter(function (s) { return !s.archived; }).length, studs = all.filter(function (u) { return live(u) && u.role === "student" && u.grp; });
+  var G = {}; studs.forEach(function (u) { G[u.grp] = (G[u.grp] || 0) + 1; });
+  var gl = Object.keys(G).sort(function (a, b) { return a.localeCompare(b, "ru", { numeric: true }); });
+  return '<div class="adm-t" data-tab="study" hidden><h2>🎓 ' + e(t("smT")) + '</h2><div class="card cl-f" id="smc"><p class="cl-note">' + e(t("smHint")) + '</p>' +
+    '<div class="cl-act" style="margin:0"><button type="button" class="cl-b" data-bk="1">⬇ 1. ' + e(t("bkBtn")) + '</button></div>' +
+    '<label>' + e(t("smLabel")) + '<input class="cl-in" id="sml" maxlength="60" value="' + e(curSemLabel()) + '"></label>' +
+    '<div class="cl-act" style="margin:0"><button type="button" class="cl-b pri" id="bsma"' + (cur ? '' : ' disabled') + '>📦 2. ' + e(t("smArch").replace("%", cur)) + '</button></div>' +
+    '<details><summary style="cursor:pointer;font-weight:600">⬆ 3. ' + e(t("smProm")) + '</summary><p class="cl-note" style="margin-top:6px">' + e(t("smPromHint")) + '</p>' +
+    '<div class="jt"><table><tr><th class="nm">' + e(t("grp")) + '</th><th>→</th><th>' + e(t("studsN")) + '</th></tr>' + gl.map(function (g) { var c = courseOf(g); return '<tr><td class="nm l">' + e(g) + '</td><td>' + (c == null ? '—' : c >= 4 ? '🎓 ' + e(t("smGradL")) : e(nextGroup(g))) + '</td><td>' + G[g] + '</td></tr>'; }).join("") + '</table></div>' +
+    '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="smg" style="width:22px;height:22px"> ' + e(t("smGrad")) + '</label>' +
+    '<div class="cl-act"><button type="button" class="cl-b pri" id="bsmp"' + (gl.length ? '' : ' disabled') + '>⬆ ' + e(t("smPromBtn")) + '</button></div></details>' +
+    '<div class="cl-act" style="margin:0"><button type="button" class="cl-b pri" id="bsms"' + (SCH() ? '' : ' disabled') + '>🔄 5. ' + e(t("smSync")) + '</button></div><p class="cl-msg" id="msm"></p></div></div>';
+});
+ADM_BIND.push(function (tb, all, ss) {
+  if (tb !== "study" || !$("smc") || $("smc").dataset.b) return;
+  $("smc").dataset.b = "1";
+  var m = $("msm");
+  $("bsma").onclick = function () {
+    var lab = $("sml").value.trim(), n = ss.filter(function (s) { return !s.archived; }).length;
+    if (!lab || !n || !confirm(t("smArchQ").replace("%1", n).replace("%2", lab))) return;
+    this.disabled = true; msg(m, t("loading"));
+    sb.from("subjects").update({ archived: true, sem: lab }).eq("archived", false).select("id").then(function (r) {
+      if (r.error) { $("bsma").disabled = false; return msg(m, needSql(r.error) || /archived|sem/.test(r.error.message) ? t("needSql9") : errText(r.error), true); }
+      SUBJ_CACHE = null; msg(m, t("smArchOk").replace("%", (r.data || []).length || n)); reAdmin(1500);
+    });
+  };
+  $("bsmp").onclick = function () {
+    var studs = all.filter(function (u) { return live(u) && u.role === "student" && u.grp && courseOf(u.grp) != null; }), grad = $("smg").checked;
+    if (!studs.length || !confirm(t("smPromQ").replace("%", studs.length))) return;
+    var btn = this; btn.disabled = true;
+    var BY = {}; studs.forEach(function (u) { (BY[u.grp] = BY[u.grp] || []).push(u.id); });
+    var moved = 0, gone = 0;
+    // сначала запоминаем, кто в какой группе, потом переименовываем — чтобы 101→201 и 201→301 не смешались
+    seq(Object.keys(BY), function (g) {
+      var ids = BY[g], c = courseOf(g);
+      msg(m, g + "…");
+      if (c >= 4) return grad ? seq(ids, function (id) { return rpc("mf_admin_set_blocked", { p_id: id, p_blocked: true }).then(function () { gone++; }); }) : Promise.resolve();
+      return seq(chunks(ids, 100), function (part) { return sb.from("profiles").update({ grp: nextGroup(g) }).in("id", part).then(must).then(function () { moved += part.length; }); });
+    }).then(function () {
+      // кураторы переходят вместе с группами
+      return sb.from("mf_curators").select("*").then(function (r) {
+        if (r.error || !(r.data || []).length) return;
+        var rows = r.data.filter(function (x) { return courseOf(x.grp) != null && courseOf(x.grp) < 4; }).map(function (x) { return { grp: nextGroup(x.grp), teacher_id: x.teacher_id }; });
+        return sb.from("mf_curators").delete().in("grp", r.data.map(function (x) { return x.grp; })).then(function () { return rows.length ? sb.from("mf_curators").insert(rows) : null; });
+      });
+    }).then(function () { msg(m, t("smPromOk").replace("%1", moved).replace("%2", gone)); reAdmin(2000); }, function (err) { btn.disabled = false; msg(m, errText(err), true); });
+  };
+  $("bsms").onclick = function () {
+    var gl = {}; all.forEach(function (u) { if (live(u) && u.role === "student" && u.grp) gl[u.grp] = u.dept || null; });
+    var keys = Object.keys(gl), made = 0, btn = this; if (!keys.length) return;
+    btn.disabled = true;
+    seq(keys, function (g) { msg(m, g + "…"); return syncGroup(g, gl[g]).then(function (x) { made += x.created || 0; }, function () {}); })
+      .then(function () { SUBJ_CACHE = null; btn.disabled = false; msg(m, t("smSyncOk").replace("%1", keys.length).replace("%2", made)); });
+  };
+});
+
+/* ---------- админ: заявки ---------- */
+var RQ_ALL = false;
+ADM_TABS.splice(1, 0, ["req", "📨", "tabReq"]);
+ADM_EXTRA.push(function () { return '<div class="adm-t" data-tab="req" hidden><h2>📨 ' + e(t("tabReq")) + '</h2><div id="reqa"></div></div>'; });
+ADM_BIND.push(function (tb, all) {
+  var btn = document.querySelector('#atabs [data-tab="req"]');
+  if (btn && !btn.dataset.cnt) {
+    btn.dataset.cnt = "1";
+    sb.from("mf_requests").select("id").eq("status", "new").then(function (r) { var n = (r.data || []).length; if (n) btn.insertAdjacentHTML("beforeend", ' <span class="tag" style="background:#be123c">' + n + '</span>'); });
+  }
+  if (tb === "req") reqAdmin($("reqa"), all);
+});
+function reqAdmin(el, all) {
+  var q = sb.from("mf_requests").select("*").order("id", { ascending: false }).limit(300);
+  if (!RQ_ALL) q = q.eq("status", "new");
+  q.then(function (r) {
+    if (r.error) { el.innerHTML = '<p class="sub">' + e(needSql(r.error) ? t("needSql9") : errText(r.error)) + '</p>'; return; }
+    var R = r.data || [], P = {}; all.forEach(function (u) { P[u.id] = u; });
+    el.innerHTML = '<div class="cl-act" style="margin:0 0 10px"><button type="button" class="cl-b' + (RQ_ALL ? '' : ' pri') + '" data-f="0">' + e(t("rqNewOnly")) + '</button><button type="button" class="cl-b' + (RQ_ALL ? ' pri' : '') + '" data-f="1">' + e(t("rqAllL")) + '</button></div><p class="cl-msg" id="mrqa"></p>' +
+      (R.length ? R.map(function (x) {
+        var u = x.user_id && P[x.user_id];
+        return '<div class="card" style="margin-bottom:10px" data-r="' + x.id + '"><p><b>' + e(x.kind === "pw" ? "🔑 " + t("rqPw") : "📄 " + (x.cert_type || t("rqCert")) + (x.qty > 1 ? " × " + x.qty : "")) + '</b> <span class="tag">' + e(t("rqSt")[x.status] || x.status) + '</span></p>' +
+          '<p>' + e(x.full_name || "") + ' <span class="sub">' + e(x.login || "") + (x.grp ? ' · ' + e(x.grp) : '') + ' · ' + e(ftime(x.created_at)) + '</span>' + (x.kind === "pw" && !u ? ' <b class="bad">' + e(t("rqNoUser")) + '</b>' : '') + '</p>' +
+          (x.note ? '<p class="sub" style="white-space:pre-wrap">' + e(x.note) + '</p>' : '') + (x.answer ? '<p class="cl-note">↳ ' + e(x.answer) + '</p>' : '') +
+          '<div class="cl-act">' + (x.kind === "pw" ? (u ? '<button type="button" class="cl-b pri" data-a="pw">🔑 ' + e(t("rqPwBtn")) + '</button>' : '') :
+            '<button type="button" class="cl-b" data-a="pr">🖨 ' + e(t("rqPrint")) + '</button><button type="button" class="cl-b pri" data-a="ready">✓ ' + e(t("rqReady")) + '</button><button type="button" class="cl-b" data-a="done">' + e(t("rqDoneB")) + '</button>') +
+          (x.status === "new" ? '<button type="button" class="cl-b dng" data-a="rej">✕ ' + e(t("rqRej")) + '</button>' : '') + '<button type="button" class="cl-b dng" data-a="del" title="' + e(t("del")) + '">🗑</button></div></div>';
+      }).join("") : '<p class="sub">' + e(t("rqEmpty")) + '</p>');
+    el.onclick = function (ev) {
+      var b = ev.target.closest ? ev.target.closest("button") : null; if (!b) return;
+      if (b.dataset.f != null) { RQ_ALL = b.dataset.f === "1"; return reqAdmin(el, all); }
+      var card = b.closest("[data-r]"), x = card && R.filter(function (y) { return y.id === +card.dataset.r; })[0], a = b.dataset.a; if (!x) return;
+      function upd(o) { return sb.from("mf_requests").update(Object.assign({ updated_at: new Date().toISOString() }, o)).eq("id", x.id).then(function (r2) { if (r2.error) return msg($("mrqa"), errText(r2.error), true); reqAdmin(el, all); }); }
+      if (a === "pw") {
+        var u = P[x.user_id], np = genPw(8); b.disabled = true;
+        setPassword(u, np).then(function () { return sb.rpc("mf_tg_pw", { p_user: u.id }).then(function (r3) { return !r3.error && r3.data; }, function () { return false; }); }).then(function (sent) {
+          alert(t("rqPwDone").replace("%1", u.full_name || u.login).replace("%2", np) + "\n" + t("lg") + ": " + u.login + "\n\n" + (sent ? t("rqPwTg") : t("rqPwNoTg")));
+          return upd({ status: "done", answer: sent ? t("rqPwTg") : t("pwOk") });
+        }, function (err) { b.disabled = false; msg($("mrqa"), errText(err), true); });
+      }
+      if (a === "pr") certPrint(x, P[x.user_id]);
+      if (a === "ready" || a === "done") upd({ status: a });
+      if (a === "rej") { var why = prompt(t("rqRejQ"), ""); if (why != null) upd({ status: "rejected", answer: why.trim() || null }); }
+      if (a === "del" && confirm(t("delQ"))) sb.from("mf_requests").delete().eq("id", x.id).then(function () { reqAdmin(el, all); });
+    };
+  });
+}
+function certPrint(x, u) {
+  u = u || { full_name: x.full_name, login: x.login, grp: x.grp };
+  if (/академ|академӣ/i.test(x.cert_type || "")) return transcriptDlg(u);
+  var c = courseOf(u.grp || x.grp) || "___", n = Math.max(1, x.qty || 1), one = uniHead() + '<h1 style="margin-top:18px">' + e(t("crTitle")) + ' № ______</h1>' +
+    '<p style="text-indent:2em;text-align:justify;margin-top:14px">' + e(t("crBody").replace("%1", u.full_name || x.full_name || "").replace("%2", c).replace("%3", u.spec || "______").replace("%4", u.grp || x.grp || "___")) + '</p>' +
+    '<p style="text-indent:2em">' + e(t("crFor").replace("%", x.note || (/Другое|Дигар/.test(x.cert_type) ? t("crPlace") : (x.cert_type || t("crPlace"))))) + '</p>' +
+    '<p>' + e(t("dateL")) + ': ' + fdate(today()) + '</p><div class="sig">' + e(t("sgDean")) + ' ______________________<br>М.П.</div>';
+  var body = "";
+  for (var i = 0; i < n; i++) body += '<div style="' + (i ? 'page-break-before:always;' : '') + 'padding-top:10px">' + one + '</div>';
+  printDoc(t("crTitle") + " — " + (u.full_name || ""), body);
+}
+
+/* ---------- админ: анкета ---------- */
+function surveyAdmin(el) {
+  sb.from("mf_surveys").select("*").order("id", { ascending: false }).then(function (r) {
+    if (r.error) { el.innerHTML = '<p class="sub">' + e(needSql(r.error) ? t("needSql9") : errText(r.error)) + '</p>'; return; }
+    var V = r.data || [];
+    el.innerHTML = '<form class="row" id="fsv" style="gap:8px;margin-bottom:10px"><input class="cl-in" name="ti" maxlength="200" value="' + e(t("svDefT") + " — " + curSemLabel()) + '" style="flex:1 1 240px"><button class="cl-b pri">➕ ' + e(t("svNew")) + '</button></form>' +
+      V.map(function (v) {
+        return '<div class="card" style="margin-bottom:10px" data-v="' + v.id + '"><p><b>' + e(v.title) + '</b> <span class="tag" style="background:' + (v.is_open ? '#047857' : '#475569') + '">' + e(v.is_open ? t("svOpen") : t("svClosed")) + '</span> <span class="sub" data-vs="1"></span></p>' +
+          '<div class="cl-act"><button type="button" class="cl-b pri" data-a="res">' + e(t("svRes")) + '</button><button type="button" class="cl-b" data-a="tog">' + e(v.is_open ? t("svCloseB") : t("svOpenB")) + '</button><button type="button" class="cl-b dng" data-a="del">🗑</button></div><div data-vr="1"></div></div>';
+      }).join("");
+    V.forEach(function (v) { sb.rpc("mf_survey_stats", { p_survey: v.id }).then(function (r2) { var s = r2.data, sp = el.querySelector('[data-v="' + v.id + '"] [data-vs]'); if (s && sp) sp.textContent = t("svAns").replace("%1", s.students).replace("%2", s.answers); }); });
+    $("fsv").onsubmit = function (ev) { ev.preventDefault(); var ti = ev.target.ti.value.trim(); if (ti) sb.from("mf_surveys").insert({ title: ti }).then(function (r3) { if (r3.error) alert(errText(r3.error)); surveyAdmin(el); }); };
+    el.onclick = function (ev) {
+      var b = ev.target.closest ? ev.target.closest("button[data-a]") : null, card = b && b.closest("[data-v]"); if (!card) return;
+      var v = V.filter(function (x) { return x.id === +card.dataset.v; })[0], a = b.dataset.a;
+      if (a === "tog") sb.from("mf_surveys").update({ is_open: !v.is_open }).eq("id", v.id).then(function () { surveyAdmin(el); });
+      if (a === "del" && confirm(t("delQ"))) sb.from("mf_surveys").delete().eq("id", v.id).then(function () { surveyAdmin(el); });
+      if (a === "res") sb.rpc("mf_survey_results", { p_survey: v.id }).then(function (r4) {
+        var box = card.querySelector("[data-vr]"), R = r4.data || [];
+        if (r4.error) { box.innerHTML = '<p class="cl-msg bad">' + e(errText(r4.error)) + '</p>'; return; }
+        box.innerHTML = R.length ? '<div class="jt" style="margin-top:8px"><table><tr><th class="nm">' + e(t("teacher")) + '</th><th>' + e(t("svN")) + '</th>' + t("svQs").map(function (q, k) { return '<th title="' + e(t("svQ")[k]) + '">' + e(q) + '</th>'; }).join("") + '<th>' + e(t("svAvg")) + '</th></tr>' +
+          R.map(function (x) { return '<tr><td class="nm l">' + e(x.teacher || "—") + ((x.comments || []).length ? '<details><summary class="sub" style="cursor:pointer">' + e(t("svComments")) + ' · ' + x.comments.length + '</summary>' + x.comments.map(function (c) { return '<p class="sub" style="white-space:pre-wrap;max-width:420px">— ' + e(c) + '</p>'; }).join("") + '</details>' : '') + '</td><td>' + x.n + '</td>' + [1, 2, 3, 4, 5].map(function (k) { return '<td>' + (+x["q" + k]) + '</td>'; }).join("") + '<td><b>' + (+x.avg) + '</b></td></tr>'; }).join("") +
+          '</table></div><div class="cl-act"><button type="button" class="cl-b" data-a="csv">⬇ ' + e(t("dlCsv")) + '</button></div>' : '<p class="sub">' + e(t("empty")) + '</p>';
+        var cb = box.querySelector('[data-a="csv"]');
+        if (cb) cb.onclick = function (ev2) { ev2.stopPropagation(); csvDl([[v.title], [], [t("teacher"), t("svN")].concat(t("svQ"), [t("svAvg"), t("svComments")])].concat(R.map(function (x) { return [x.teacher || "", x.n, +x.q1, +x.q2, +x.q3, +x.q4, +x.q5, +x.avg, (x.comments || []).join(" | ")]; })), "anketa.csv"); };
+      });
+    };
+  });
+}
+ADM_EXTRA.push(function () { return '<div class="adm-t" data-tab="stats" hidden><h2>📝 ' + e(t("svT")) + '</h2><div id="sva"></div></div>'; });
+ADM_BIND.push(function (tb) { if (tb === "stats" && $("sva") && !$("sva").dataset.done) { $("sva").dataset.done = "1"; surveyAdmin($("sva")); } });
+
+/* ---------- админ: нагрузка (во вкладке «Расписание») ---------- */
+ADM_EXTRA.push(function () { return '<div class="adm-t" data-tab="sched" hidden><h2>📊 ' + e(t("wlT")) + '</h2><div id="wla"></div></div>'; });
+ADM_BIND.push(function (tb, all) { if (tb === "sched" && $("wla") && !$("wla").dataset.done) { $("wla").dataset.done = "1"; workloadSec($("wla"), all); } });
+
+/* ---------- графики успеваемости ---------- */
+function chTip(root) {
+  var tip = document.querySelector(".ch-tip");
+  if (!tip) { tip = document.createElement("div"); tip.className = "ch-tip"; document.body.appendChild(tip); }
+  function show(ev) {
+    var g = ev.target.closest ? ev.target.closest("[data-tip]") : null;
+    if (!g || !root.contains(g)) { tip.style.display = "none"; return; }
+    tip.textContent = g.getAttribute("data-tip"); tip.style.display = "block";
+    var x = Math.min(ev.clientX + 12, window.innerWidth - tip.offsetWidth - 8), y = ev.clientY - tip.offsetHeight - 12;
+    tip.style.left = Math.max(8, x) + "px"; tip.style.top = (y < 8 ? ev.clientY + 16 : y) + "px";
+  }
+  root.addEventListener("pointermove", show); root.addEventListener("pointerdown", show);
+  root.addEventListener("pointerleave", function () { tip.style.display = "none"; });
+}
+function svgEl(w, h, inner, label) { return '<svg class="ch" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + e(label) + '">' + inner + '</svg>'; }
+function niceMax(v) { if (v <= 0) return 1; var p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
+// столбцы снизу вверх: [{l, v, tip}]
+function chBars(data, w, label) {
+  var h = 190, pl = 34, pb = 26, pt = 18, mx = niceMax(Math.max.apply(null, data.map(function (d) { return d.v; }).concat([1]))), bw = Math.min(56, (w - pl - 10) / data.length - 10), s = "";
+  [0, .5, 1].forEach(function (f) { var y = pt + (h - pt - pb) * (1 - f); s += '<line x1="' + pl + '" x2="' + (w - 4) + '" y1="' + y + '" y2="' + y + '" class="ch-g"/>' + (Number.isInteger(mx * f) ? '<text x="' + (pl - 6) + '" y="' + (y + 4) + '" class="ch-t" text-anchor="end">' + mx * f + '</text>' : ''); });
+  data.forEach(function (d, i) {
+    var cx = pl + 10 + (i + .5) * ((w - pl - 10) / data.length), bh = (h - pt - pb) * d.v / mx, y = h - pb - bh;
+    s += '<g data-tip="' + e(d.tip) + '"><rect x="' + (cx - bw / 2 - 6) + '" y="' + pt + '" width="' + (bw + 12) + '" height="' + (h - pt - pb) + '" fill="transparent"/>' +
+      (d.v ? '<path d="M' + (cx - bw / 2) + ',' + (h - pb) + 'V' + (y + 4) + 'q0,-4 4,-4H' + (cx + bw / 2 - 4) + 'q4,0 4,4V' + (h - pb) + 'Z" class="ch-b"/>' : '') +
+      '<text x="' + cx + '" y="' + (y - 5) + '" class="ch-v" text-anchor="middle">' + d.v + '</text><text x="' + cx + '" y="' + (h - 8) + '" class="ch-t" text-anchor="middle">' + e(d.l) + '</text></g>';
+  });
+  return svgEl(w, h, s, label);
+}
+// горизонтальные полосы: [{l, v, tip}], шкала 0..max
+function chHBars(data, w, max, label) {
+  var rh = 26, pl = Math.min(120, Math.max(60, w * .28)), h = data.length * rh + 22, s = "";
+  [0, .5, 1].forEach(function (f) { var x = pl + (w - pl - 40) * f; s += '<line x1="' + x + '" x2="' + x + '" y1="0" y2="' + (h - 18) + '" class="ch-g"/><text x="' + x + '" y="' + (h - 4) + '" class="ch-t" text-anchor="middle">' + Math.round(max * f) + '</text>'; });
+  data.forEach(function (d, i) {
+    var y = i * rh + 4, bw = Math.max(0, (w - pl - 40) * Math.min(d.v, max) / max);
+    s += '<g data-tip="' + e(d.tip) + '"><rect x="0" y="' + (y - 2) + '" width="' + w + '" height="' + rh + '" fill="transparent"/><text x="' + (pl - 6) + '" y="' + (y + 14) + '" class="ch-t" text-anchor="end">' + e(String(d.l).slice(0, 18)) + '</text>' +
+      (bw ? '<path d="M' + pl + ',' + y + 'H' + (pl + bw - 4) + 'q4,0 4,4V' + (y + 14) + 'q0,4 -4,4H' + pl + 'Z" class="ch-b"/>' : '') + '<text x="' + (pl + bw + 5) + '" y="' + (y + 14) + '" class="ch-v">' + d.v + '</text></g>';
+  });
+  return svgEl(w, h, s, label);
+}
+// линия по неделям: [{l, v, tip}], шкала 0..max, пропуски (v == null) разрывают линию
+function chLine(data, w, max, label) {
+  var h = 180, pl = 34, pb = 24, pt = 12, n = data.length, s = "", path = "", step = n > 1 ? (w - pl - 14) / (n - 1) : 0;
+  [0, .5, 1].forEach(function (f) { var y = pt + (h - pt - pb) * (1 - f); s += '<line x1="' + pl + '" x2="' + (w - 4) + '" y1="' + y + '" y2="' + y + '" class="ch-g"/><text x="' + (pl - 6) + '" y="' + (y + 4) + '" class="ch-t" text-anchor="end">' + Math.round(max * f) + '</text>'; });
+  var every = Math.max(1, Math.ceil(n / Math.max(2, Math.floor((w - pl) / 56)))), pen = false;
+  data.forEach(function (d, i) {
+    var x = pl + (n > 1 ? i * step : (w - pl) / 2);
+    if ((n - 1 - i) % every === 0) s += '<text x="' + x + '" y="' + (h - 6) + '" class="ch-t" text-anchor="middle">' + e(d.l) + '</text>';
+    if (d.v == null) { pen = false; return; }
+    var y = pt + (h - pt - pb) * (1 - Math.min(d.v, max) / max);
+    path += (pen ? "L" : "M") + x.toFixed(1) + "," + y.toFixed(1); pen = true;
+    s += '<g data-tip="' + e(d.tip) + '"><rect x="' + (x - Math.max(8, step / 2)) + '" y="0" width="' + Math.max(16, step) + '" height="' + (h - pb) + '" fill="transparent"/><circle cx="' + x + '" cy="' + y + '" r="4" class="ch-d"/></g>';
+  });
+  return svgEl(w, h, '<path d="' + path + '" class="ch-l"/>' + s, label);
+}
+function dashCharts(el, T, P, S) {
+  var w = Math.max(280, Math.min(720, (el.clientWidth || 600) - 4));
+  var c = { "5": 0, "4": 0, "3": 0, Fx: 0, F: 0 }, G = {};
+  T.forEach(function (x) {
+    if (x.mark) c[x.mark]++;
+    var s = S[x.subject_id], g = (s && s.grp) || (P[x.student_id] && P[x.student_id].grp); if (!g || !x.mark) return;
+    var o = G[g] || (G[g] = { n: 0, sum: 0 }); o.n++; o.sum += +x.total;
+  });
+  var marks = ["5", "4", "3", "Fx", "F"].map(function (k) { return { l: k, v: c[k], tip: k + " — " + c[k] }; });
+  var gs = Object.keys(G).map(function (g) { var v = Math.round(G[g].sum / G[g].n * 10) / 10; return { l: g, v: v, tip: g + ": " + v + " (" + G[g].n + ")" }; }).sort(function (a, b) { return b.v - a.v; });
+  el.innerHTML = '<div class="ch-grid"><div class="card"><h3>' + e(t("chMarks")) + '</h3>' + (marks.some(function (d) { return d.v; }) ? chBars(marks, Math.min(w, 420), t("chMarks")) : '<p class="sub">' + e(t("chNo")) + '</p>') + '</div>' +
+    '<div class="card"><h3>' + e(t("chGroups")) + '</h3>' + (gs.length ? chHBars(gs.slice(0, 30), Math.min(w, 520), 100, t("chGroups")) : '<p class="sub">' + e(t("chNo")) + '</p>') + '</div></div>' +
+    '<div class="card" style="margin-top:12px"><div class="row" style="justify-content:space-between;gap:8px;align-items:center"><h3 style="margin:0">' + e(t("chWeek")) + '</h3><select class="cl-in" id="chg" style="width:auto"><option value="">' + e(t("chAll")) + '</option></select></div><div id="chw"><p class="sub">' + e(t("loading")) + '</p></div>' +
+    '<h3 style="margin-top:10px">' + e(t("chAtt")) + '</h3><div id="cha"></div></div>';
+  chTip(el);
+  sb.rpc("mf_weekly").then(function (r) {
+    if (r.error) { $("chw").innerHTML = '<p class="sub">' + e(needSql(r.error) ? t("needSql9") : errText(r.error)) + '</p>'; return; }
+    var W = r.data || [], grps = {}; W.forEach(function (x) { grps[x.grp] = 1; });
+    $("chg").innerHTML += Object.keys(grps).sort(function (a, b) { return a.localeCompare(b, "ru", { numeric: true }); }).map(function (g) { return '<option>' + e(g) + '</option>'; }).join("");
+    function draw() {
+      var g = $("chg").value, by = {};
+      W.forEach(function (x) {
+        if (g && x.grp !== g) return;
+        var o = by[x.wk] || (by[x.wk] = { s: 0, n: 0, p: 0, a: 0 });
+        if (x.avg_w != null) { o.s += +x.avg_w * +x.n_w; o.n += +x.n_w; } o.p += +x.present; o.a += +x.absent;
+      });
+      var ks = Object.keys(by).sort(), wk = [];
+      if (ks.length) for (var d0 = ks[0]; d0 <= ks[ks.length - 1] && wk.length < 60; d0 = addDays(d0, 7)) wk.push(d0);
+      wk = wk.slice(-20);
+      if (!wk.length) { $("chw").innerHTML = '<p class="sub">' + e(t("chNo")) + '</p>'; $("cha").innerHTML = ""; return; }
+      var wv = wk.map(function (k) { var o = by[k] || { s: 0, n: 0, p: 0, a: 0 }, v = o.n ? Math.round(o.s / o.n * 10) / 10 : null; return { l: fdate(k).slice(0, 5), v: v, tip: t("chWk") + " " + fdate(k) + ": " + (v == null ? "—" : v) + (o.n ? " (" + o.n + ")" : "") }; });
+      var av = wk.map(function (k) { var o = by[k] || { s: 0, n: 0, p: 0, a: 0 }, all = o.p + o.a, v = all ? Math.round(o.p / all * 100) : null; return { l: fdate(k).slice(0, 5), v: v, tip: t("chWk") + " " + fdate(k) + ": " + (v == null ? "—" : v + "%") + (all ? " (" + o.p + "/" + all + ")" : "") }; });
+      var w2 = Math.max(280, Math.min(900, ($("chw").clientWidth || 600) - 4));
+      $("chw").innerHTML = wv.some(function (d) { return d.v != null; }) ? chLine(wv, w2, 10, t("chWeek")) : '<p class="sub">' + e(t("chNo")) + '</p>';
+      $("cha").innerHTML = av.some(function (d) { return d.v != null; }) ? chLine(av, w2, 100, t("chAtt")) : '<p class="sub">' + e(t("chNo")) + '</p>';
+    }
+    $("chg").onchange = draw; draw();
+  });
 }
 
 /* ---------- запуск ---------- */
