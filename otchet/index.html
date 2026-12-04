@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Единый отчёт — 10 офисов</title>
+<meta name="theme-color" content="#0f5c4d">
+<style>
+:root{--g:#0f5c4d;--g2:#e7f2ef;--bg:#f5f6f4;--card:#fff;--tx:#1d2421;--mut:#6b746f;--red:#c0392b;--rd2:#fbeceb;--ln:#e3e6e2}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+button,input,select,textarea{font:inherit}
+.hidden{display:none!important}
+header{background:var(--g);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:17px;margin:0;flex:1}
+header .who{opacity:.85;font-size:14px}
+.btn{border:0;border-radius:9px;padding:9px 14px;background:var(--g);color:#fff;cursor:pointer;font-weight:600}
+.btn.sec{background:var(--g2);color:var(--g)}
+.btn.ghost{background:transparent;color:inherit;border:1px solid currentColor;opacity:.9}
+.btn.red{background:var(--rd2);color:var(--red)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+main{max-width:1150px;margin:0 auto;padding:18px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:18px;margin-bottom:16px}
+.card h2{margin:0 0 12px;font-size:17px}
+.tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--ln);background:#fff;border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:600;color:var(--mut)}
+.tabs button.on{background:var(--g);color:#fff;border-color:var(--g)}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid #cfd5d0;border-radius:9px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid #9cc9bd;border-color:var(--g)}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.sec-t{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:16px 0 8px;font-weight:700}
+.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.row>div{min-width:140px}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--ln);border-radius:14px;padding:14px}
+.kpi .l{font-size:13px;color:var(--mut)}
+.kpi .v{font-size:22px;font-weight:700;margin-top:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}
+th{font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase}
+th:first-child,td:first-child{text-align:left}
+tfoot td{font-weight:700;border-top:2px solid var(--tx)}
+.tw{overflow-x:auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.chip.ok{background:var(--g2);color:var(--g)}
+.chip.no{background:var(--rd2);color:var(--red)}
+.bar{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:14px}
+.bar .n{width:120px;flex:none}
+.bar .t{flex:1;background:#eef0ed;border-radius:6px;height:20px;overflow:hidden}
+.bar .f{height:100%;background:var(--g);border-radius:6px}
+.bar .s{width:110px;text-align:right;flex:none;font-weight:600}
+.msg{padding:10px 12px;border-radius:9px;margin-top:10px;font-size:14px}
+.msg.ok{background:var(--g2);color:var(--g)}
+.msg.err{background:var(--rd2);color:var(--red)}
+.login{max-width:380px;margin:9vh auto}
+.login .logo{text-align:center;margin-bottom:18px}
+.login .logo b{display:block;font-size:22px;color:var(--g)}
+.muted{color:var(--mut);font-size:13px}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;background:var(--g2);color:var(--g)}
+.tag.off{background:var(--rd2);color:var(--red)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.modal .card{width:100%;max-width:440px;margin:0}
+.cred{background:#f3f7f5;border:1px dashed var(--g);border-radius:10px;padding:12px;font-family:ui-monospace,Menlo,monospace;white-space:pre-wrap;margin-top:12px}
+.total{font-size:15px;margin-top:12px;padding:10px 12px;background:var(--g2);border-radius:9px;color:var(--g);font-weight:600}
+@media(max-width:600px){main{padding:12px}.bar .n{width:90px}.bar .s{width:90px}th,td{padding:8px 6px}}
+</style>
+</head>
+<body>
+
+<!-- ВХОД -->
+<div id="vLogin" class="login hidden">
+  <div class="logo"><b>Единый отчёт</b><span class="muted">10 офисов · вход по логину</span></div>
+  <form class="card" id="fLogin">
+    <div style="margin-bottom:10px"><label>Логин</label><input id="lLogin" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" required></div>
+    <div style="margin-bottom:14px"><label>Пароль</label><input id="lPass" type="password" autocomplete="current-password" required></div>
+    <button class="btn" style="width:100%">Войти</button>
+    <div id="lMsg"></div>
+  </form>
+</div>
+
+<!-- ПРИЛОЖЕНИЕ -->
+<div id="vApp" class="hidden">
+  <header>
+    <h1 id="hTitle">Единый отчёт</h1>
+    <span class="who" id="hWho"></span>
+    <button class="btn ghost sm" id="bOut">Выйти</button>
+  </header>
+  <main>
+    <div class="tabs" id="tabs"></div>
+
+    <!-- Ввод отчёта -->
+    <section id="tEntry" class="hidden">
+      <form class="card" id="fRep">
+        <h2>Дневной отчёт</h2>
+        <div class="row">
+          <div id="officeSelBox" class="hidden" style="flex:1"><label>Офис</label><select id="rOffice"></select></div>
+          <div><label>Дата</label><input type="date" id="rDate" required></div>
+        </div>
+        <div class="sec-t">Деньги (сомони)</div>
+        <div class="grid">
+          <div><label>Наличные</label><input type="number" step="0.01" min="0" id="r_cash"></div>
+          <div><label>Переводы / карта</label><input type="number" step="0.01" min="0" id="r_transfer"></div>
+          <div><label>Отдано в долг</label><input type="number" step="0.01" min="0" id="r_debt"></div>
+          <div><label>Расходы</label><input type="number" step="0.01" min="0" id="r_expenses"></div>
+        </div>
+        <div class="sec-t">Продано (шт.)</div>
+        <div class="grid">
+          <div><label>Zulaiha 3 кг ручная</label><input type="number" min="0" id="r_qty_hand"></div>
+          <div><label>Zulaiha 3 кг автомат</label><input type="number" min="0" id="r_qty_auto"></div>
+          <div><label>Капсулы</label><input type="number" min="0" id="r_qty_caps"></div>
+          <div><label>Другой товар</label><input type="number" min="0" id="r_qty_other"></div>
+        </div>
+        <div style="margin-top:12px"><label>Комментарий</label><textarea id="r_note" rows="2" maxlength="1000" placeholder="Что важно знать: остатки, проблемы, заказы…"></textarea></div>
+        <div class="total" id="rTotal"></div>
+        <div style="margin-top:14px"><button class="btn" id="bSave">Сохранить отчёт</button></div>
+        <div id="rMsg"></div>
+      </form>
+      <div class="card" id="myHist">
+        <h2>Мои отчёты за 30 дней</h2>
+        <div class="tw"><table id="tMy"></table></div>
+        <p class="muted">Нажмите на строку, чтобы открыть и исправить отчёт.</p>
+      </div>
+    </section>
+
+    <!-- Сводка (админ) -->
+    <section id="tSum" class="hidden">
+      <div class="card">
+        <div class="row">
+          <div><label>Период</label>
+            <select id="sPer">
+              <option value="today">Сегодня</option><option value="yest">Вчера</option>
+              <option value="week">7 дней</option><option value="month" selected>Этот месяц</option>
+              <option value="prev">Прошлый месяц</option><option value="custom">Свой период</option>
+            </select></div>
+          <div><label>С</label><input type="date" id="sFrom"></div>
+          <div><label>По</label><input type="date" id="sTo"></div>
+          <div><button class="btn" id="bLoad">Показать</button></div>
+          <div><button class="btn sec" id="bCsv">Скачать Excel (CSV)</button></div>
+        </div>
+      </div>
+      <div class="card"><h2>Кто сдал отчёт сегодня</h2><div class="chips" id="todayChips"></div></div>
+      <div class="kpis" id="kpis"></div>
+      <div class="card"><h2>Выручка по офисам</h2><div id="bars"></div></div>
+      <div class="card"><h2>Сводная таблица по офисам</h2><div class="tw"><table id="tSumT"></table></div></div>
+    </section>
+
+    <!-- Все отчёты (админ) -->
+    <section id="tAll" class="hidden">
+      <div class="card">
+        <div class="row">
+          <div style="flex:1"><label>Офис</label><select id="aOffice"><option value="">Все офисы</option></select></div>
+          <div><label>С</label><input type="date" id="aFrom"></div>
+          <div><label>По</label><input type="date" id="aTo"></div>
+          <div><button class="btn" id="bALoad">Показать</button></div>
+        </div>
+      </div>
+      <div class="card"><div class="tw"><table id="tAllT"></table></div>
+        <p class="muted">Нажмите «Изменить», чтобы поправить отчёт любого офиса.</p></div>
+    </section>
+
+    <!-- Логины (админ) -->
+    <section id="tUsers" class="hidden">
+      <div class="card">
+        <h2>Офисы, логины и пароли</h2>
+        <p class="muted" style="margin-top:-6px">Пароли хранятся в зашифрованном виде — посмотреть старый нельзя, можно только выдать новый. После смены старый пароль сразу перестаёт работать, а офис выходит из системы.</p>
+        <div class="tw"><table id="tUsersT"></table></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Окно смены логина/пароля -->
+<div class="modal hidden" id="mCred">
+  <form class="card" id="fCred">
+    <h2 id="mcTitle">Новый логин и пароль</h2>
+    <div style="margin-bottom:10px"><label>Название офиса</label><input id="mcName"></div>
+    <div style="margin-bottom:10px"><label>Логин</label><input id="mcLogin" required minlength="3"></div>
+    <div style="margin-bottom:10px"><label>Новый пароль (мин. 6 символов)</label>
+      <div class="row" style="flex-wrap:nowrap"><input id="mcPass" required minlength="6" style="flex:1"><button type="button" class="btn sec sm" id="bGen">Создать</button></div></div>
+    <div class="row"><button class="btn">Сохранить</button><button type="button" class="btn sec" id="bMcClose">Закрыть</button></div>
+    <div id="mcMsg"></div>
+    <div id="mcOut" class="hidden"><div class="cred" id="mcCred"></div>
+      <div class="row" style="margin-top:10px"><button type="button" class="btn sec sm" id="bCopy">Копировать</button><a class="btn sec sm" id="bWa" target="_blank" style="text-decoration:none">Отправить в WhatsApp</a></div></div>
+  </form>
+</div>
+
+<script>
+const SB_URL = "https://daanwwkyefyzfipudjff.supabase.co";
+const SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRhYW53d2t5ZWZ5emZpcHVkamZmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4NTIwMTcsImV4cCI6MjExMTQyODAxN30.ymai2xlsUaKwZ7wmVqqxZblWTHGsF03FGd1EDzITAXU";
+const $ = id => document.getElementById(id);
+const ERR = {AUTH:"Сессия закончилась, войдите снова",BADLOGIN:"Неверный логин или пароль",BLOCKED:"Этот логин заблокирован. Обратитесь к администратору",
+  FORBIDDEN:"Нет доступа",TAKEN:"Такой логин уже занят",SHORT:"Логин минимум 3 символа, пароль минимум 6",SELF:"Нельзя заблокировать себя",FUTURE:"Нельзя сдать отчёт на будущую дату",NOOFFICE:"Выберите офис"};
+let S = JSON.parse(localStorage.getItem("ofs_s") || "null"), OFFICES = [], LAST = [], USERS = [];
+
+async function rpc(fn, args){
+  let r;
+  try { r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, {method:"POST", headers:{apikey:SB_KEY, Authorization:"Bearer "+SB_KEY, "Content-Type":"application/json"}, body:JSON.stringify(args||{})}); }
+  catch(e){ throw new Error(location.protocol === "file:" || location.protocol === "blob:" || location.hostname.includes("claude")
+      ? "Сайт открыт как файл/превью — так связь с базой заблокирована. Загрузите index.html на Netlify и откройте по ссылке."
+      : "Нет интернета или сервер недоступен"); }
+  const t = await r.text(); const d = t ? JSON.parse(t) : null;
+  if(!r.ok){ const code = (d && d.message) || ""; if(code === "AUTH"){ logout(true); } throw new Error(ERR[code] || code || "Ошибка"); }
+  return d;
+}
+const tk = () => S && S.token;
+const fmt = n => (Math.round((+n||0)*100)/100).toLocaleString("ru-RU");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today = (off=0) => { const d = new Date(Date.now() + off*864e5); return d.toLocaleDateString("en-CA",{timeZone:"Asia/Tashkent"}); };
+const dRu = s => s ? s.split("-").reverse().join(".") : "";
+const msg = (el, text, ok) => { $(el).innerHTML = text ? `<div class="msg ${ok?"ok":"err"}">${esc(text)}</div>` : ""; };
+const rev = r => (+r.cash||0) + (+r.transfer||0);
+const qty = r => (+r.qty_hand||0)+(+r.qty_auto||0)+(+r.qty_caps||0)+(+r.qty_other||0);
+
+/* ---------- вход / выход ---------- */
+$("fLogin").onsubmit = async e => {
+  e.preventDefault(); msg("lMsg","");
+  try { S = await rpc("ofs_login",{p_login:$("lLogin").value, p_password:$("lPass").value}); localStorage.setItem("ofs_s", JSON.stringify(S)); $("lPass").value=""; start(); }
+  catch(er){ msg("lMsg", er.message); }
+};
+$("bOut").onclick = async () => { try{ await rpc("ofs_logout",{p_token:tk()}); }catch(e){} logout(); };
+function logout(expired){ S = null; localStorage.removeItem("ofs_s"); $("vApp").classList.add("hidden"); $("vLogin").classList.remove("hidden"); if(expired) msg("lMsg", ERR.AUTH); }
+
+async function start(){
+  if(!S){ $("vLogin").classList.remove("hidden"); return; }
+  try { const me = await rpc("ofs_me",{p_token:tk()}); Object.assign(S, me); } catch(e){ return; }
+  $("vLogin").classList.add("hidden"); $("vApp").classList.remove("hidden");
+  OFFICES = await rpc("ofs_offices",{p_token:tk()});
+  const admin = S.role === "admin";
+  $("hTitle").textContent = admin ? "Единый отчёт · 10 офисов" : "Отчёт офиса: " + S.office_name;
+  $("hWho").textContent = admin ? "Администратор: " + S.login : S.login;
+  const tabs = admin ? [["tSum","Сводка"],["tAll","Все отчёты"],["tEntry","Ввести отчёт"],["tUsers","Логины и пароли"]] : [["tEntry","Отчёт"]];
+  $("tabs").innerHTML = tabs.map(([id,n]) => `<button data-t="${id}">${n}</button>`).join("");
+  $("tabs").classList.toggle("hidden", !admin);
+  $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => show(b.dataset.t));
+  $("officeSelBox").classList.toggle("hidden", !admin);
+  $("myHist").classList.toggle("hidden", admin);
+  const opts = OFFICES.map(o => `<option value="${o.id}">${esc(o.name)}</option>`).join("");
+  $("rOffice").innerHTML = opts; $("aOffice").innerHTML = `<option value="">Все офисы</option>` + opts;
+  $("rDate").value = today(); $("rDate").max = today(1);
+  setPeriod(); $("aFrom").value = today(-6); $("aTo").value = today();
+  show(admin ? "tSum" : "tEntry");
+}
+function show(t){
+  ["tSum","tAll","tEntry","tUsers"].forEach(x => $(x).classList.toggle("hidden", x !== t));
+  $("tabs").querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  if(t==="tSum") loadSum(); if(t==="tAll") loadAll(); if(t==="tUsers") loadUsers(); if(t==="tEntry") { loadForm(); if(S.role!=="admin") loadMy(); }
+}
+
+/* ---------- форма отчёта ---------- */
+const F = ["cash","transfer","debt","expenses","qty_hand","qty_auto","qty_caps","qty_other","note"];
+function fillForm(r){ F.forEach(k => $("r_"+k).value = r && r[k] != null && (k==="note" || +r[k] !== 0) ? r[k] : ""); calcTotal(); }
+function calcTotal(){
+  const g = k => +$("r_"+k).value || 0;
+  const v = g("cash")+g("transfer");
+  $("rTotal").textContent = `Выручка: ${fmt(v)} сом. · Расходы: ${fmt(g("expenses"))} · Остаток: ${fmt(v-g("expenses"))} · Продано: ${g("qty_hand")+g("qty_auto")+g("qty_caps")+g("qty_other")} шт.`;
+}
+F.forEach(k => $("r_"+k).addEventListener("input", calcTotal));
+async function loadForm(){
+  msg("rMsg","");
+  try{
+    const rows = await rpc("ofs_reports_get",{p_token:tk(), p_from:$("rDate").value, p_to:$("rDate").value});
+    const oid = S.role==="admin" ? +$("rOffice").value : S.office_id;
+    const r = rows.find(x => x.office_id === oid);
+    fillForm(r); if(r) msg("rMsg", "Отчёт за эту дату уже есть — можно исправить и сохранить заново.", true);
+  }catch(e){ msg("rMsg", e.message); }
+}
+$("rDate").onchange = loadForm; $("rOffice").onchange = loadForm;
+$("fRep").onsubmit = async e => {
+  e.preventDefault(); const d = {}; F.forEach(k => d[k] = $("r_"+k).value);
+  $("bSave").disabled = true;
+  try { await rpc("ofs_save_report",{p_token:tk(), p_office:+$("rOffice").value||0, p_date:$("rDate").value, d});
+        msg("rMsg","✓ Отчёт сохранён за " + dRu($("rDate").value), true); if(S.role!=="admin") loadMy(); }
+  catch(er){ msg("rMsg", er.message); }
+  $("bSave").disabled = false;
+};
+async function loadMy(){
+  const rows = await rpc("ofs_reports_get",{p_token:tk(), p_from:today(-30), p_to:today()});
+  $("tMy").innerHTML = `<thead><tr><th>Дата</th><th>Выручка</th><th>Расходы</th><th>Долг</th><th>Шт.</th></tr></thead><tbody>` +
+    (rows.length ? rows.map(r => `<tr style="cursor:pointer" data-d="${r.rdate}"><td>${dRu(r.rdate)}</td><td>${fmt(rev(r))}</td><td>${fmt(r.expenses)}</td><td>${fmt(r.debt)}</td><td>${qty(r)}</td></tr>`).join("")
+     : `<tr><td colspan="5" class="muted">Пока нет отчётов</td></tr>`) + "</tbody>";
+  $("tMy").querySelectorAll("tr[data-d]").forEach(tr => tr.onclick = () => { $("rDate").value = tr.dataset.d; loadForm(); scrollTo({top:0,behavior:"smooth"}); });
+}
+
+/* ---------- сводка ---------- */
+function setPeriod(){
+  const p = $("sPer").value, t = today(); let f = t, to = t;
+  if(p==="yest"){ f = to = today(-1); }
+  if(p==="week"){ f = today(-6); }
+  if(p==="month"){ f = t.slice(0,8)+"01"; }
+  if(p==="prev"){ const [y,m] = t.split("-").map(Number); const py = m===1?y-1:y, pm = m===1?12:m-1;
+    f = `${py}-${String(pm).padStart(2,"0")}-01`; to = new Date(Date.UTC(py,pm,0)).toISOString().slice(0,10); }
+  if(p!=="custom"){ $("sFrom").value = f; $("sTo").value = to; }
+}
+$("sPer").onchange = () => { setPeriod(); if($("sPer").value!=="custom") loadSum(); };
+$("sFrom").onchange = $("sTo").onchange = () => $("sPer").value = "custom";
+$("bLoad").onclick = loadSum;
+async function loadSum(){
+  try{
+    const [rows, tod] = await Promise.all([
+      rpc("ofs_reports_get",{p_token:tk(), p_from:$("sFrom").value, p_to:$("sTo").value}),
+      rpc("ofs_reports_get",{p_token:tk(), p_from:today(), p_to:today()})]);
+    LAST = rows;
+    const done = new Set(tod.map(r => r.office_id));
+    $("todayChips").innerHTML = OFFICES.map(o => `<span class="chip ${done.has(o.id)?"ok":"no"}">${done.has(o.id)?"✓":"✗"} ${esc(o.name)}</span>`).join("") +
+      `<span class="muted" style="align-self:center">Сдали ${done.size} из ${OFFICES.length}</span>`;
+    const agg = OFFICES.map(o => { const rs = rows.filter(r => r.office_id === o.id); const s = k => rs.reduce((a,r)=>a+(+r[k]||0),0);
+      return {name:o.name, days:rs.length, cash:s("cash"), transfer:s("transfer"), rev:s("cash")+s("transfer"), exp:s("expenses"), debt:s("debt"),
+              hand:s("qty_hand"), auto:s("qty_auto"), caps:s("qty_caps"), other:s("qty_other")}; });
+    const T = k => agg.reduce((a,x)=>a+x[k],0);
+    $("kpis").innerHTML = [["Выручка",fmt(T("rev"))+" сом."],["Наличные",fmt(T("cash"))],["Переводы",fmt(T("transfer"))],["Расходы",fmt(T("exp"))],
+      ["Остаток (выручка − расходы)",fmt(T("rev")-T("exp"))],["Отдано в долг",fmt(T("debt"))],["Продано, шт.",fmt(T("hand")+T("auto")+T("caps")+T("other"))]]
+      .map(([l,v]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join("");
+    const mx = Math.max(1, ...agg.map(a => a.rev));
+    $("bars").innerHTML = [...agg].sort((a,b)=>b.rev-a.rev).map(a => `<div class="bar"><span class="n">${esc(a.name)}</span><span class="t"><span class="f" style="width:${a.rev/mx*100}%;display:block"></span></span><span class="s">${fmt(a.rev)}</span></div>`).join("");
+    const cols = [["Офис","name"],["Отчётов","days"],["Наличные","cash"],["Переводы","transfer"],["Выручка","rev"],["Расходы","exp"],["Долг","debt"],["Ручная","hand"],["Автомат","auto"],["Капсулы","caps"],["Другое","other"]];
+    $("tSumT").innerHTML = `<thead><tr>${cols.map(c=>`<th>${c[0]}</th>`).join("")}</tr></thead><tbody>` +
+      agg.map(a => `<tr>${cols.map(c => `<td>${c[1]==="name"?esc(a.name):fmt(a[c[1]])}</td>`).join("")}</tr>`).join("") +
+      `</tbody><tfoot><tr>${cols.map(c => `<td>${c[1]==="name"?"ИТОГО":fmt(T(c[1]))}</td>`).join("")}</tr></tfoot>`;
+  }catch(e){ alert(e.message); }
+}
+$("bCsv").onclick = () => {
+  const h = ["Дата","Офис","Наличные","Переводы","Выручка","Расходы","Долг","Zulaiha ручная","Zulaiha автомат","Капсулы","Другое","Комментарий"];
+  const lines = [h, ...[...LAST].sort((a,b)=>a.rdate<b.rdate?-1:1).map(r => [dRu(r.rdate), r.office_name, r.cash, r.transfer, rev(r), r.expenses, r.debt, r.qty_hand, r.qty_auto, r.qty_caps, r.qty_other, r.note])];
+  const csv = "﻿" + lines.map(l => l.map(v => `"${String(v??"").replace(/"/g,'""')}"`).join(";")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download = `otchet_${$("sFrom").value}_${$("sTo").value}.csv`; a.click();
+};
+
+/* ---------- все отчёты ---------- */
+$("bALoad").onclick = loadAll; $("aOffice").onchange = loadAll;
+async function loadAll(){
+  try{
+    let rows = await rpc("ofs_reports_get",{p_token:tk(), p_from:$("aFrom").value, p_to:$("aTo").value});
+    const o = +$("aOffice").value; if(o) rows = rows.filter(r => r.office_id === o);
+    $("tAllT").innerHTML = `<thead><tr><th>Дата</th><th>Офис</th><th>Нал.</th><th>Перев.</th><th>Выручка</th><th>Расх.</th><th>Долг</th><th>Шт.</th><th style="text-align:left">Комментарий</th><th></th></tr></thead><tbody>` +
+      (rows.length ? rows.map(r => `<tr><td>${dRu(r.rdate)}</td><td style="text-align:left">${esc(r.office_name)}</td><td>${fmt(r.cash)}</td><td>${fmt(r.transfer)}</td><td><b>${fmt(rev(r))}</b></td><td>${fmt(r.expenses)}</td><td>${fmt(r.debt)}</td><td>${qty(r)}</td>
+        <td style="text-align:left;white-space:normal;min-width:160px">${esc(r.note)}</td>
+        <td><button class="btn sec sm" data-e="${r.office_id}|${r.rdate}">Изменить</button> <button class="btn red sm" data-x="${r.id}">Удалить</button></td></tr>`).join("")
+       : `<tr><td colspan="10" class="muted">Нет отчётов за этот период</td></tr>`) + "</tbody>";
+    $("tAllT").querySelectorAll("[data-e]").forEach(b => b.onclick = () => { const [oid,d] = b.dataset.e.split("|"); show("tEntry"); $("rOffice").value = oid; $("rDate").value = d; loadForm(); });
+    $("tAllT").querySelectorAll("[data-x]").forEach(b => b.onclick = async () => { if(!confirm("Удалить этот отчёт?")) return; try{ await rpc("ofs_delete_report",{p_token:tk(), p_id:+b.dataset.x}); loadAll(); }catch(e){ alert(e.message); } });
+  }catch(e){ alert(e.message); }
+}
+
+/* ---------- логины и пароли ---------- */
+async function loadUsers(){
+  try{
+    USERS = await rpc("ofs_admin_users",{p_token:tk()});
+    $("tUsersT").innerHTML = `<thead><tr><th>Офис</th><th style="text-align:left">Логин</th><th style="text-align:left">Статус</th><th style="text-align:left">Последний вход</th><th></th></tr></thead><tbody>` +
+      USERS.map(u => `<tr><td><b>${esc(u.name)}</b></td><td style="text-align:left">${esc(u.login)}</td>
+        <td style="text-align:left"><span class="tag ${u.active?"":"off"}">${u.active?"активен":"заблокирован"}</span></td>
+        <td style="text-align:left" class="muted">${u.last_login ? new Date(u.last_login).toLocaleString("ru-RU",{timeZone:"Asia/Tashkent"}) : "ещё не входил"}</td>
+        <td><button class="btn sm" data-c="${u.id}">Новый логин / пароль</button>
+        ${u.role==="office" ? `<button class="btn ${u.active?"red":"sec"} sm" data-a="${u.id}" data-v="${!u.active}">${u.active?"Заблокировать":"Разблокировать"}</button>` : ""}</td></tr>`).join("") + "</tbody>";
+    $("tUsersT").querySelectorAll("[data-c]").forEach(b => b.onclick = () => openCred(+b.dataset.c));
+    $("tUsersT").querySelectorAll("[data-a]").forEach(b => b.onclick = async () => {
+      const on = b.dataset.v === "true"; if(!on && !confirm("Заблокировать вход этому офису?")) return;
+      try{ await rpc("ofs_admin_set_active",{p_token:tk(), p_user:+b.dataset.a, p_active:on}); loadUsers(); }catch(e){ alert(e.message); } });
+  }catch(e){ alert(e.message); }
+}
+let CU = null;
+function genPass(){ const a = "abcdefghjkmnpqrstuvwxyz23456789"; const r = crypto.getRandomValues(new Uint32Array(8)); return [...r].map(x => a[x % a.length]).join(""); }
+function openCred(id){
+  CU = USERS.find(u => u.id === id);
+  $("mcTitle").textContent = "Новый логин и пароль — " + CU.name;
+  $("mcName").value = CU.role==="office" ? CU.name : ""; $("mcName").parentElement.classList.toggle("hidden", CU.role!=="office");
+  $("mcLogin").value = CU.login; $("mcPass").value = genPass();
+  msg("mcMsg",""); $("mcOut").classList.add("hidden"); $("mCred").classList.remove("hidden");
+}
+$("bGen").onclick = () => $("mcPass").value = genPass();
+$("bMcClose").onclick = () => { $("mCred").classList.add("hidden"); loadUsers(); };
+$("fCred").onsubmit = async e => {
+  e.preventDefault(); msg("mcMsg","");
+  try{
+    if(CU.role==="office" && $("mcName").value.trim() && $("mcName").value.trim() !== CU.name)
+      await rpc("ofs_admin_rename",{p_token:tk(), p_user:CU.id, p_name:$("mcName").value});
+    await rpc("ofs_admin_set_cred",{p_token:tk(), p_user:CU.id, p_login:$("mcLogin").value, p_password:$("mcPass").value});
+    const txt = `Отчёт офиса: ${$("mcName").value || CU.name}\nСайт: ${location.href.split("#")[0]}\nЛогин: ${$("mcLogin").value.trim()}\nПароль: ${$("mcPass").value}`;
+    $("mcCred").textContent = txt; $("bWa").href = "https://wa.me/?text=" + encodeURIComponent(txt);
+    $("mcOut").classList.remove("hidden"); msg("mcMsg","✓ Сохранено. Старый пароль больше не работает.", true);
+    if(CU.role==="admin"){ S.login = $("mcLogin").value.trim(); localStorage.setItem("ofs_s", JSON.stringify(S)); $("hWho").textContent = "Администратор: " + S.login; }
+    OFFICES = await rpc("ofs_offices",{p_token:tk()});
+  }catch(er){ msg("mcMsg", er.message); }
+};
+$("bCopy").onclick = () => { navigator.clipboard.writeText($("mcCred").textContent); $("bCopy").textContent = "Скопировано ✓"; setTimeout(()=>$("bCopy").textContent="Копировать",1500); };
+
+start();
+</script>
+</body>
+</html>
