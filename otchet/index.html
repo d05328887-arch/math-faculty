@@ -362,7 +362,7 @@ async function loadUsers(){
   }catch(e){ alert(e.message); }
 }
 let CU = null;
-function genPass(){ const a = "abcdefghjkmnpqrstuvwxyz23456789"; const r = crypto.getRandomValues(new Uint32Array(8)); return [...r].map(x => a[x % a.length]).join(""); }
+function genPass(){ const a = "0123456789"; const r = crypto.getRandomValues(new Uint32Array(6)); return [...r].map(x => a[x % a.length]).join(""); }
 function openCred(id){
   CU = USERS.find(u => u.id === id);
   $("mcTitle").textContent = "Новый логин и пароль — " + CU.name;
