@@ -303,38 +303,38 @@ function fail(el, err) { msg(el, t("err") + ": " + ((err && err.message) || err)
 /* ---------- стили ---------- */
 var css = document.createElement("style");
 css.textContent =
-".cl-f{display:flex;flex-direction:column;gap:10px}.cl-f input,.cl-f select,.cl-f textarea,.cl-in{padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:16px;width:100%;min-width:0}" +
-".cl-f textarea{min-height:90px;resize:vertical}.cl-msg{margin:4px 0 0;font-size:14px}.cl-msg.bad{color:#be123c}.cl-msg.ok{color:#047857}" +
+".cl-f{display:flex;flex-direction:column;gap:10px}.cl-f input,.cl-f select,.cl-f textarea,.cl-in{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--text);font:inherit;font-size:16px;width:100%;min-width:0}" +
+".cl-f textarea{min-height:90px;resize:vertical}.cl-msg{margin:4px 0 0;font-size:14px}.cl-msg.bad{color:var(--bad)}.cl-msg.ok{color:var(--ok)}" +
 ".cl-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}.cl-it{position:relative;padding:14px 16px;margin-bottom:10px}" +
 ".cl-it .meta{font-size:13px;color:var(--muted);margin-top:6px}.cl-it p{white-space:pre-wrap;color:var(--text);font-size:15px}" +
-".cl-act{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.cl-b{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer}" +
-".cl-b:hover{border-color:var(--accent)}.cl-b.pri{background:var(--accent);border-color:var(--accent);color:#fff}.cl-b.dng{color:#be123c}" +
+".cl-act{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.cl-b{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:7px 14px;font:inherit;font-size:14px;cursor:pointer;border-width:1.5px}" +
+".cl-b:hover{border-color:var(--accent)}.cl-b.pri{background:var(--accent);border-color:var(--accent);color:var(--onac);font-weight:600}.cl-b.dng{color:var(--bad)}" +
 ".cl-day{font-weight:700;color:var(--accent);margin:18px 0 8px}.cl-tag{display:inline-block;border-radius:999px;padding:0 9px;font-size:12px;font-weight:600;background:var(--line);color:var(--text);margin-right:6px}" +
 ".cl-chat{display:grid;grid-template-columns:240px 1fr;gap:14px;min-height:60vh}@media(max-width:720px){.cl-chat{grid-template-columns:1fr}}" +
 ".cl-rooms{display:flex;flex-direction:column;gap:6px}.cl-room{text-align:left;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer}" +
 ".cl-room.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--card))}" +
 ".cl-msgs{display:flex;flex-direction:column;height:60vh;padding:0;overflow:hidden}.cl-ml{flex:1;overflow-y:auto;padding:14px}" +
-".cl-m{margin-bottom:10px;max-width:85%}.cl-m.me{margin-left:auto;text-align:right}.cl-m .bb{display:inline-block;text-align:left;background:color-mix(in srgb,var(--accent) 9%,var(--card));border:1px solid var(--line);border-radius:14px;padding:8px 12px;white-space:pre-wrap;word-break:break-word}" +
+".cl-m{margin-bottom:10px;max-width:85%}.cl-m.me{margin-left:auto;text-align:right}.cl-m.me .bb{background:var(--card2);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}.cl-m .bb{display:inline-block;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;white-space:pre-wrap;word-break:break-word}" +
 ".cl-m .who{font-size:12px;color:var(--muted)}.cl-m .who button{background:none;border:0;color:var(--muted);cursor:pointer;font-size:12px;padding:0 4px}" +
 ".cl-send{display:flex;gap:8px;border-top:1px solid var(--line);padding:10px}.cl-send textarea{flex:1;min-height:44px;max-height:140px;resize:vertical}" +
 ".cl-pick{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:6px 10px}.cl-pick label{display:flex;gap:8px;align-items:center;padding:3px 0;font-size:15px;color:var(--text)}" +
 ".cl-viewer iframe,.cl-viewer img{width:100%;height:75vh;border:0;border-radius:10px;background:#fff;object-fit:contain}" +
 ".cl-tbl td input{width:62px;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;text-align:center}" +
-".cl-tbl td input.sv{border-color:#047857}.cl-tbl td input.er{border-color:#be123c}" +
+".cl-tbl td input.sv{border-color:var(--ok)}.cl-tbl td input.er{border-color:var(--bad)}" +
 ".cl-ann-strip{margin-top:18px}" +
 ".cl-login{max-width:420px;margin:0 auto}.cl-note{font-size:14px;color:var(--muted);margin:0}" +
-".cl-bar{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}.cl-warn{border-left:4px solid #b45309}" +
+".cl-bar{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}.cl-warn{border-left:4px solid var(--warn)}" +
 ".cl-tbl td input.lk{opacity:.45;cursor:not-allowed}.cl-tbl th.grp{font-size:12px;color:var(--muted);font-weight:600}" +
 ".cl-perm td{text-align:center}.cl-perm td.nm{text-align:left}.cl-perm input{width:20px;height:20px;cursor:pointer}" +
 ".cl-ib{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;min-width:44px;font-size:20px;cursor:pointer;padding:0 8px}" +
-".cl-ib.on{background:#be123c;border-color:#be123c;color:#fff}.cl-st{font-size:13px;color:var(--muted);padding:0 10px 8px}" +
+".cl-ib.on{background:var(--bad);border-color:var(--bad);color:var(--onac)}.cl-st{font-size:13px;color:var(--muted);padding:0 10px 8px}" +
 ".cl-m .bb img,.cl-m .bb video{display:block;max-width:min(320px,100%);max-height:320px;border-radius:10px;margin:2px 0 4px;background:#000;cursor:pointer}" +
 ".cl-m .bb audio{display:block;width:260px;max-width:100%;margin:2px 0 4px}.cl-m .bb a{color:var(--accent)}" +
 ".cl-ut select,#stbl select{max-width:190px}.cl-ut td,#stbl td{white-space:nowrap}" +
-".cl-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px;position:sticky;top:56px;z-index:5;background:var(--bg);padding:6px 0}.cl-tabs .cl-b.on{background:var(--accent);border-color:var(--accent);color:#fff}" +
+".cl-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px;position:sticky;top:var(--hh,56px);z-index:5;background:var(--bg);padding:6px 0}.cl-tabs .cl-b.on{background:var(--accent);border-color:var(--accent);color:var(--onac)}" +
 ".lj-h{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);padding:4px 0}.lj-row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line)}" +
-".lj-n{flex:1 1 150px;font-weight:600}.lj-c{display:flex;gap:6px;align-items:center}.lj-c input{width:64px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);text-align:center;font-size:16px}.lj-c input.sv{border-color:#047857}.lj-c input.er{border-color:#be123c}" +
-".at-b{min-width:40px;padding:6px 8px}.at-b.on.p{background:#047857;border-color:#047857;color:#fff}.at-b.on.a{background:#be123c;border-color:#be123c;color:#fff}.at-b.on.l{background:#b45309;border-color:#b45309;color:#fff}.at-b.on.e{background:#475569;border-color:#475569;color:#fff}" +
+".lj-n{flex:1 1 150px;font-weight:600}.lj-c{display:flex;gap:6px;align-items:center}.lj-c input{width:64px;min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);text-align:center;font-size:16px}.lj-c input.sv{border-color:var(--ok)}.lj-c input.er{border-color:var(--bad)}" +
+".at-b{min-width:40px;padding:6px 8px}.at-b.on.p{background:var(--ok);border-color:var(--ok);color:var(--onac)}.at-b.on.a{background:var(--bad);border-color:var(--bad);color:var(--onac)}.at-b.on.l{background:var(--warn);border-color:var(--warn);color:var(--onac)}.at-b.on.e{background:var(--muted);border-color:var(--muted);color:var(--onac)}" +
 ".cl-big{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:99;cursor:zoom-out}.cl-big img{max-width:96vw;max-height:94vh}" +
 ".ch-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;align-items:start}.ch{display:block;max-width:100%;height:auto;overflow:visible;touch-action:pan-y}.ch-g{stroke:var(--line);stroke-width:1}.ch-t{fill:var(--muted);font-size:12px}.ch-v{fill:var(--text);font-size:12px;font-weight:600}" +
 ".ch-b{fill:var(--accent)}.ch-l{fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.ch-d{fill:var(--accent);stroke:var(--card);stroke-width:2}" +
@@ -460,7 +460,8 @@ function view(r) {
   if (r === "chat") return shell(t("chatT"));
   if (r === "subj") return shell(t("subjT"), t("subjSub"));
   if (r === "admin") return shell(t("admT"));
-  return shell(ME ? t("cab") : t("login"));
+  if (!ME) { var TT = (window.T && T[X.lang()]) || {}; return '<section class="bh"><div class="bh-f" aria-hidden="true">∫₀¹ x² dx = 1/3</div><div class="lgs"><img src="img/logo/university-128.webp" alt="ХГУ"><img src="img/logo/faculty-128.webp" alt=""></div><h1>' + e(TT.fac || "") + '</h1><p>' + e(TT.uni || "") + '</p></section>' + shell(t("login")); }
+  return shell(t("cab"));
 }
 function gate(needMember) {
   var v = $("clv");
@@ -471,7 +472,24 @@ function gate(needMember) {
   if (!isMember()) { v.innerHTML = '<div class="card"><p>' + e(t("pending")) + '</p></div>'; return false; }
   return true;
 }
+function homeFill() {
+  var hg = $("hg"), hs = $("hs"); if (!hg || !ME) return;
+  var hr = new Date().getHours(), tj = X.lang() === "tj";
+  var gr = tj ? (hr < 5 ? "Шаб ба хайр" : hr < 12 ? "Субҳ ба хайр" : hr < 17 ? "Рӯз ба хайр" : hr < 23 ? "Шом ба хайр" : "Шаб ба хайр") : (hr < 5 ? "Доброй ночи" : hr < 12 ? "Доброе утро" : hr < 17 ? "Добрый день" : hr < 23 ? "Добрый вечер" : "Доброй ночи");
+  var w = String(ME.full_name || "").trim().split(/\s+/), nm = w.length > 1 ? w[1] : (w[0] || ME.login || "");
+  hg.textContent = gr + (nm ? ", " + nm : "");
+  hs.textContent = ME.role === "student" && ME.grp ? t("grp") + " " + ME.grp : (t("role")[ME.role] || "");
+  if ($("hm-today")) todayCard($("hm-today"));
+  var q = $("hm-quick"); if (!q) return;
+  var G = { scores: "∑", journal: "∫", subj: "∂", admin: "∀", ann: "!", mat: "π", chat: "≈", schedule: "Δt", today: "t" }, out = [];
+  ["scores", "journal", "subj", "admin", "ann", "mat", "chat", "schedule"].forEach(function (k) {
+    if (out.length >= 4) return; var a = document.querySelector('#nav > a[href="#' + k + '"]'); if (!a) return;
+    out.push('<a href="#' + k + '"><b aria-hidden="true">' + G[k] + '</b><span>' + e(a.textContent.replace(/^[^0-9A-Za-zА-Яа-яЁёӮӯҲҳҶҷӢӣҚқҒғ]+/, "").trim()) + '</span></a>');
+  });
+  q.innerHTML = out.length ? '<div class="qk">' + out.join("") + '</div>' : "";
+}
 function bind(r) {
+  if (r === "home" && isMember()) setTimeout(homeFill, 0);
   if (r === "journal") setTimeout(journalBanner, 0);
   if (r === "today" && isMember()) {
     var mn = document.querySelector("#app main"), hh = mn && mn.querySelector(".ctl");
@@ -957,7 +975,7 @@ function chatV() {
       if (d.me) { var m = MS.filter(function (x) { return x.id === +d.me; })[0], n = m && prompt(t("edit"), m.body); if (n && n.trim()) sb.from("messages").update({ body: n.trim().slice(0, 2000) }).eq("id", m.id).then(load); }
     };
     var f = $("fms"), st = $("cst");
-    function status(txt, bad) { st.hidden = !txt; st.textContent = txt || ""; st.style.color = bad ? "#be123c" : ""; }
+    function status(txt, bad) { st.hidden = !txt; st.textContent = txt || ""; st.style.color = bad ? "var(--bad)" : ""; }
     f.onsubmit = function (ev) {
       ev.preventDefault(); var b = f.b.value.trim(); if (!b) return;
       f.b.value = "";
@@ -1317,7 +1335,7 @@ function storageInfo(el) {
   sb.rpc("mf_storage_usage").then(function (r) {
     if (r.error) { el.innerHTML = '<p class="sub">' + e(needSql(r.error) ? t("needSql6") : errText(r.error)) + '</p>'; return; }
     var rows = r.data || [], tot = rows.reduce(function (a, x) { return a + (+x.bytes || 0); }, 0), pct = Math.min(100, Math.round(tot * 100 / STORE_LIMIT));
-    el.innerHTML = '<div style="height:12px;border-radius:6px;background:var(--line);overflow:hidden"><div style="height:100%;width:' + pct + '%;background:' + (pct > 85 ? "#be123c" : pct > 60 ? "#b45309" : "#047857") + '"></div></div>' +
+    el.innerHTML = '<div style="height:12px;border-radius:6px;background:var(--line);overflow:hidden"><div style="height:100%;width:' + pct + '%;background:' + (pct > 85 ? "var(--bad)" : pct > 60 ? "var(--warn)" : "var(--ok)") + '"></div></div>' +
       '<p class="cl-note" style="margin-top:6px">' + e(t("stUsed").replace("%1", fsize(tot)).replace("%2", pct)) + (rows.length ? ' · ' + rows.map(function (x) { return e(x.bucket) + ': ' + fsize(+x.bytes || 0) + ' (' + x.files + ')'; }).join(", ") : '') + '</p>';
   }, function (err) { el.textContent = errText(err); });
 }
@@ -1808,7 +1826,7 @@ function adminV() {
     if ($("tgr")) $("tgr").onchange = function (ev) {
       var sel = ev.target; if (!sel.dataset || !sel.dataset.cur) return;
       var g = sel.closest("tr").dataset.g, q = sel.value ? sb.from("mf_curators").upsert({ grp: g, teacher_id: sel.value }, { onConflict: "grp" }) : sb.from("mf_curators").delete().eq("grp", g);
-      q.then(function (r) { sel.style.borderColor = r.error ? "#be123c" : "#047857"; if (r.error) msg($("mgr"), errText(r.error), true); else CUR[g] = sel.value || null; });
+      q.then(function (r) { sel.style.borderColor = r.error ? "var(--bad)" : "var(--ok)"; if (r.error) msg($("mgr"), errText(r.error), true); else CUR[g] = sel.value || null; });
     };
     v.onclick = function (ev) {
       var el = ev.target.closest ? ev.target.closest("button") : null; if (!el) return;
@@ -2008,17 +2026,17 @@ function findSubject(list, grp, name) {
 function todayCard(el) {
   var now = new Date(), dow = now.getDay() - 1, sc = SCH();
   var ls = myLessons(dow), teach = ME.role !== "student";
-  if (!sc || (!ls.length && dow < 0)) { el.innerHTML = ""; return; }
-  var hm = now.getHours() * 60 + now.getMinutes();
+  if (!sc || (!ls.length && dow < 0) || (ME.role === "admin" && !ls.length)) { el.innerHTML = ""; return; }
+  var hm = now.getHours() * 60 + now.getMinutes(), TT = (window.T && T[X.lang()]) || {};
   function st(i) { var p = String(sc.slots[i] || "").split("-"), a = p[0].split(":"), b = (p[1] || "").split(":"); return { a: +a[0] * 60 + +a[1], b: +b[0] * 60 + +b[1] }; }
-  el.innerHTML = '<div class="card" style="margin-bottom:14px"><h3>📅 ' + e(t("myToday")) + '</h3>' + (ls.length ? ls.map(function (l) {
-    var tm = st(l.s), now2 = hm >= tm.a && hm <= tm.b;
-    return '<div class="ls" style="display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)"><span class="tm" style="min-width:92px;font-weight:600">' + e(String(sc.slots[l.s]).replace("-", "–")) + '</span><div style="flex:1"><b>' + e(l.n) + '</b>' +
-      (l.y ? ' <span class="tag">' + e((window.T && T[X.lang()].ty[l.y]) || l.y) + '</span>' : '') + (now2 ? ' <span class="tag" style="background:#047857">' + e(t("nowS")) + '</span>' : '') +
-      '<p class="sub" style="margin:2px 0 0">' + e(teach ? l.g.join(", ") : l.t) + (l.r ? ' · ' + e(t("roomS")) + ' ' + e(l.r) : '') + '</p>' +
-      (teach ? '<div class="cl-act" style="margin-top:4px">' + l.g.map(function (g) { return '<button type="button" class="cl-b" data-lj="1" data-g="' + e(g) + '" data-n="' + e(l.n) + '" data-s="' + l.s + '">📋 ' + e(t("ljBtn")) + (l.g.length > 1 ? ' · ' + e(g) : '') + '</button>'; }).join(" ") + '</div>' : '') +
-      '</div></div>';
-  }).join("") : '<p class="sub">' + e(dow < 0 ? t("sunday") : t("noLessons")) + '</p>') + '</div>';
+  el.innerHTML = '<section class="td card"><div class="td-h"><h3>' + e(t("myToday")) + '</h3><a href="#schedule">' + e(TT.sch || "") + '</a></div>' + (ls.length ? '<ol class="pairs">' + ls.map(function (l) {
+    var tm = st(l.s), cls = hm > tm.b ? "done" : (hm >= tm.a ? "now" : ""), p = String(sc.slots[l.s] || "").split("-");
+    return '<li class="' + cls + '"><time>' + e(p[0]) + '<small>' + e(p[1] || "") + '</small></time><div><b>' + e(l.n) + '</b>' +
+      (l.y ? '<i>' + e((TT.ty && TT.ty[l.y]) || l.y) + '</i>' : '') +
+      '<span>' + e(teach ? l.g.join(", ") : l.t) + (l.r ? ', ' + e(t("roomS")) + ' ' + e(l.r) : '') + '</span>' + (cls === "now" ? '<em>' + e(t("nowS")) + '</em>' : '') +
+      (teach ? '<div class="cl-act">' + l.g.map(function (g) { return '<button type="button" class="cl-b" data-lj="1" data-g="' + e(g) + '" data-n="' + e(l.n) + '" data-s="' + l.s + '">' + e(t("ljBtn")) + (l.g.length > 1 ? ' · ' + e(g) : '') + '</button>'; }).join(" ") + '</div>' : '') +
+      '</div></li>';
+  }).join("") + '</ol>' : '<p class="sub">' + e(dow < 0 ? t("sunday") : t("noLessons")) + '</p>') + '</section>';
   el.onclick = function (ev) {
     var b = ev.target.closest ? ev.target.closest("[data-lj]") : null; if (!b) return;
     b.disabled = true;
@@ -2848,8 +2866,8 @@ function hwStudent(el) {
     var show = HW_ALL ? H : H.slice(0, 8);
     el.innerHTML = '<div class="card" style="margin-top:14px"><h3>📚 ' + e(t("hwMy")) + '</h3>' + show.map(function (o) {
       var h = o.h, sj = SJ[h.subject_id], late = o.st === "not" && h.due_at && h.due_at < now;
-      var tag = o.st === "graded" ? '<span class="tag" style="background:#047857">' + e(t("hwGraded")) + ': ' + (+o.x.points) + ' ' + e(t("hwMax2")) + ' ' + (+h.max_points) + '</span>'
-        : o.st === "wait" ? '<span class="tag">' + e(t("hwWait")) + '</span>' : '<span class="tag" style="background:' + (late ? '#be123c' : '#b45309') + '">' + e(t("hwNot")) + '</span>';
+      var tag = o.st === "graded" ? '<span class="tag" style="background:var(--ok)">' + e(t("hwGraded")) + ': ' + (+o.x.points) + ' ' + e(t("hwMax2")) + ' ' + (+h.max_points) + '</span>'
+        : o.st === "wait" ? '<span class="tag">' + e(t("hwWait")) + '</span>' : '<span class="tag" style="background:' + (late ? 'var(--bad)' : 'var(--warn)') + '">' + e(t("hwNot")) + '</span>';
       return '<div class="lj-row" data-h="' + h.id + '" style="cursor:pointer"><div style="flex:1"><b>' + e(h.title) + '</b> ' + tag + '<p class="sub" style="margin:2px 0 0">' + e(sj ? sj.name : "") + (h.due_at ? ' · ' + e(t("hwDueS")) + ' ' + e(fdt(h.due_at)) : '') + '</p></div><button type="button" class="cl-b">' + e(t("hwOpen")) + '</button></div>';
     }).join("") + (H.length > show.length ? '<div class="cl-act"><button type="button" class="cl-b" id="bhwa">' + e(t("hwAll")) + ' (' + H.length + ')</button></div>' : '') + '</div>';
     if ($("bhwa")) $("bhwa").onclick = function () { HW_ALL = true; hwStudent(el); };
@@ -2864,7 +2882,7 @@ function hwDoDlg(h, x, sj, done) {
   var graded = x && x.points != null, late = h.due_at && h.due_at < new Date().toISOString();
   var box = modal('<h3>📚 ' + e(h.title) + '</h3><p class="sub">' + e(sj ? sj.name : "") + (h.due_at ? ' · ' + e(t("hwDue")) + ': ' + e(fdt(h.due_at)) : '') + ' · ' + e(t("hwMax")) + ': ' + (+h.max_points) + '</p>' +
     (h.body ? '<p style="white-space:pre-wrap">' + e(h.body) + '</p>' : '') +
-    (graded ? '<div class="card" style="border-left:4px solid #047857"><p><b>' + e(t("hwGraded")) + ': ' + (+x.points) + ' ' + e(t("hwMax2")) + ' ' + (+h.max_points) + '</b></p>' + (x.comment ? '<p style="white-space:pre-wrap">' + e(x.comment) + '</p>' : '') + '</div>' +
+    (graded ? '<div class="card" style="border-left:4px solid var(--ok)"><p><b>' + e(t("hwGraded")) + ': ' + (+x.points) + ' ' + e(t("hwMax2")) + ' ' + (+h.max_points) + '</b></p>' + (x.comment ? '<p style="white-space:pre-wrap">' + e(x.comment) + '</p>' : '') + '</div>' +
       (x.body ? '<p class="sub">' + e(t("hwAns")) + ':</p><p style="white-space:pre-wrap">' + e(x.body) + '</p>' : '') + (x.file_path ? '<button type="button" class="cl-b" data-fp="1">📎 ' + e(x.file_name || "file") + '</button>' : '') +
       '<div class="cl-act"><button type="button" class="cl-b" data-x="1">' + e(t("close")) + '</button></div>'
       : '<form class="cl-f" id="fhw">' + (late ? '<p class="cl-msg bad">' + e(t("hwLate")) + '</p>' : '') + '<textarea name="a" maxlength="20000" placeholder="' + e(t("hwAns")) + '" style="min-height:140px">' + e(x ? x.body || "" : "") + '</textarea>' +
@@ -2899,7 +2917,7 @@ function reqCard(el) {
     if (r.error) { el.innerHTML = ""; return; }
     var R = r.data || [];
     el.innerHTML = '<div class="card cl-f" style="margin-top:14px"><h3>📄 ' + e(t("rqT")) + '</h3>' +
-      R.map(function (x) { return '<div class="lj-row"><span class="lj-n">' + e(x.cert_type) + (x.qty > 1 ? ' × ' + x.qty : '') + ' <span class="sub">' + fdate(String(x.created_at).slice(0, 10)) + '</span></span><span class="tag" style="background:' + (x.status === "ready" ? "#047857" : x.status === "rejected" ? "#be123c" : x.status === "done" ? "#475569" : "#b45309") + '">' + e(t("rqSt")[x.status] || x.status) + '</span>' + (x.answer ? '<span class="sub" style="flex-basis:100%">' + e(x.answer) + '</span>' : '') + '</div>'; }).join("") +
+      R.map(function (x) { return '<div class="lj-row"><span class="lj-n">' + e(x.cert_type) + (x.qty > 1 ? ' × ' + x.qty : '') + ' <span class="sub">' + fdate(String(x.created_at).slice(0, 10)) + '</span></span><span class="tag" style="background:' + (x.status === "ready" ? "var(--ok)" : x.status === "rejected" ? "var(--bad)" : x.status === "done" ? "var(--muted)" : "var(--warn)") + '">' + e(t("rqSt")[x.status] || x.status) + '</span>' + (x.answer ? '<span class="sub" style="flex-basis:100%">' + e(x.answer) + '</span>' : '') + '</div>'; }).join("") +
       '<details' + (R.length ? '' : ' open') + '><summary style="cursor:pointer;font-weight:600;margin:6px 0">➕ ' + e(t("rqOrder")) + '</summary><form class="cl-f" id="frq" style="margin-top:8px"><label>' + e(t("rqType")) + '<select name="ty">' + t("rqTypes").map(function (x) { return '<option>' + e(x) + '</option>'; }).join("") + '</select></label>' +
       '<label>' + e(t("rqQty")) + '<input type="number" name="q" min="1" max="10" value="1"></label><input name="n" maxlength="300" placeholder="' + e(t("rqNote")) + '"><button class="btn2">' + e(t("rqOrder")) + '</button><p class="cl-msg" id="mrq"></p></form></details></div>';
     $("frq").onsubmit = function (ev) {
@@ -3217,7 +3235,7 @@ ADM_BIND.push(function (tb, all) {
   var btn = document.querySelector('#atabs [data-tab="req"]');
   if (btn && !btn.dataset.cnt) {
     btn.dataset.cnt = "1";
-    sb.from("mf_requests").select("id").eq("status", "new").then(function (r) { var n = (r.data || []).length; if (n) btn.insertAdjacentHTML("beforeend", ' <span class="tag" style="background:#be123c">' + n + '</span>'); });
+    sb.from("mf_requests").select("id").eq("status", "new").then(function (r) { var n = (r.data || []).length; if (n) btn.insertAdjacentHTML("beforeend", ' <span class="tag" style="background:var(--bad)">' + n + '</span>'); });
   }
   if (tb === "req") reqAdmin($("reqa"), all);
 });
@@ -3275,7 +3293,7 @@ function surveyAdmin(el) {
     var V = r.data || [];
     el.innerHTML = '<form class="row" id="fsv" style="gap:8px;margin-bottom:10px"><input class="cl-in" name="ti" maxlength="200" value="' + e(t("svDefT") + " — " + curSemLabel()) + '" style="flex:1 1 240px"><button class="cl-b pri">➕ ' + e(t("svNew")) + '</button></form>' +
       V.map(function (v) {
-        return '<div class="card" style="margin-bottom:10px" data-v="' + v.id + '"><p><b>' + e(v.title) + '</b> <span class="tag" style="background:' + (v.is_open ? '#047857' : '#475569') + '">' + e(v.is_open ? t("svOpen") : t("svClosed")) + '</span> <span class="sub" data-vs="1"></span></p>' +
+        return '<div class="card" style="margin-bottom:10px" data-v="' + v.id + '"><p><b>' + e(v.title) + '</b> <span class="tag" style="background:' + (v.is_open ? 'var(--ok)' : 'var(--muted)') + '">' + e(v.is_open ? t("svOpen") : t("svClosed")) + '</span> <span class="sub" data-vs="1"></span></p>' +
           '<div class="cl-act"><button type="button" class="cl-b pri" data-a="res">' + e(t("svRes")) + '</button><button type="button" class="cl-b" data-a="tog">' + e(v.is_open ? t("svCloseB") : t("svOpenB")) + '</button><button type="button" class="cl-b dng" data-a="del">🗑</button></div><div data-vr="1"></div></div>';
       }).join("");
     V.forEach(function (v) { sb.rpc("mf_survey_stats", { p_survey: v.id }).then(function (r2) { var s = r2.data, sp = el.querySelector('[data-v="' + v.id + '"] [data-vs]'); if (s && sp) sp.textContent = t("svAns").replace("%1", s.students).replace("%2", s.answers); }); });
