@@ -240,6 +240,22 @@ footer{background:var(--bg2);border-top:1px solid var(--line);color:var(--muted)
 #nav.open>a.m2 svg{color:var(--muted)}
 #nav.open>a.on{color:var(--accent)}
 @media (min-width:761px){nav>a.pri svg{display:none}}
+/* файлы предметов и таблицы баллов */
+.cfc h3{margin:0 0 2px;font-size:18px}.cfc>.sub{margin:0 0 6px}
+.cf{padding:12px 0 4px;border-top:1px dashed var(--line)}
+.cf-h{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline}.cf-h b{font-size:16px;font-family:var(--hf)}.cf-h .sub{font-size:13px}
+.cf-l{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0}
+.cf-f{display:inline-flex;align-items:center;gap:4px;max-width:100%}.cf-f a{color:var(--link);text-decoration:none;word-break:break-word}
+.cf-x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;padding:2px 6px}
+.cf-up{display:inline-block;cursor:pointer;margin:2px 8px 6px 0}
+.cf-in{margin-top:4px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}.cf-in a{color:var(--link);text-decoration:none}
+.gt-h{font-size:18px;margin:22px 0 10px}
+table.gw td,table.gt td{min-width:46px}
+th.cw,td.cw{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.mk{display:inline-block;min-width:30px;padding:1px 8px;border-radius:8px;font-weight:700;color:var(--onac)}
+.mk5{background:var(--ok)}.mk4{background:var(--link)}.mk3{background:var(--warn)}.mkFx,.mkF{background:var(--bad)}
+.jh{margin:6px 0 10px}.jh button{flex:1 1 calc(50% - 8px)}
+.cfs a{color:var(--link);text-decoration:none;white-space:nowrap}
 /* простой журнал */
 .sj{padding:14px}
 .sj-k{display:flex;flex-wrap:wrap;gap:8px}
@@ -1006,6 +1022,6 @@ render();
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="cloud.js?v=16"></script>
+<script src="cloud.js?v=17"></script>
 </body>
 </html>

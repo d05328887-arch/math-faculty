@@ -575,32 +575,47 @@ function myGrades(p, el, bare) {
     allRows(function () { return sb.from("grades").select("*").eq("student_id", p.id).order("subject_id").order("kind").order("day"); }),
     allRows(function () { return sb.from("mf_attendance").select("subject_id, status").eq("student_id", p.id).order("subject_id").order("day").order("slot"); })
   ]).then(function (rs) {
-    var en = (rs[0].data || []).filter(function (x) { return !(x.subjects && x.subjects.archived); }), gr = rs[1].data || [], si = semInfo(), AB = {};
-    (rs[2].data || []).forEach(function (x) { if (x.status === "a") AB[x.subject_id] = (AB[x.subject_id] || 0) + 1; });
+    var en = (rs[0].data || []).filter(function (x) { return x.subjects && !x.subjects.archived; }), gr = rs[1].data || [], AT = {};
+    (rs[2].data || []).forEach(function (x) { var a = AT[x.subject_id] = AT[x.subject_id] || { n: 0, a: 0 }; a.n++; if (x.status === "a") a.a++; });
     if (!el) return;
     if (!en.length) { if (bare) el.innerHTML = '<div class="card"><p>' + e(t("enrNone")) + '</p></div>'; return; }
-    function wl(arr) { return arr.length ? arr.map(function (q) { return fdate(q.day).slice(0, 5) + " — <b>" + (+q.value) + "</b>"; }).join(", ") : "—"; }
-    var h = (bare ? '' : '<h2>' + e(p === ME ? t("myGr") : t("grades")) + '</h2>') + (gr.length ? '' : '<div class="card" style="margin-bottom:14px"><p>' + e(t("grNone")) + '</p></div>') + '<div class="grid">';
-    en.forEach(function (x) {
-      var g = gr.filter(function (q) { return q.subject_id === x.subject_id; }), o = {}, w = [];
-      g.forEach(function (q) { if (q.kind === "w") w.push(q); else o[q.kind] = +q.value; });
-      w.sort(function (a, b) { return a.day < b.day ? -1 : 1; });
-      function rv(k) { if (o[k] != null) return '<b>' + o[k] + '</b>'; var d = opensOf(k); return d ? '<span class="sub">' + e(t("opensOn").replace("%", fdate(d))) + '</span>' : '<b>—</b>'; }
-      h += '<div class="card"><h3>' + e(x.subjects ? x.subjects.name : "") + '</h3>';
-      if (si) {
-        var w1 = w.filter(function (q) { return q.day < si.r1; }), w2 = w.filter(function (q) { return q.day >= si.r1; });
-        h += '<p><b>' + e(t("p1")) + '</b> · ' + e(t("dayS")) + ': ' + wl(w1) + '</p><p>' + e(t("r1")) + ': ' + rv("r1") + '</p>' +
-          '<p style="margin-top:6px"><b>' + e(t("p2")) + '</b> · ' + e(t("dayS")) + ': ' + wl(w2) + '</p><p>' + e(t("r2")) + ': ' + rv("r2") + '</p>' +
-          '<p style="margin-top:6px">' + e(t("ex")) + ': ' + rv("ex") + '</p>';
-      } else {
-        h += (w.length ? '<p>' + e(t("dayS")) + ': ' + wl(w) + '</p>' : '') +
-          '<p>' + e(t("r1")) + ': ' + rv("r1") + ' · ' + e(t("r2")) + ': ' + rv("r2") + ' · ' + e(t("ex")) + ': ' + rv("ex") + '</p>';
-      }
-      var mk = mark(o);
-      h += (o.rx != null ? '<p>' + e(t("rx")) + ': <b>' + o.rx + '</b></p>' : '') + '<p style="margin-top:6px;color:var(--text)">' + e(t("tot")) + ': <b>' + total(o) + '</b>' + (mk ? ' · ' + e(t("markL")) + ': <b>' + mk + '</b>' : '') + '</p>' +
-        (AB[x.subject_id] ? '<p class="sub">' + e(t("dAbs")) + ': ' + AB[x.subject_id] + '</p>' : '') + '</div>';
+    en.sort(function (a, b) { return String(a.subjects.name).localeCompare(String(b.subjects.name)); });
+    var G = {}; gr.forEach(function (q) { G[p.id + "|" + q.kind + "|" + q.day] = +q.value; });
+    function gv(sid, k) { var x = gr.filter(function (q) { return q.subject_id === sid && q.kind === k; })[0]; return x ? +x.value : null; }
+    function fmt(v) { return v == null ? "—" : String(Math.round(v * 10) / 10).replace(".", ","); }
+    var H = weekNo(today()) > 8 ? 2 : 1;
+    function weekTbl() {
+      var W = []; for (var n = H === 2 ? 9 : 1; n <= (H === 2 ? 16 : 8); n++) W.push(n);
+      var rk = H === 2 ? "r2" : "r1", cw = weekNo(today());
+      return '<div class="jt"><table class="gw"><tr><th>№</th><th class="nm">' + e(t("subject")) + '</th>' + W.map(function (n) { return '<th' + (n === cw ? ' class="cw"' : '') + ' title="' + e(dRange(weekMon(n), addDays(weekMon(n), 6))) + '">' + e(t("wkS")) + n + '</th>'; }).join("") + '<th>' + e(t(rk)) + '</th></tr>' +
+        en.map(function (x, i) {
+          var sid = x.subject_id, GG = {};
+          gr.forEach(function (q) { if (q.subject_id === sid) GG[p.id + "|" + q.kind + "|" + q.day] = +q.value; });
+          return '<tr><td>' + (i + 1) + '</td><td class="nm l">' + e(x.subjects.name) + '</td>' + W.map(function (n) { var v = wkPick(GG, p.id, n).v; return '<td' + (n === cw ? ' class="cw"' : '') + '>' + (v == null ? (n < cw ? '<span class="sub">—</span>' : '') : '<b>' + fmt(v) + '</b>') + '</td>'; }).join("") + '<td><b>' + fmt(gv(sid, rk)) + '</b></td></tr>';
+        }).join("") + '</table></div>';
+    }
+    var h = (bare ? '' : '<h2>' + e(p === ME ? t("myGr") : t("grades")) + '</h2>') + (gr.length ? '' : '<div class="card" style="margin-bottom:14px"><p>' + e(t("grNone")) + '</p></div>') +
+      '<h3 class="gt-h">' + e(t("gwT")) + '</h3><div class="sj-k jh" data-gh="1"><button type="button" data-h="1"' + (H === 1 ? ' class="on"' : '') + '>' + e(t("wk18")) + '</button><button type="button" data-h="2"' + (H === 2 ? ' class="on"' : '') + '>' + e(t("wk916")) + '</button></div><div class="gwb">' + weekTbl() + '</div>' +
+      '<h3 class="gt-h">' + e(t("gtT")) + '</h3><div class="jt"><table class="gt"><tr><th>№</th><th class="nm">' + e(t("subject")) + '</th><th>' + e(t("r1")) + '</th><th>' + e(t("r2")) + '</th><th>' + e(t("attP")) + '</th><th>' + e(t("tchB")) + '</th><th>' + e(t("ex")) + '</th><th>' + e(t("tot")) + '</th><th>' + e(t("markL")) + '</th><th>' + e(t("rx")) + '</th><th>' + e(t("totRx")) + '</th><th>' + e(t("markRx")) + '</th><th>' + e(t("cfShort")) + '</th></tr>' +
+      en.map(function (x, i) {
+        var sid = x.subject_id, o = { r1: gv(sid, "r1"), r2: gv(sid, "r2"), ex: gv(sid, "ex") }, rx = gv(sid, "rx"), a = AT[sid];
+        var r = [o.r1, o.r2].filter(function (v) { return v != null; }), tb = r.length ? r.reduce(function (m, v) { return m + v; }, 0) / 2 * 0.6 : null;
+        var o2 = { r1: o.r1, r2: o.r2, ex: o.ex, rx: rx }, mk = mark(o), mk2 = rx != null ? mark(o2) : "";
+        return '<tr><td>' + (i + 1) + '</td><td class="nm l">' + e(x.subjects.name) + '</td><td>' + fmt(o.r1) + '</td><td>' + fmt(o.r2) + '</td><td>' + (a && a.n ? Math.round((a.n - a.a) / a.n * 100) + "%" : "—") + '</td><td>' + fmt(tb) + '</td><td>' + fmt(o.ex) + '</td>' +
+          '<td><b>' + (total(o) === "—" ? "—" : String(total(o)).replace(".", ",")) + '</b></td><td>' + (mk ? '<span class="mk mk' + mk + '">' + e(mk) + '</span>' : "—") + '</td><td>' + (rx == null ? "" : fmt(rx)) + '</td><td>' + (rx == null ? "" : String(total(o2)).replace(".", ",")) + '</td><td>' + (mk2 ? '<span class="mk mk' + mk2 + '">' + e(mk2) + '</span>' : "") + '</td><td class="cfs" data-cs="' + sid + '"></td></tr>';
+      }).join("") + '</table></div>' + (bare ? '<div id="myex2"></div>' : '');
+    el.innerHTML = h;
+    var gb = el.querySelector("[data-gh]");
+    if (gb) gb.onclick = function (ev) { var bt = ev.target.closest("button"); if (!bt) return; H = +bt.dataset.h; [].forEach.call(gb.children, function (x) { x.classList.toggle("on", x === bt); }); el.querySelector(".gwb").innerHTML = weekTbl(); };
+    sb.from("mf_files").select("*").in("kind", ["syl", "ktm"]).in("subject_id", en.map(function (x) { return x.subject_id; })).order("id", { ascending: false }).then(function (r) {
+      var seen = {};
+      (r.data || []).forEach(function (f) {
+        var k = f.subject_id + f.kind; if (seen[k]) return; seen[k] = 1;
+        var td = el.querySelector('[data-cs="' + f.subject_id + '"]'); if (!td) return;
+        td.insertAdjacentHTML(f.kind === "syl" ? "afterbegin" : "beforeend", '<a href="#" data-cfp="' + e(f.path) + '">📎 ' + e(f.kind === "syl" ? t("cfSyl") : t("cfKtm")) + '</a> ');
+      });
     });
-    el.innerHTML = h + '</div>';
+    if (bare && $("myex2")) myExams($("myex2"), p);
   });
 }
 function total(o) {
@@ -754,7 +769,78 @@ function openMat(m) {
 var SUBJ_ARCH = false;
 function archToggle() { return '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="sarch"' + (SUBJ_ARCH ? " checked" : "") + '> ' + e(t("showArch")) + '</label>'; }
 function bindArch() { if ($("sarch")) $("sarch").onchange = function () { SUBJ_ARCH = this.checked; subjV(); }; }
-var JRN = false, SJK = "w", SJM = "";
+var JRN = false, SJK = "w", SJM = "", JHALF = 0;
+// начало семестра: из настроек, иначе 1 сентября (осень) или 1 февраля (весна)
+function semStart() { if (SET.sem) return SET.sem; var d = new Date(), y = d.getFullYear(), m = d.getMonth(); return m >= 7 ? y + "-09-01" : m === 0 ? (y - 1) + "-09-01" : y + "-02-01"; }
+function weekNo(day) { return Math.floor((new Date(monOf(day) + "T12:00:00") - new Date(monOf(semStart()) + "T12:00:00")) / 6048e5) + 1; }
+function weekMon(n) { return addDays(monOf(semStart()), (n - 1) * 7); }
+// недельный балл студента за неделю n: {v, day}
+function wkPick(G, pid, n) {
+  var a0 = weekMon(n), a1 = addDays(a0, 6), best = null, bv = null;
+  Object.keys(G).forEach(function (kk) { var a = kk.split("|"); if (a[0] !== pid || a[1] !== "w" || a[2] < a0 || a[2] > a1) return; if (best === null || a[2] === a0 || (best !== a0 && a[2] > best)) { best = a[2]; bv = G[kk]; } });
+  return { v: bv, day: best || a0 };
+}
+/* ---------- файлы предметов: силлабус, КТМ, к заданиям и тестам ---------- */
+function cfExt(n) { var m = String(n || "").toLowerCase().match(/\.[a-z0-9]{1,6}$/); return m ? m[0] : ""; }
+function cfUpload(sid, kind, ref, file) {
+  if (file.size > 20 * 1048576) return Promise.reject(new Error(t("cfBig")));
+  var path = sid + "/" + kind + "/" + (ref || 0) + "/" + Date.now() + Math.random().toString(36).slice(2, 6) + cfExt(file.name);
+  return sb.storage.from("course").upload(path, file, { contentType: file.type || "application/octet-stream" }).then(function (r) {
+    if (r.error) throw r.error;
+    return sb.from("mf_files").insert({ subject_id: sid, kind: kind, ref_id: ref || null, path: path, name: String(file.name || "file").slice(0, 200), mime: file.type || null, size: file.size, uploaded_by: ME.id }).then(function (r2) {
+      if (r2.error) { sb.storage.from("course").remove([path]); throw r2.error; }
+    });
+  });
+}
+function cfLinks(rows, edit) {
+  return rows.map(function (f) { return '<span class="cf-f"><a href="#" data-cfp="' + e(f.path) + '" data-cfn="' + e(f.name) + '">📎 ' + e(f.name) + '</a>' + (edit ? '<button type="button" class="cf-x" data-cfd="' + f.id + '" title="' + e(t("del")) + '">✕</button>' : '') + '</span>'; }).join("");
+}
+document.addEventListener("click", function (ev) {
+  var a = ev.target.closest ? ev.target.closest("[data-cfp]") : null; if (!a || !sb) return;
+  ev.preventDefault(); ev.stopPropagation();
+  var w = window.open("", "_blank");
+  sb.storage.from("course").createSignedUrl(a.dataset.cfp, 3600).then(function (r) { var u = r.data && r.data.signedUrl; if (u) { if (w) w.location = u; else location.href = u; } else if (w) w.close(); });
+}, true);
+// блок файлов одного вида: список + кнопка «Загрузить файл»
+function cfBox(el, sid, kind, ref, edit, label, hint) {
+  function draw() {
+    var q = sb.from("mf_files").select("*").eq("subject_id", sid).eq("kind", kind).order("id", { ascending: false });
+    (ref ? q.eq("ref_id", ref) : q).then(function (r) {
+      if (r.error) { el.innerHTML = '<p class="sub">' + e(needSql(r.error) ? t("needSql11") : errText(r.error)) + '</p>'; return; }
+      var F = r.data || [];
+      el.innerHTML = '<div class="cf"><div class="cf-h"><b>' + e(label) + '</b>' + (hint ? '<span class="sub">' + e(hint) + '</span>' : '') + '</div><div class="cf-l">' + (F.length ? cfLinks(F, edit) : '<span class="sub">' + e(t("cfNone")) + '</span>') + '</div>' +
+        (edit ? '<label class="cl-b pri cf-up">' + e(t("cfUp")) + '<input type="file" hidden></label><span class="cl-msg cf-m"></span>' : '') + '</div>';
+      var inp = el.querySelector('input[type="file"]');
+      if (inp) inp.onchange = function () {
+        var f = this.files && this.files[0]; if (!f) return;
+        var m = el.querySelector(".cf-m"); m.textContent = t("cfBusy"); m.className = "cl-msg cf-m";
+        cfUpload(sid, kind, ref, f).then(draw, function (err) { m.textContent = errText(err); m.className = "cl-msg cf-m bad"; });
+      };
+      el.onclick = function (ev) {
+        var b = ev.target.closest ? ev.target.closest("[data-cfd]") : null; if (!b || !confirm(t("delQ"))) return;
+        var f = F.filter(function (x) { return String(x.id) === b.dataset.cfd; })[0]; if (!f) return;
+        sb.from("mf_files").delete().eq("id", f.id).then(function (r2) { if (!r2.error) sb.storage.from("course").remove([f.path]); draw(); });
+      };
+    });
+  }
+  draw();
+}
+// файлы к заданию/тесту — в отдельном окне
+function cfDlg(sid, kind, ref, title) {
+  var box = modal('<div class="cl-f"><h3>📎 ' + e(title) + '</h3><div id="cfdlg"></div><div class="cl-act"><button type="button" class="cl-b" data-x="1">' + e(t("close")) + '</button></div></div>', 520);
+  cfBox(box.querySelector("#cfdlg"), sid, kind, ref, true, t("cfFiles"), t("cfHint"));
+}
+// показать файлы рядом с элементами списка (у студента)
+function cfAttach(root, kind, ids, sel) {
+  if (!ids.length) return;
+  sb.from("mf_files").select("*").eq("kind", kind).in("ref_id", ids).order("id").then(function (r) {
+    (r.data || []).forEach(function (f) {
+      var host = root.querySelector(sel.replace("%", f.ref_id)); if (!host) return;
+      var box = host.querySelector(".cf-in") || host.appendChild(Object.assign(document.createElement("div"), { className: "cf-in" }));
+      box.insertAdjacentHTML("beforeend", cfLinks([f], false));
+    });
+  });
+}
 function monOf(d) { var x = new Date(d + "T12:00:00"); return addDays(d, -((x.getDay() + 6) % 7)); }
 function dRange(a, b) {
   var M = t("sjMon"), x = new Date(a + "T12:00:00"), y = new Date(b + "T12:00:00");
@@ -776,14 +862,18 @@ function subjBody(s) {
   var b = $("sbody"); if (!SJM) SJM = monOf(today());
   var ADM = isAdmin(), SYL = '<form class="card cl-f" id="fsy"><h3>' + e(t("syl")) + '</h3><textarea name="y" maxlength="20000" style="min-height:160px">' + e(s.syllabus) + '</textarea><button class="btn2">' + e(t("save")) + '</button><p class="cl-msg" id="msy"></p></form>',
     STU = '<h2>' + e(t("studs")) + '</h2><div class="card">' + (ADM ? '<div class="cl-f"><div class="row" style="gap:8px"><input class="cl-in" id="sgf" placeholder="' + e(t("grF")) + '" style="flex:1 1 140px"><select class="cl-in" id="sadd" style="flex:3 1 220px"></select><button class="cl-b pri" id="badd">' + e(t("addSt")) + '</button></div></div>' : '') + '<div id="slst"' + (ADM ? ' style="margin-top:10px"' : '') + '></div></div>',
-    GRD = '<h2>' + e(t("grades")) + '</h2><p class="sub">' + e(t("grHint")) + '</p><div class="row" style="gap:8px;margin-bottom:10px"><input type="date" class="cl-in" id="wkd" value="' + today() + '" style="width:auto"><button class="cl-b pri" id="bwk">' + e(t("day")) + '</button><button class="cl-b" id="bved">⬇ ' + e(t("vedBtn")) + '</button><button class="cl-b" id="bvp">🖨 ' + e(t("prBtn")) + '</button><button class="cl-b" id="blg">🕘 ' + e(t("logBtnS")) + '</button></div><div class="row" style="gap:8px;margin:-2px 0 10px"><select class="cl-in" id="wks" style="width:auto"></select><button class="cl-b pri" id="blj">📋 ' + e(t("ljBtn")) + '</button></div><p class="sub" id="semi"></p><div class="jt cl-tbl" id="gtbl"></div><div id="tsec" style="margin-top:18px"></div><div id="hwsec" style="margin-top:18px"></div>';
+    GRD = '<h2>' + e(t("grades")) + '</h2><p class="sub">' + e(t("grHint")) + '</p><div class="row" style="gap:8px;margin-bottom:10px"><input type="date" class="cl-in" id="wkd" value="' + today() + '" style="width:auto"><button class="cl-b" id="bved">⬇ ' + e(t("vedBtn")) + '</button><button class="cl-b" id="bvp">🖨 ' + e(t("prBtn")) + '</button><button class="cl-b" id="blg">🕘 ' + e(t("logBtnS")) + '</button></div><div class="row" style="gap:8px;margin:-2px 0 10px"><select class="cl-in" id="wks" style="width:auto"></select><button class="cl-b pri" id="blj">📋 ' + e(t("ljBtn")) + '</button></div><p class="sub" id="semi"></p><div class="sj-k jh" id="jhalf"><button type="button" data-h="1">' + e(t("half1")) + '</button><button type="button" data-h="2">' + e(t("half2")) + '</button></div><div class="jt cl-tbl" id="gtbl"></div><div id="tsec" style="margin-top:18px"></div><div id="hwsec" style="margin-top:18px"></div>';
   var SJ = '<div class="sj card"><div class="sj-k" id="sjk">' + ["w", "r1", "r2", "ex", "rx"].map(function (k) { return '<button type="button" data-k="' + k + '"' + (k === SJK ? ' class="on"' : '') + '>' + e(t("sjK")[k]) + '</button>'; }).join("") + '</div>' +
     '<div class="sj-w" id="sjw"><button type="button" data-d="-7" aria-label="' + e(t("sjPrev")) + '">‹</button><span id="sjwt"></span><button type="button" data-d="7" aria-label="' + e(t("sjNext")) + '">›</button></div>' +
     '<p class="sj-h" id="sjh"></p><ol class="sj-l" id="sjl"><li class="sub">' + e(t("loading")) + '</li></ol></div>';
   var TSEC = '<div id="tsec" style="margin-top:18px"></div><div id="hwsec" style="margin-top:18px"></div>';
-  b.innerHTML = JRN ? SJ + '<details class="card jall" id="jall"><summary>' + e(t("sjAll")) + '</summary><div style="margin-top:12px">' + GRD.replace(/^<h2>[^<]*<\/h2><p class="sub">/, '<p class="sub">').replace(TSEC, '') + '</div></details>' +
+  var CFC = '<div class="card cfc"><h3>' + e(t("cfT")) + '</h3><p class="sub">' + e(t("cfSub")) + '</p><div id="cfsyl"></div><div id="cfktm"></div></div>';
+  b.innerHTML = JRN ? SJ + CFC + '<details class="card jall" id="jall"><summary>' + e(t("sjAll")) + '</summary><div style="margin-top:12px">' + GRD.replace(/^<h2>[^<]*<\/h2><p class="sub">/, '<p class="sub">').replace(TSEC, '') + '</div></details>' +
     '<details class="card jall"><summary>' + e(t("sjExtra")) + '</summary>' + TSEC + '</details>' +
-    '<details class="card jall"><summary>' + e(t("sjMore")) + '</summary>' + STU.replace(/^<h2>[^<]*<\/h2>/, '') + SYL.replace('<form class="card cl-f" id="fsy"><h3>' + e(t("syl")) + '</h3>', '<form class="cl-f" id="fsy" style="margin-top:14px"><h3>' + e(t("syl")) + '</h3>') + '</details>' : SYL + STU + GRD;
+    '<details class="card jall"><summary>' + e(t("sjMore")) + '</summary>' + STU.replace(/^<h2>[^<]*<\/h2>/, '') + SYL.replace('<form class="card cl-f" id="fsy"><h3>' + e(t("syl")) + '</h3>', '<form class="cl-f" id="fsy" style="margin-top:14px"><h3>' + e(t("syl")) + '</h3>') + '</details>' : CFC + SYL + STU + GRD;
+  var CFE = isAdmin() || mySubj(s);
+  cfBox($("cfsyl"), s.id, "syl", null, CFE, t("cfSyl"), t("cfHint"));
+  cfBox($("cfktm"), s.id, "ktm", null, CFE, t("cfKtm"), t("cfHint"));
   var SJDRAW = function () {}, SJDIRTY = false;
   if (JRN) {
     $("sjk").onclick = function (ev) { var bt = ev.target.closest("button"); if (!bt) return; SJK = bt.dataset.k; [].forEach.call(this.children, function (x) { x.classList.toggle("on", x === bt); }); SJDRAW(); };
@@ -823,15 +913,13 @@ function subjBody(s) {
           var k = SJK, lk = isAdmin() ? null : opensOf(k), max = k === "w" ? 10 : 100, si0 = semInfo();
           $("sjw").hidden = k !== "w";
           if (k === "w") {
-            var end = addDays(SJM, 6), cur = monOf(today()) === SJM, wn = si0 ? Math.floor((new Date(SJM + "T12:00:00") - new Date(monOf(si0.start) + "T12:00:00")) / 6048e5) + 1 : 0;
-            $("sjwt").textContent = (wn > 0 ? t("sjWeek") + " " + wn + ": " : "") + dRange(SJM, end) + (cur ? " · " + t("sjThis") : "");
+            var end = addDays(SJM, 6), cur = monOf(today()) === SJM, wn = weekNo(SJM);
+            $("sjwt").textContent = (wn > 0 && wn < 30 ? t("sjWeek") + " " + wn + ": " : "") + dRange(SJM, end) + (cur ? " · " + t("sjThis") : "");
           }
           $("sjh").textContent = lk ? t("opensOn").replace("%", fdate(lk)) : (k === "w" ? t("sjHint10") : t("sjHint100"));
           function valOf(pid) {
             if (k !== "w") return { v: G[pid + "|" + k + "|2000-01-01"], day: "2000-01-01" };
-            var end2 = addDays(SJM, 6), best = null, bv = null;
-            Object.keys(G).forEach(function (kk) { var a = kk.split("|"); if (a[0] !== pid || a[1] !== "w" || a[2] < SJM || a[2] > end2) return; if (best === null || a[2] === SJM || (best !== SJM && a[2] > best)) { best = a[2]; bv = G[kk]; } });
-            return { v: bv, day: best || "" };
+            var w = wkPick(G, pid, weekNo(SJM)); return { v: w.v, day: w.v == null ? "" : w.day };
           }
           $("sjl").innerHTML = en.length ? en.map(function (p, i) {
             var c = valOf(p.id), nm = p.full_name || p.login;
@@ -855,38 +943,39 @@ function subjBody(s) {
         };
         SJDRAW();
       }
-      var dl = Object.keys(days).sort(), si = semInfo();
-      var d1 = si ? dl.filter(function (d) { return d < si.r1; }) : dl, d2 = si ? dl.filter(function (d) { return d >= si.r1; }) : [];
-      $("semi").textContent = si ? t("semHint").replace("%1", fdate(si.r1)).replace("%2", fdate(si.r2)) : (isAdmin() ? t("semNone") : "");
+      var si = semInfo();
+      $("semi").textContent = si ? t("semHint").replace("%1", fdate(si.r1)).replace("%2", fdate(si.r2)) : "";
       function cell(sid, kind, day, max) {
         var k = sid + "|" + kind + "|" + day, v = G[k], lk = isAdmin() ? null : opensOf(kind);
         return '<td><input type="number" min="0" max="' + max + '" step="0.5" inputmode="decimal" data-g="' + k + '" value="' + (v != null ? v : "") + '"' +
           (lk ? ' disabled class="lk" title="' + e(t("opensOn").replace("%", fdate(lk))) + '"' : '') + '></td>';
       }
-      function dh(arr) { return arr.map(function (d) { return '<th>' + fdate(d).slice(0, 5) + '</th>'; }).join(""); }
-      var head = si
-        ? '<tr><th class="nm" rowspan="2">' + e(t("st")) + '</th><th class="grp" colspan="' + (d1.length + 1) + '">' + e(t("p1")) + '</th><th class="grp" colspan="' + (d2.length + 1) + '">' + e(t("p2")) + '</th><th rowspan="2">' + e(t("ex")) + '</th><th rowspan="2" title="' + e(t("rxHint")) + '">' + e(t("rxS")) + '</th><th rowspan="2">' + e(t("tot")) + '</th><th rowspan="2">' + e(t("markL")) + '</th><th rowspan="2" title="' + e(t("dAbs")) + '">' + e(t("abS")) + '</th></tr>' +
-          '<tr>' + dh(d1) + '<th>' + e(t("r1")) + '</th>' + dh(d2) + '<th>' + e(t("r2")) + '</th></tr>'
-        : '<tr><th class="nm">' + e(t("st")) + '</th>' + dh(d1) + '<th>' + e(t("r1")) + '</th><th>' + e(t("r2")) + '</th><th>' + e(t("ex")) + '</th><th title="' + e(t("rxHint")) + '">' + e(t("rxS")) + '</th><th>' + e(t("tot")) + '</th><th>' + e(t("markL")) + '</th><th title="' + e(t("dAbs")) + '">' + e(t("abS")) + '</th></tr>';
-      function dc(sid, arr) { return arr.map(function (d) { return cell(sid, "w", d, 10); }).join(""); }
+      function wks(h) { var r = []; for (var n = h === 2 ? 9 : 1; n <= (h === 2 ? 16 : 8); n++) r.push(n); return r; }
+      function drawTbl() {
+        var H = JHALF || (weekNo(today()) > 8 ? 2 : 1), W = wks(H), rk = H === 2 ? "r2" : "r1";
+        [].forEach.call($("jhalf").children, function (x) { x.classList.toggle("on", +x.dataset.h === H); });
+        var head = '<tr><th class="nm">' + e(t("st")) + '</th>' + W.map(function (n) { return '<th title="' + e(dRange(weekMon(n), addDays(weekMon(n), 6))) + '">' + e(t("wkS")) + n + '</th>'; }).join("") +
+          '<th class="rk">' + e(t(rk)) + '</th><th>' + e(t("ex")) + '</th><th title="' + e(t("rxHint")) + '">' + e(t("rxS")) + '</th><th>' + e(t("tot")) + '</th><th>' + e(t("markL")) + '</th><th title="' + e(t("dAbs")) + '">' + e(t("abS")) + '</th></tr>';
+        $("gtbl").innerHTML = en.length ? '<table>' + head + en.map(function (p) {
+          var o = { r1: G[p.id + "|r1|2000-01-01"], r2: G[p.id + "|r2|2000-01-01"], ex: G[p.id + "|ex|2000-01-01"], rx: G[p.id + "|rx|2000-01-01"] };
+          return '<tr><td class="nm">' + e(p.full_name || p.login) + '</td>' + W.map(function (n) { return cell(p.id, "w", wkPick(G, p.id, n).day, 10); }).join("") + cell(p.id, rk, "2000-01-01", 100) +
+            cell(p.id, "ex", "2000-01-01", 100) + cell(p.id, "rx", "2000-01-01", 100) + '<td class="res" data-tot="' + p.id + '">' + total(o) + '</td><td class="res" data-mk="' + p.id + '">' + mark(o) + '</td><td class="res">' + (AB[p.id] || "") + '</td></tr>';
+        }).join("") + '</table>' : '<p class="sub" style="padding:12px">' + e(t("empty")) + '</p>';
+      }
+      $("jhalf").onclick = function (ev) { var bt = ev.target.closest("button"); if (!bt) return; JHALF = +bt.dataset.h; drawTbl(); };
       $("bved").onclick = function () {
         var rows = [[t("vedT")], [t("subject"), s.name], s.grp ? [t("grp"), s.grp] : [], [t("teacher"), (s.teachers && s.teachers.length ? s.teachers.join(", ") : (ME.full_name || ""))], [t("dateL"), fdate(today())], []];
-        var hd = ["№", t("fio")].concat(d1.map(fdate), si ? [t("r1")] : [], d2.map(fdate), si ? [t("r2")] : [t("r1"), t("r2")], [t("ex"), t("rx"), t("tot"), t("markL"), t("dAbs")]);
-        rows.push(hd);
+        rows.push(["№", t("fio")].concat(wks(1).map(function (n) { return t("wkS") + n; }), [t("r1")], wks(2).map(function (n) { return t("wkS") + n; }), [t("r2"), t("ex"), t("rx"), t("tot"), t("markL"), t("dAbs")]));
         en.forEach(function (p, i) {
-          function v(kind, day) { var x = G[p.id + "|" + kind + "|" + day]; return x == null ? "" : x; }
+          function v(kind) { var x = G[p.id + "|" + kind + "|2000-01-01"]; return x == null ? "" : x; }
+          function wv(n) { var x = wkPick(G, p.id, n).v; return x == null ? "" : x; }
           var o = { r1: G[p.id + "|r1|2000-01-01"], r2: G[p.id + "|r2|2000-01-01"], ex: G[p.id + "|ex|2000-01-01"], rx: G[p.id + "|rx|2000-01-01"] };
-          rows.push([i + 1, p.full_name || p.login].concat(d1.map(function (d) { return v("w", d); }), si ? [v("r1", "2000-01-01")] : [], d2.map(function (d) { return v("w", d); }),
-            si ? [v("r2", "2000-01-01")] : [v("r1", "2000-01-01"), v("r2", "2000-01-01")], [v("ex", "2000-01-01"), v("rx", "2000-01-01"), total(o), mark(o), AB[p.id] || 0]));
+          rows.push([i + 1, p.full_name || p.login].concat(wks(1).map(wv), [v("r1")], wks(2).map(wv), [v("r2"), v("ex"), v("rx"), total(o), mark(o), AB[p.id] || 0]));
         });
         csvDl(rows, "vedomost-" + fileSafe(s.name) + (s.grp ? "-" + fileSafe(s.grp) : "") + ".csv");
       };
       $("bvp").onclick = function () { vedPrint(s, en, G); };
-      $("gtbl").innerHTML = en.length ? '<table>' + head +
-        en.map(function (p) {
-          var o = { r1: G[p.id + "|r1|2000-01-01"], r2: G[p.id + "|r2|2000-01-01"], ex: G[p.id + "|ex|2000-01-01"], rx: G[p.id + "|rx|2000-01-01"] };
-          return '<tr><td class="nm">' + e(p.full_name || p.login) + '</td>' + dc(p.id, d1) + cell(p.id, "r1", "2000-01-01", 100) + dc(p.id, d2) + cell(p.id, "r2", "2000-01-01", 100) + cell(p.id, "ex", "2000-01-01", 100) + cell(p.id, "rx", "2000-01-01", 100) + '<td class="res" data-tot="' + p.id + '">' + total(o) + '</td><td class="res" data-mk="' + p.id + '">' + mark(o) + '</td><td class="res">' + (AB[p.id] || "") + '</td></tr>';
-        }).join("") + '</table>' : '<p class="sub" style="padding:12px">' + e(t("empty")) + '</p>';
+      drawTbl();
       $("gtbl").onchange = function (ev) {
         var el = ev.target, k = el.dataset && el.dataset.g; if (!k) return;
         var a = k.split("|"), raw = el.value.trim(), val = raw === "" ? null : +raw, max = a[1] === "w" ? 10 : 100;
@@ -910,7 +999,6 @@ function subjBody(s) {
   testsSection(s, $("tsec"));
   hwTeacher(s, $("hwsec"));
   $("blg").onclick = function () { loadPeople().then(function () { gradeLogDlg(s.id, s.name + (s.grp ? " · " + s.grp : "")); }); };
-  $("bwk").onclick = function () { var d = $("wkd").value; if (d && EXTRA.indexOf(d) < 0) { EXTRA.push(d); load(); } };
   load();
 }
 
@@ -2249,11 +2337,12 @@ function testsSection(s, el) {
         TS.map(function (x) {
           var a = AT.filter(function (y) { return y.test_id === x.id && y.finished_at; }), avg = a.length ? Math.round(a.reduce(function (m, y) { return m + (y.max ? y.score / y.max * 100 : 0); }, 0) / a.length) + "%" : "—";
           return '<tr data-t="' + x.id + '"><td class="nm l"><b>' + e(x.title) + '</b><div class="sub">' + e(x.published ? t("tsPub") : t("tsDraft")) + (x.closes_at ? ' · ' + e(t("tsUntil")) + ' ' + e(fdt(x.closes_at)) : '') + '</div></td><td>' + (x.questions || []).length + '</td><td>' + a.length + '</td><td>' + avg + '</td>' +
-            '<td style="white-space:nowrap"><button type="button" class="cl-b" data-te="1">✎</button> <button type="button" class="cl-b" data-tr="1">📊</button> <button type="button" class="cl-b dng" data-td="1">✕</button></td></tr>';
+            '<td style="white-space:nowrap"><button type="button" class="cl-b" data-tf="1" title="' + e(t("cfFiles")) + '">📎</button> <button type="button" class="cl-b" data-te="1">✎</button> <button type="button" class="cl-b" data-tr="1">📊</button> <button type="button" class="cl-b dng" data-td="1">✕</button></td></tr>';
         }).join("") + '</table></div>' : '<p class="sub">' + e(t("tsNone")) + '</p>';
       $("tslist").onclick = function (ev) {
         var b = ev.target.closest && ev.target.closest("button"); if (!b) return;
         var x = TS.filter(function (y) { return String(y.id) === b.closest("tr").dataset.t; })[0]; if (!x) return;
+        if (b.dataset.tf) cfDlg(s.id, "test", x.id, x.title);
         if (b.dataset.te) testEditor(s, x, list);
         if (b.dataset.tr) testResults(x);
         if (b.dataset.td && confirm(t("delQ"))) sb.from("mf_tests").delete().eq("id", x.id).then(list);
@@ -2340,9 +2429,10 @@ function myTests(el) {
     el.innerHTML = '<div class="card" style="margin-top:14px"><h3>📝 ' + e(t("tsMy")) + '</h3>' + r.data.map(function (x) {
       var open = (!x.opens_at || new Date(x.opens_at) <= now) && (!x.closes_at || new Date(x.closes_at) >= now);
       var st = x.finished_at ? '<b>' + e(t("tsScore")) + ': ' + x.score + ' / ' + x.max + '</b>' : open ? '<button type="button" class="cl-b pri" data-tgo="' + x.id + '">' + e(x.started_at ? t("tsCont") : t("tsStart")) + '</button>' : '<span class="sub">' + e(x.opens_at && new Date(x.opens_at) > now ? t("tsFrom") + " " + fdt(x.opens_at) : t("tsClosed")) + '</span>';
-      return '<div style="padding:8px 0;border-top:1px solid var(--line)"><b>' + e(x.title) + '</b> · ' + e(x.subject_name) + '<p class="sub" style="margin:2px 0 6px">' + x.n + ' ' + e(t("tsQ").toLowerCase()) + (x.minutes ? ' · ' + x.minutes + ' ' + e(t("tsMinS")) : '') + (x.closes_at ? ' · ' + e(t("tsUntil")) + ' ' + e(fdt(x.closes_at)) : '') + '</p>' + st + '</div>';
+      return '<div data-ts="' + x.id + '" style="padding:8px 0;border-top:1px solid var(--line)"><b>' + e(x.title) + '</b> · ' + e(x.subject_name) + '<p class="sub" style="margin:2px 0 6px">' + x.n + ' ' + e(t("tsQ").toLowerCase()) + (x.minutes ? ' · ' + x.minutes + ' ' + e(t("tsMinS")) : '') + (x.closes_at ? ' · ' + e(t("tsUntil")) + ' ' + e(fdt(x.closes_at)) : '') + '</p>' + st + '</div>';
     }).join("") + '</div>';
     el.onclick = function (ev) { var b = ev.target.closest && ev.target.closest("[data-tgo]"); if (b) takeTest(+b.dataset.tgo, function () { myTests(el); }); };
+    cfAttach(el, "test", r.data.map(function (x) { return x.id; }), '[data-ts="%"]');
   }, function () { el.innerHTML = ""; });
 }
 function takeTest(id, done) {
@@ -2625,6 +2715,11 @@ function journalBanner() {
 
 /* ---------- простой журнал: тексты ---------- */
 Object.assign(S.ru, {
+  wkS: "Н", half1: "Недели 1–8 · Рубеж 1", half2: "Недели 9–16 · Рубеж 2", wk18: "Недели 1–8", wk916: "Недели 9–16",
+  gwT: "Баллы по неделям", gtT: "Итоговые баллы", attP: "% посещ.", tchB: "Балл преп.", totRx: "Итог (пересд.)", markRx: "Оценка (пересд.)", cfShort: "Силлабус, КТМ",
+  cfT: "Силлабус и КТМ", cfSub: "Загрузите электронный вариант: PDF, Word или Excel, до 20 МБ. Студенты предмета смогут открыть файл.",
+  cfSyl: "Силлабус", cfKtm: "КТМ", cfUp: "Загрузить файл", cfBusy: "Загружаю…", cfNone: "Файл ещё не загружен", cfBig: "Файл больше 20 МБ",
+  cfFiles: "Файлы", cfHint: "PDF, Word, Excel, картинка — до 20 МБ", needSql11: "Запустите в Supabase файл supabase-update-11.sql",
   sjK: { w: "Неделя", r1: "Рубеж 1", r2: "Рубеж 2", ex: "Экзамен", rx: "Пересдача" },
   sjHint10: "Напишите балл от 0 до 10 — он сохранится сам.", sjHint100: "Напишите балл от 0 до 100 — он сохранится сам.",
   sjWeek: "Неделя", sjThis: "эта неделя", sjPrev: "Прошлая неделя", sjNext: "Следующая неделя", sjRange: "Нужно число от 0 до %",
@@ -2634,6 +2729,11 @@ Object.assign(S.ru, {
   hsN: "Сайт сам создаст логины и пароли, предметы группы по расписанию и запишет студентов к их преподавателям.", hsB: "Добавить группу студентов"
 });
 Object.assign(S.tj, {
+  wkS: "Ҳ", half1: "Ҳафтаҳои 1–8 · Рубежи 1", half2: "Ҳафтаҳои 9–16 · Рубежи 2", wk18: "Ҳафтаҳои 1–8", wk916: "Ҳафтаҳои 9–16",
+  gwT: "Баҳоҳо аз рӯи ҳафтаҳо", gtT: "Баҳоҳои ниҳоӣ", attP: "%-и иштирок", tchB: "Бали устод", totRx: "Бали умумӣ (к-2)", markRx: "Баҳо (к-2)", cfShort: "Силлабус, КТМ",
+  cfT: "Силлабус ва КТМ", cfSub: "Нусхаи электрониро бор кунед: PDF, Word ё Excel, то 20 МБ. Донишҷӯёни фан файлро мекушоянд.",
+  cfSyl: "Силлабус", cfKtm: "КТМ", cfUp: "Бор кардани файл", cfBusy: "Бор шуда истодааст…", cfNone: "Файл ҳанӯз бор нашудааст", cfBig: "Файл аз 20 МБ калон аст",
+  cfFiles: "Файлҳо", cfHint: "PDF, Word, Excel, расм — то 20 МБ", needSql11: "Дар Supabase файли supabase-update-11.sql-ро иҷро кунед",
   sjK: { w: "Ҳафта", r1: "Рубежи 1", r2: "Рубежи 2", ex: "Имтиҳон", rx: "Азнавсупорӣ" },
   sjHint10: "Аз 0 то 10 баҳо нависед — худаш сабт мешавад.", sjHint100: "Аз 0 то 100 баҳо нависед — худаш сабт мешавад.",
   sjWeek: "Ҳафтаи", sjThis: "ҳамин ҳафта", sjPrev: "Ҳафтаи гузашта", sjNext: "Ҳафтаи оянда", sjRange: "Рақам аз 0 то % лозим аст",
@@ -2864,12 +2964,13 @@ function hwTeacher(s, el) {
           H.map(function (h) {
             var mine = SB.filter(function (x) { return x.hw_id === h.id; });
             return '<tr data-hw="' + h.id + '"><td class="nm l">' + e(h.title) + '</td><td>' + (h.due_at ? e(fdt(h.due_at)) : "—") + '</td><td>' + mine.length + '</td><td>' + mine.filter(function (x) { return x.points != null; }).length + '</td>' +
-              '<td style="white-space:nowrap"><button type="button" class="cl-b pri" data-ho="1">' + e(t("hwOpen")) + '</button> <button type="button" class="cl-b" data-he="1">✎</button> <button type="button" class="cl-b dng" data-hd="1">✕</button></td></tr>';
+              '<td style="white-space:nowrap"><button type="button" class="cl-b pri" data-ho="1">' + e(t("hwOpen")) + '</button> <button type="button" class="cl-b" data-hf="1" title="' + e(t("cfFiles")) + '">📎</button> <button type="button" class="cl-b" data-he="1">✎</button> <button type="button" class="cl-b dng" data-hd="1">✕</button></td></tr>';
           }).join("") + '</table></div>' : '<p class="sub">' + e(t("hwNone")) + '</p>';
         $("hwl").onclick = function (ev) {
           var b = ev.target.closest ? ev.target.closest("button") : null, tr = b && b.closest("tr[data-hw]"); if (!tr) return;
           var h = H.filter(function (x) { return x.id === +tr.dataset.hw; })[0];
           if (b.dataset.ho) hwSubsDlg(s, h, list);
+          if (b.dataset.hf) cfDlg(s.id, "hw", h.id, h.title);
           if (b.dataset.he) hwEditDlg(s, h, list);
           if (b.dataset.hd && confirm(t("hwDelQ"))) sb.from("mf_hw").delete().eq("id", h.id).then(list);
         };
@@ -2956,6 +3057,7 @@ function hwStudent(el) {
       return '<div class="lj-row" data-h="' + h.id + '" style="cursor:pointer"><div style="flex:1"><b>' + e(h.title) + '</b> ' + tag + '<p class="sub" style="margin:2px 0 0">' + e(sj ? sj.name : "") + (h.due_at ? ' · ' + e(t("hwDueS")) + ' ' + e(fdt(h.due_at)) : '') + '</p></div><button type="button" class="cl-b">' + e(t("hwOpen")) + '</button></div>';
     }).join("") + (H.length > show.length ? '<div class="cl-act"><button type="button" class="cl-b" id="bhwa">' + e(t("hwAll")) + ' (' + H.length + ')</button></div>' : '') + '</div>';
     if ($("bhwa")) $("bhwa").onclick = function () { HW_ALL = true; hwStudent(el); };
+    cfAttach(el, "hw", show.map(function (o) { return o.h.id; }), '[data-h="%"] > div');
     el.onclick = function (ev) {
       var row = ev.target.closest ? ev.target.closest("[data-h]") : null; if (!row) return;
       var o = H.filter(function (q) { return q.h.id === +row.dataset.h; })[0];
