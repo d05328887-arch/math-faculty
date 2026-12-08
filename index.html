@@ -295,6 +295,34 @@ details.jall{margin-top:12px}details.jall>summary{font-family:var(--hf);font-wei
 .hs{border:1.5px solid var(--accent);margin-bottom:14px}.hs h3{font-size:18px;margin:0 0 6px}.hs ol{margin:6px 0 8px;padding-left:22px;color:var(--text)}.hs li{margin:3px 0}
 .hs-b{font-size:16px;padding:13px 22px;margin-top:6px}
 .cl-bar .cl-b{background:none}
+/* быстрые баллы, «Все пришли», напоминание, метки «новое», подсказки, без интернета */
+.sj-b{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.sj-b[hidden]{display:none}
+.sj-b button{flex:1 1 calc(50% - 8px);min-height:44px;padding:6px 10px;border:1.5px solid var(--accent);border-radius:12px;background:none;color:var(--accent);font:600 15px "Fira Sans",sans-serif;cursor:pointer}
+#sjm:empty{display:none}#sjm{margin:8px 0 0}
+.sj-l li{flex-wrap:wrap;row-gap:8px}
+.sj-q{flex:1 0 100%;display:flex;gap:6px;max-width:460px;padding:0 26px 0 34px;box-sizing:border-box}
+.sj-q button{flex:1 1 0;min-width:0;height:38px;padding:0;border:1.5px solid var(--line);border-radius:10px;background:none;color:var(--text);font:600 16px "Fira Sans",sans-serif;font-variant-numeric:tabular-nums;cursor:pointer}
+.sj-q button.on{background:var(--accent);border-color:var(--accent);color:var(--onac)}
+.lall{display:block;width:100%;margin:12px 0 4px;padding:13px 16px;font-size:17px}
+.rem{border:1.5px solid var(--accent);margin:0 0 14px}.rem h3{font-size:18px;margin:0}.rem>.sub{margin:4px 0 4px}
+.rem-i{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:50px;margin-top:8px;padding:10px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg2);color:var(--text);font:600 16px "Fira Sans",sans-serif;text-align:left;cursor:pointer}
+.rem-i b{flex:none;color:var(--accent);font-variant-numeric:tabular-nums}
+.nw{position:relative}
+#tabs .nw:after,.qk .nw:after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:var(--bad);box-shadow:0 0 0 2px var(--bg2)}
+#tabs .nw:after{top:5px;left:calc(50% + 7px)}.qk .nw:after{top:12px;right:12px;box-shadow:none}
+#nav>a.nw>span:after{content:"";display:inline-block;width:8px;height:8px;margin-left:8px;border-radius:50%;background:var(--bad);vertical-align:middle}
+.hm-nw{display:flex;align-items:baseline;gap:10px;margin-top:14px;padding:12px 14px;border:1.5px dashed var(--line);border-radius:14px;color:var(--text);text-decoration:none}
+.hm-nw:hover{border-color:var(--accent)}
+.hm-nl{flex:none;color:var(--accent);font:700 13px var(--hf)}.hm-nh{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.hm-nd{flex:none;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.hm-in{display:flex;align-items:center;gap:14px;margin-top:14px;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px}
+.hm-in>svg{flex:none;width:34px;height:34px;fill:none;stroke:var(--accent);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.hm-in .btn2{margin:0}.hm-in .sub{margin:6px 0 0;font-size:14px}
+.hlp{display:inline-grid;place-items:center;width:30px;height:30px;margin:0 0 0 10px;padding:0;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--muted);font:700 16px "Fira Sans",sans-serif;letter-spacing:0;text-transform:none;vertical-align:middle;position:relative;top:-3px;cursor:pointer}
+.hlp[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+.hlp-t{margin:-6px 0 16px;padding:12px 14px;border-left:3px solid var(--accent);border-radius:0 12px 12px 0;background:var(--card);color:var(--text);font-size:16px;line-height:1.5;max-width:68ch}
+#offb{position:fixed;left:0;right:0;bottom:0;z-index:80;padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px));background:var(--warn);color:#1B2722;font:600 14px "Fira Sans",sans-serif;text-align:center}
+#offb[hidden]{display:none}
+@media (max-width:760px){body.has-tabs #offb{bottom:calc(58px + env(safe-area-inset-bottom,0px));padding-bottom:8px}}
 @media (prefers-reduced-motion:reduce){.v{animation:none!important}}
 </style>
 </head>
@@ -689,7 +717,7 @@ if(r==="journal")return journalView();
 if(r==="depts")return '<main class="v"><h2>'+t.depts+'</h2><p class="sub">'+t.deptsSub+'</p>'+cards()+'</main>';
 if(r==="history")return '<main class="v"><h2>'+t.histT+'</h2><p class="sub">'+t.histSub+'</p><div class="tl">'+t.tl.map(function(e){return '<div><b>'+e[0]+'</b><p>'+e[1]+'</p></div>';}).join("")+'</div><h2>'+t.deans+'</h2><div class="chips">'+DN.map(function(n){return '<span>'+n+'</span>';}).join("")+'</div><h2>'+t.ach+'</h2><div class="grid">'+t.ac.map(function(a){return '<div class="card"><p style="color:var(--text);font-size:15px">'+a+'</p></div>';}).join("")+'</div></main>';
 if(r==="dean")return '<main class="v"><h2>'+t.deanT+'</h2><div class="card row">'+av(DEAN[0],1)+'<div><h3 style="font-size:22px">'+DEAN[0]+'</h3><p>'+t.dRole+'</p><p>🏢 '+t.bld+' · 🌐 hgu.tj</p></div></div><h2>'+t.deps+'</h2><div class="grid">'+DEAN[1].map(function(n,i){return '<div class="card p">'+av(n)+'<div><h3>'+n+'</h3><p>'+t.dr[i]+'</p></div></div>';}).join("")+'</div>'+(DEAN[2]&&DEAN[2].length?'<h2>'+t.dst+'</h2><div class="grid">'+DEAN[2].map(function(p){return '<div class="card p">'+av(p[0])+'<div><h3>'+p[0]+'</h3><p>'+(L==="tj"?p[2]:p[1])+'</p></div></div>';}).join("")+'</div>':'')+'<h2>'+t.addr+'</h2><div class="card"><p>'+t.addrV+'</p></div></main>';
-return hero()+'<main class="v hm"><div id="hm-today"></div><div id="hm-quick"></div><h2>'+t.depts+'</h2>'+cards()+'<p class="facts">'+[["1932",0],["1700+",1],[String(D.reduce(function(a,d){return a+1+d.p.length;},0)),2],[String(D.length),3]].map(function(s){return '<span><b>'+s[0]+'</b> '+t.st[s[1]]+'</span>';}).join("")+'</p></main>';}
+return hero()+'<main class="v hm"><div id="hm-rem"></div><div id="hm-today"></div><div id="hm-quick"></div><div id="hm-news"></div><div id="hm-tg"></div><div id="hm-inst"></div><h2>'+t.depts+'</h2>'+cards()+'<p class="facts">'+[["1932",0],["1700+",1],[String(D.reduce(function(a,d){return a+1+d.p.length;},0)),2],[String(D.length),3]].map(function(s){return '<span><b>'+s[0]+'</b> '+t.st[s[1]]+'</span>';}).join("")+'</p></main>';}
 function render(){var r=(location.hash||"#home").slice(1);nav(r);document.getElementById("app").innerHTML=view(r);if(r==="schedule")bindSched();if(r==="rooms")bindRooms();if(r==="calc")bindCalc();if(r==="journal"&&!document.getElementById("clv"))bindJ();}
 (function(){var b0=JSON.stringify(JD);JD=jmig(JD);if(JSON.stringify(JD)!==b0)jsave();JC=JC.map(jsn).filter(function(v,i,a){return a.indexOf(v)===i;});try{localStorage.setItem("jsub",JSON.stringify(JC));}catch(e){}})();
 window.addEventListener("hashchange",function(){render();window.scrollTo(0,0);});
@@ -722,11 +750,13 @@ var ji=mkIn("application/json,.json",function(f){var r=new FileReader();r.onload
 var NB=[{d:"2026-11-28",ru:["Новые возможности сайта","Расписание группы можно добавить в календарь телефона, меню стало удобнее на смартфоне, а абитуриенты могут узнать, как поступить и кем работать после выпуска."],tj:["Имкониятҳои нави сомона","Ҷадвали дарсҳои гурӯҳро ба тақвими телефон илова кардан мумкин аст, меню дар смартфон қулайтар шуд, довталабон метавонанд бифаҳманд, ки чӣ тавр дохил шаванд ва пас аз хатм дар куҷо кор кунанд."]},{d:"2026-11-23",ru:["Обновлён сайт факультета","Добавлены поиск сотрудников, раздел «Сегодня», новости и информация для абитуриентов."],tj:["Сомонаи факулта навсозӣ шуд","Ҷустуҷӯи кормандон, бахши «Имрӯз», хабарҳо ва маълумот барои довталабон илова шуд."]}];
 function news(){var u=ld("news",[]).map(function(i){return {d:i.d,h:i.h,x:i.x,id:i.id,u:1};}),b=NB.map(function(i,k){return {d:i.d,h:i[L][0],x:i[L][1],id:"b"+k};});return u.concat(b).sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:0;});}
 function nc(i){return '<div class="card nc"><span class="tag">'+ea(i.d).split("-").reverse().join(".")+'</span><h3 style="margin-top:8px">'+ea(i.h)+'</h3>'+(i.x?'<p>'+ea(i.x)+'</p>':"")+(PE&&i.u?'<button class="del" data-a="x-del" data-id="'+i.id+'">✕</button>':"")+'</div>';}
-function ticker(){var el=document.getElementById("tick");if(!el)return;var it=news();if(!it.length){el.hidden=true;el.innerHTML="";return;}
-var one=it.map(function(i){return '<a href="#news"><b>'+ea(i.d).split("-").reverse().slice(0,2).join(".")+'</b>'+ea(i.h)+(i.x?' — '+ea(i.x):'')+'</a>';}).join(""),len=it.reduce(function(s,i){return s+i.h.length+(i.x||"").length;},0);
-var html='<span class="tk-l">'+N("news")+'</span><div class="tk-w"><div class="tk-t" style="animation-duration:'+Math.max(18,Math.round(len*0.22))+'s">'+one+'<span aria-hidden="true" style="display:inline-flex">'+one.replace(/<a /g,'<a tabindex="-1" ')+'</span></div></div>';
-if(el.dataset.h!==html){el.innerHTML=html;el.dataset.h=html;}el.hidden=false;}
+function ticker(){var el=document.getElementById("tick");if(el){el.hidden=true;el.innerHTML="";}}
 function newsV(){return '<main class="v"><h2>'+N("nwT")+'</h2><p class="sub">'+N("nwSub")+'</p><div class="grid">'+(news().map(nc).join("")||'<p>'+N("nothing")+'</p>')+'</div></main>';}
+/* ---- главная: последняя новость одной строкой и «Установить на телефон» ---- */
+NX.ru.inst2="Установить на телефон";NX.tj.inst2="Ба телефон насб кардан";NX.ru.inst2s="Сайт будет открываться с экрана телефона, как приложение.";NX.tj.inst2s="Сайт аз экрани телефон мисли барнома кушода мешавад.";
+function homeX(){var nw=document.getElementById("hm-news");if(nw){var it=news()[0];nw.innerHTML=it?'<a class="hm-nw" href="#news"><span class="hm-nl">'+N("news")+'</span><span class="hm-nh">'+ea(it.h)+'</span><span class="hm-nd">'+ea(it.d).split("-").reverse().slice(0,2).join(".")+'</span></a>':"";}
+var ins=document.getElementById("hm-inst");if(!ins)return;var sa=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone,mob=DP||(window.matchMedia&&matchMedia("(pointer: coarse)").matches);
+ins.innerHTML=sa||!mob||location.protocol==="file:"?"":'<div class="hm-in"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7v7M9 11.5l3 3 3-3M10.5 18.5h3"/></svg><div><button class="btn2" data-a="x-inst">'+N("inst2")+'</button><p id="ih" class="sub">'+N("inst2s")+'</p></div></div>';}
 /* ---- абитуриентам ---- */
 function applyV(){var c={};SC.groups.forEach(function(g){c[g.spec]=(c[g.spec]||0)+1;});
 return '<main class="v"><h2>'+N("aT")+'</h2><p class="sub">'+N("aSub")+'</p><h3>'+N("aSpec")+'</h3><div class="grid">'+Object.keys(c).map(function(k){return '<div class="card"><h3>'+(N("sp")[k]||k)+'</h3><p>'+c[k]+' '+N("grp")+'</p></div>';}).join("")+'</div><div class="card" style="margin-top:16px"><h3>'+N("aDocs")+'</h3><ul>'+N("docs").map(function(d){return '<li>'+d+'</li>';}).join("")+'</ul></div><div class="card" style="margin-top:16px"><p style="color:var(--text)">'+N("aForms")+'</p><p>'+N("aInfo")+'</p><p>🌐 hgu.tj · '+T[L].addrV+'</p></div></main>';}
@@ -765,16 +795,16 @@ else if(a==="x-ex"){dl(new Blob([JSON.stringify(PHO)],{type:"application/json"})
 else if(a==="x-im")ji.click();
 else if(a==="x-add"){dlg(N("nwH"),{input:1,cancel:1},function(o1,hh){if(!o1||!hh)return;dlg(N("nwX"),{input:1,cancel:1},function(o2,x){if(!o2)return;dlg(N("nwD"),{input:1,cancel:1},function(o3,d){if(!o3)return;d=(d||"").trim()||new Date().toISOString().slice(0,10);var u2=ld("news",[]);u2.push({id:"u"+Date.now(),d:d,h:hh,x:x||""});sv("news",u2);render();});});});}
 else if(a==="x-del"){sv("news",ld("news",[]).filter(function(i){return i.id!==el.dataset.id;}));render();}
-else if(a==="x-inst"){if(DP){DP.prompt();}else{var ih=document.getElementById("ih"),f=location.protocol==="file:";ih.textContent=f?(L==="tj"?"Насб аз файл кор намекунад: сомонаро ба ҳостинг бор карда, тавассути пайванди https кушоед.":"С локального файла установка не работает: загрузите сайт на хостинг и откройте по ссылке https."):(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?(L==="tj"?"Барнома аллакай насб шудааст.":"Приложение уже установлено."):N("instH"));}}});
+else if(a==="x-inst"){if(DP){var dp=DP;DP=null;dp.prompt();if(dp.userChoice)dp.userChoice.then(function(){homeX();});}else{var ih=document.getElementById("ih"),f=location.protocol==="file:";ih.textContent=f?(L==="tj"?"Насб аз файл кор намекунад: сомонаро ба ҳостинг бор карда, тавассути пайванди https кушоед.":"С локального файла установка не работает: загрузите сайт на хостинг и откройте по ссылке https."):(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?(L==="tj"?"Барнома аллакай насб шудааст.":"Приложение уже установлено."):N("instH"));}}});
 /* ---- встраивание в приложение ---- */
 var _nav=nav;nav=function(r){_nav(r);var n=document.getElementById("nav");function mk(h,l){return '<a href="#'+h+'" class="'+(r===h?"on":"")+'">'+l+'</a>';}
 (n.querySelector(':scope>a[href="#home"]')||n.querySelector(":scope>a")).insertAdjacentHTML("afterend",mk("today",N("today"))+mk("search",N("search")));
 n.querySelector('a[href="#dean"]').insertAdjacentHTML("afterend",mk("news",N("news"))+mk("apply",N("apply")));ticker();};
 var _v=view;view=function(r){if(r==="today")return todayV();if(r==="search")return searchV();if(r==="news")return newsV();if(r==="apply")return applyV();
 return _v(r);};
-var _r=render;render=function(){_r();var r=(location.hash||"#home").slice(1);if(r==="today"){document.getElementById("mg").onchange=function(){sv("mygrp",this.value);render();};}if(r==="search")bS();tools(r);};
+var _r=render;render=function(){_r();var r=(location.hash||"#home").slice(1);if(r==="today"){document.getElementById("mg").onchange=function(){sv("mygrp",this.value);render();};}if(r==="search")bS();if(r==="home")homeX();tools(r);};
 /* ---- PWA ---- */
-window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();DP=e;});
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();DP=e;if(document.getElementById("hm-inst"))homeX();});window.addEventListener("appinstalled",function(){DP=null;homeX();});
 try{function ic(z){var c=document.createElement("canvas");c.width=c.height=z;var x=c.getContext("2d");x.fillStyle="#1d4ed8";x.fillRect(0,0,z,z);x.fillStyle="#fff";x.font="bold "+z*.6+"px Georgia";x.textAlign="center";x.textBaseline="middle";x.fillText("Σ",z/2,z/2);return c.toDataURL("image/png");}
 var i192="icon-192.png",hd=document.head;
 hd.insertAdjacentHTML("beforeend",'<meta name="theme-color" content="#141D19"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Мат. факультет"><link rel="apple-touch-icon" href="'+i192+'"><link rel="icon" href="'+i192+'">');
@@ -1039,13 +1069,40 @@ function deEmo(el){if(!el||el.closest(".cl-m,.cl-it p,[data-cfp]"))return;var w=
 function deEmoAll(root){if(root.nodeType!==1)return;if(root.matches&&root.matches(ESEL))deEmo(root);[].forEach.call(root.querySelectorAll(ESEL),deEmo);}
 new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,function(x){if(x.nodeType===1)deEmoAll(x);else if(x.nodeType===3&&x.parentNode&&x.parentNode.matches&&x.parentNode.matches(ESEL))deEmo(x.parentNode);});});}).observe(document.body,{childList:true,subtree:true});
 var FX={depts:"Σ ∫ ∞",history:"1932 → 2026",schedule:"Δt = 50′",today:"t ∈ [8:00; 18:10]",journal:"∑ x / n",calc:"R₁ + R₂ + E",rooms:"∃ x : x ∉ A",scores:"∑ x / n",search:"x = ?"};
+/* ---- кнопка «?» у заголовка страницы: что здесь делать ---- */
+var HLP={ru:{schedule:"Выберите группу — увидите все пары недели: время, предмет, преподавателя и аудиторию.",
+journal:"Выберите предмет и что ставите: «Неделя», «Рубеж» или «Экзамен». Нажмите цифру под фамилией или впишите балл — он сохранится сам. Стрелки ‹ › меняют неделю.",
+scores:"Здесь все ваши баллы: по неделям, рубежи, экзамен и итог. Итог = среднее двух рубежей × 0,6 + экзамен × 0,4. От 91 — «5», от 76 — «4», от 51 — «3».",
+ann:"Объявления деканата и кафедр. Новые — сверху.",mat:"Учебные материалы: лекции, задания и файлы. Нажмите на файл, чтобы открыть его.",
+chat:"Переписка с группой и преподавателями. Выберите чат и напишите сообщение внизу — можно приложить фото или файл.",
+subj:"Все предметы факультета. Выберите предмет — увидите студентов, баллы, силлабус и КТМ.",
+admin:"Управление сайтом: люди, группы, пароли и настройки. Чтобы добавить студентов, нажмите «Добавить группу студентов».",
+login:"Ваш кабинет: смена пароля, зачётка, Telegram и выход с сайта.",loginF:"Введите логин и пароль из карточки, которую выдал деканат. Если забыли пароль — нажмите «Забыли пароль?».",
+news:"Новости и события факультета — самые новые сверху.",search:"Напишите фамилию сотрудника — увидите его кафедру и пары.",
+calc:"Впишите баллы за рубежи и экзамен — сайт сам посчитает итог и оценку.",rooms:"Выберите день и пару — увидите, какие аудитории свободны."},
+tj:{schedule:"Гурӯҳро интихоб кунед — ҳамаи дарсҳои ҳафтаро мебинед: вақт, фан, омӯзгор ва аудитория.",
+journal:"Фан ва навъи баҳоро интихоб кунед: «Ҳафта», «Рубеж» ё «Имтиҳон». Рақамро зери ному насаб пахш кунед ё баҳо нависед — худаш сабт мешавад. Тирчаҳои ‹ › ҳафтаро иваз мекунанд.",
+scores:"Ҳамаи баҳоҳои шумо: аз рӯи ҳафтаҳо, рубежҳо, имтиҳон ва натиҷа. Натиҷа = миёнаи ду рубеж × 0,6 + имтиҳон × 0,4. Аз 91 — «5», аз 76 — «4», аз 51 — «3».",
+ann:"Эълонҳои деканат ва кафедраҳо. Навҳо — дар боло.",mat:"Маводи таълимӣ: лексияҳо, супоришҳо ва файлҳо. Барои кушодан файлро пахш кунед.",
+chat:"Мукотиба бо гурӯҳ ва омӯзгорон. Чатро интихоб кунед ва дар поён паём нависед — акс ё файл ҳам замима кардан мумкин.",
+subj:"Ҳамаи фанҳои факулта. Фанро интихоб кунед — донишҷӯён, баҳоҳо, силлабус ва КТМ-ро мебинед.",
+admin:"Идоракунии сайт: одамон, гурӯҳҳо, рамзҳо ва танзимот. Барои илова кардани донишҷӯён «Илова кардани гурӯҳи донишҷӯён»-ро пахш кунед.",
+login:"Кабинети шумо: ивази рамз, зачётка, Telegram ва баромадан аз сайт.",loginF:"Логин ва рамзро аз корте, ки деканат додааст, ворид кунед. Агар рамзро фаромӯш карда бошед — «Паролро фаромӯш кардед?»-ро пахш кунед.",
+news:"Хабарҳо ва рӯйдодҳои факулта — навтаринҳо дар боло.",search:"Насаби кормандро нависед — кафедра ва дарсҳояшро мебинед.",
+calc:"Баҳоҳои рубеж ва имтиҳонро нависед — сайт худаш натиҷа ва баҳоро ҳисоб мекунад.",rooms:"Рӯз ва дарсро интихоб кунед — аудиторияҳои холиро мебинед."}};
+function helpBtn(r,h2){var k=r==="login"&&document.getElementById("fin")?"loginF":r,tx=HLP[L][k];if(!h2||!tx||h2.querySelector(".hlp"))return;if(r==="journal"&&!document.getElementById("clv"))return;
+h2.insertAdjacentHTML("beforeend",'<button type="button" class="hlp" aria-expanded="false" aria-label="'+(L==="tj"?"Ёрдам":"Подсказка")+'">?</button>');
+h2.querySelector(".hlp").onclick=function(){var nx=h2.nextElementSibling,op=nx&&nx.classList.contains("hlp-t");if(op)nx.remove();else h2.insertAdjacentHTML("afterend",'<p class="hlp-t" role="note">'+ea(HLP[L][r==="login"&&document.getElementById("fin")?"loginF":r])+'</p>');this.setAttribute("aria-expanded",op?"false":"true");};}
+/* ---- нет интернета: плашка внизу ---- */
+function offl(){var o=navigator.onLine===false,b=document.getElementById("offb");if(o&&!b){b=document.createElement("div");b.id="offb";b.setAttribute("role","status");document.body.appendChild(b);}if(!b)return;b.textContent=L==="tj"?"Интернет нест — маълумоти захирашуда нишон дода мешавад":"Нет интернета — показаны сохранённые данные";b.hidden=!o;}
+window.addEventListener("online",offl);window.addEventListener("offline",offl);offl();
 var _rb=render;render=function(){_rb();var r=(location.hash||"#home").slice(1);document.body.setAttribute("data-r",r);deEmoAll(document.getElementById("app"));
-var h2=document.querySelector("#app main>h2:first-child");if(h2&&FX[r])h2.setAttribute("data-f",FX[r]);
+var h2=document.querySelector("#app main>h2:first-child");if(h2&&FX[r])h2.setAttribute("data-f",FX[r]);helpBtn(r,h2);
 var hd=document.querySelector("header");if(hd)document.documentElement.style.setProperty("--hh",hd.offsetHeight+"px");};
 render();
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="cloud.js?v=18"></script>
+<script src="cloud.js?v=19"></script>
 </body>
 </html>

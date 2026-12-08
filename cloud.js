@@ -88,7 +88,7 @@ ru: {
   mjT: "Старый журнал хранится только в этом браузере", mjHint: "Здесь найдено предметов с баллами: %. Если почистить браузер или сменить телефон — они пропадут. Перенесите их в «Мои предметы»: баллы и «н» попадут в общую базу (уже поставленные там баллы не перезаписываются).",
   mjBtn: "Перенести в «Мои предметы»", mjBusy: "Переношу: %…", mjDone: "Перенесено: предметов %1, баллов %2, пропусков %3.", mjErr: "Не удалось записать: % (например, рубеж ещё не открыт).",
   mjNoSubj: "Нет в базе или не ваш предмет", mjNoStud: "Не найдены студенты",
-  atS: { p: "✓", a: "Н", l: "О", e: "У" }, atL: { p: "был", a: "нб — не был", l: "опоздал", e: "уважительная причина" }, atT: "Посещаемость", atAll: "Все остальные были",
+  atS: { p: "✓", a: "Н", l: "О", e: "У" }, atL: { p: "был", a: "нб — не был", l: "опоздал", e: "уважительная причина" }, atT: "Посещаемость", atAll: "Все пришли",
   atHint: "✓ — был, Н — не был, О — опоздал, У — уважительная причина. Нажмите ещё раз, чтобы снять отметку. Дневной балл сохраняется сразу.",
   pairS: "пара", ljBtn: "Журнал занятия", needSql7: "Запустите в Supabase файл supabase-update-7 (части 1–2).",
   myToday: "Мои пары сегодня", nowS: "сейчас", roomS: "ауд.", sunday: "Сегодня воскресенье — занятий нет.", noLessons: "Сегодня пар нет.",
@@ -214,7 +214,7 @@ tj: {
   mjT: "Журнали кӯҳна танҳо дар ҳамин браузер нигоҳ дошта мешавад", mjHint: "Дар ин ҷо фанҳо бо баҳо ёфт шуданд: %. Агар браузерро тоза кунед ё телефонро иваз кунед — онҳо гум мешаванд. Онҳоро ба «Фанҳои ман» гузаронед: баҳоҳо ва «н» ба базаи умумӣ мегузаранд (баҳоҳои мавҷуда иваз намешаванд).",
   mjBtn: "Гузаронидан ба «Фанҳои ман»", mjBusy: "Гузаронида мешавад: %…", mjDone: "Гузаронида шуд: фанҳо %1, баҳоҳо %2, ғоибҳо %3.", mjErr: "Сабт нашуд: % (масалан, рубеж ҳоло кушода нест).",
   mjNoSubj: "Дар база нест ё фани шумо нест", mjNoStud: "Донишҷӯён ёфт нашуданд",
-  atS: { p: "✓", a: "Н", l: "Д", e: "С" }, atL: { p: "ҳозир", a: "ғоиб", l: "дер омад", e: "сабаби узрнок" }, atT: "Давомот", atAll: "Боқимонда ҳама ҳозир",
+  atS: { p: "✓", a: "Н", l: "Д", e: "С" }, atL: { p: "ҳозир", a: "ғоиб", l: "дер омад", e: "сабаби узрнок" }, atT: "Давомот", atAll: "Ҳама омаданд",
   atHint: "✓ — ҳозир, Н — ғоиб, Д — дер омад, С — сабаби узрнок. Барои бекор кардан боз пахш кунед. Баҳои рӯзона фавран захира мешавад.",
   pairS: "ҷуфт", ljBtn: "Журнали дарс", needSql7: "Дар Supabase файли supabase-update-7-ро (қисмҳои 1–2) иҷро кунед.",
   myToday: "Дарсҳои ман имрӯз", nowS: "ҳозир", roomS: "синф", sunday: "Имрӯз якшанбе — дарс нест.", noLessons: "Имрӯз дарс нест.",
@@ -393,7 +393,7 @@ function loadMe() {
     if (!USER) { ME = null; return; }
     return Promise.all([sb.from("profiles").select("*").eq("id", USER.id).maybeSingle(), loadSettings(), loadSchedule()]).then(function (rs) {
       ME = rs[0].data || null; MFA_NEED = false;
-      if (ME && ME.blocked) { ME = null; USER = null; return sb.auth.signOut(); }
+      if (ME && ME.blocked) { ME = null; USER = null; return mfOut(); }
       rememberGroup();
       // администратор с включённым вторым шагом должен ввести код
       if (ME && ME.role === "admin") return mfaState().then(function (st) { MFA_NEED = !!(st.ok && st.need && st.verified.length); });
@@ -483,6 +483,7 @@ function homeFill() {
   hg.textContent = gr + (nm ? ", " + nm : "");
   hs.textContent = ME.role === "student" && ME.grp ? t("grp") + " " + ME.grp : (t("role")[ME.role] || "");
   if ($("hm-today")) { todayCard($("hm-today")); if (ME.role !== "student") startBtn($("hm-today")); }
+  remCard($("hm-rem")); homeTg($("hm-tg"));
   setTimeout(tour, 400);
   var q = $("hm-quick"); if (!q) return;
   var G = { scores: "∑", journal: "∫", subj: "∂", admin: "∀", ann: "!", mat: "π", chat: "≈", schedule: "Δt", today: "t" }, out = [];
@@ -493,6 +494,7 @@ function homeFill() {
     out.push('<a href="#' + k + '"><b aria-hidden="true">' + G[k] + '</b><span>' + e(a.textContent.replace(/^[^0-9A-Za-zА-Яа-яЁёӮӯҲҳҶҷӢӣҚқҒғ]+/, "").trim()) + '</span></a>');
   });
   q.innerHTML = out.length ? '<div class="qk">' + out.join("") + '</div>' : "";
+  badgeApply();
 }
 // большая кнопка «Начать пару» для текущей или следующей пары преподавателя
 function startBtn(el) {
@@ -524,6 +526,67 @@ function tour() {
   $("tskip").onclick = done;
   draw();
 }
+// выход: заодно стираем сохранённые для работы без интернета личные данные
+function mfOut() { try { if (window.caches) caches.delete("mf-api"); } catch (x) {} return sb.auth.signOut(); }
+// напоминание преподавателю: с четверга — за эту неделю, в пн–ср — за прошлую
+function remCard(el) {
+  if (!el || !ME || ME.role === "student" || isParent()) return;
+  var dw = new Date().getDay(), mon = monOf(today());
+  if (dw >= 1 && dw <= 3) mon = addDays(mon, -7);
+  var wk = weekNo(mon); if (wk < 1 || wk > 16) return;
+  subjCache().then(function (all) {
+    var my = (all || []).filter(function (s) { return !s.archived && mySubj(s); }); if (!my.length) return;
+    var ids = my.map(function (s) { return s.id; });
+    return Promise.all([
+      sb.from("enrollments").select("subject_id, student_id, profiles(blocked)").in("subject_id", ids),
+      sb.from("grades").select("subject_id, student_id").eq("kind", "w").in("subject_id", ids).gte("day", mon).lt("day", addDays(mon, 7))
+    ]).then(function (rs) {
+      var en = {}, gd = {};
+      (rs[0].data || []).forEach(function (x) { if (x.profiles && x.profiles.blocked) return; (en[x.subject_id] = en[x.subject_id] || {})[x.student_id] = 1; });
+      (rs[1].data || []).forEach(function (x) { if (en[x.subject_id] && en[x.subject_id][x.student_id]) (gd[x.subject_id] = gd[x.subject_id] || {})[x.student_id] = 1; });
+      var todo = my.map(function (s) { var n = Object.keys(en[s.id] || {}).length, d = Object.keys(gd[s.id] || {}).length; return { s: s, n: n, d: d }; }).filter(function (x) { return x.n && x.d < x.n; });
+      if (!todo.length || !$("hm-rem")) { el.innerHTML = ""; return; }
+      el.innerHTML = '<section class="rem card"><h3>' + e(t("remT").replace("%", wk)) + '</h3><p class="sub">' + e(t("remS")) + '</p>' +
+        todo.map(function (x) { return '<button type="button" class="rem-i" data-rs="' + x.s.id + '"><span>' + e(x.s.name) + (x.s.grp ? ' · ' + e(x.s.grp) : '') + '</span><b>' + x.d + ' / ' + x.n + '</b></button>'; }).join("") + '</section>';
+      el.onclick = function (ev) { var b = ev.target.closest("[data-rs]"); if (!b) return; SUBJ = +b.dataset.rs; SJK = "w"; SJM = mon; location.hash = "journal"; };
+    });
+  }).catch(function () {});
+}
+// карточка «Подключить Telegram» на главной — только если бот настроен и человек ещё не подключён
+function homeTg(el) {
+  if (!el || !ME) return;
+  sb.rpc("mf_tg_info").then(function (r) { if (r.error || !r.data || !r.data.bot || r.data.linked || !$("hm-tg")) return; tgCard(el); }, function () {});
+}
+// красная точка «новое» на вкладках: Мои баллы, Чат, Объявления
+var BDG = { scores: false, chat: false, ann: false }, BDG_T = 0, BDG_R = "";
+function seenK(k) { return "mf_seen_" + (ME ? ME.id : "") + "_" + k; }
+function seenGet(k) { try { return localStorage.getItem(seenK(k)); } catch (x) { return null; } }
+function seenSet(k) { try { localStorage.setItem(seenK(k), new Date().toISOString()); } catch (x) {} }
+function badgeApply() {
+  var hid = false;
+  Object.keys(BDG).forEach(function (k) {
+    var on = !!BDG[k] && !!ME;
+    [].forEach.call(document.querySelectorAll('#nav > a[href="#' + k + '"], #tabs a[href="#' + k + '"], .qk a[href="#' + k + '"]'), function (a) { a.classList.toggle("nw", on); });
+    if (on && !document.querySelector('#tabs a[href="#' + k + '"]')) hid = true;
+  });
+  var m = $("tbm"); if (m) m.classList.toggle("nw", hid);
+}
+function badgeCheck(force) {
+  if (!ME || !isMember()) return badgeApply();
+  badgeApply();
+  if (!force && Date.now() - BDG_T < 45000) return; BDG_T = Date.now();
+  var q = [];
+  function chk(k, mk) {
+    if (k === BDG_R) return;
+    var st = seenGet(k); if (!st) { seenSet(k); return; }
+    q.push(mk(st).then(function (r) { BDG[k] = !!(r && !r.error && r.data && r.data.length); }, function () {}));
+  }
+  if (ME.role === "student") chk("scores", function (st) { return sb.from("grades").select("updated_at").eq("student_id", ME.id).gt("updated_at", st).limit(1); });
+  chk("chat", function (st) { return sb.from("messages").select("id").neq("user_id", ME.id).gt("created_at", st).limit(1); });
+  chk("ann", function (st) { return sb.from("announcements").select("id").gt("created_at", st).limit(1); });
+  if (q.length) Promise.all(q).then(badgeApply);
+}
+setInterval(function () { if (ME && document.visibilityState !== "hidden") badgeCheck(); }, 60000);
 // карточки входа для печати (на группу)
 function lcardsDlg(all) {
   var studs = all.filter(function (u) { return live(u) && u.role === "student"; }), gl = {};
@@ -547,6 +610,7 @@ function lcardsDlg(all) {
 }
 function bind(r) {
   JRN = r === "journal";
+  if (ME && isMember()) { if (BDG.hasOwnProperty(BDG_R)) seenSet(BDG_R); if (BDG.hasOwnProperty(r)) { seenSet(r); BDG[r] = false; } BDG_R = r; badgeCheck(); }
   if (r === "home" && isMember()) setTimeout(homeFill, 0);
   if (r === "journal" && isMember() && (isTeacher() || isAdmin())) { if (CH) { sb.removeChannel(CH); CH = null; } if (REC) stopRec(false); setTimeout(journalBanner, 0); return subjV(); }
   if (r === "journal" && !$("clv")) setTimeout(journalBanner, 0);
@@ -617,7 +681,7 @@ function loginV() {
   if (isMember() && ME.role === "student") { hwStudent($("myhw")); reqCard($("myrq")); surveyCard($("mysv")); }
   if (isMember() && ME.role !== "student") { curatorCard($("mycur")); surveyMine($("mysvr")); workloadMine($("mywl")); }
   if (isMember()) { tgCard($("mytg")); if (ME.role === "student") myTests($("mytst")); todayCard($("mytd")); (ME.role === "student" ? Promise.resolve() : subjCache().catch(function () {})).then(function () { if ($("myex")) myExams($("myex")); }); }
-  $("bout").onclick = function () { sb.auth.signOut().then(function () { USER = ME = null; X.render(); }); };
+  $("bout").onclick = function () { mfOut().then(function () { USER = ME = null; X.render(); }); };
   if (isMember()) myGrades();
 }
 function myGrades(p, el, bare) {
@@ -917,7 +981,7 @@ function subjBody(s) {
     GRD = '<h2>' + e(t("grades")) + '</h2><p class="sub">' + e(t("grHint")) + '</p><div class="row" style="gap:8px;margin-bottom:10px"><input type="date" class="cl-in" id="wkd" value="' + today() + '" style="width:auto"><button class="cl-b" id="bved">⬇ ' + e(t("vedBtn")) + '</button><button class="cl-b" id="bvp">🖨 ' + e(t("prBtn")) + '</button><button class="cl-b" id="blg">🕘 ' + e(t("logBtnS")) + '</button></div><div class="row" style="gap:8px;margin:-2px 0 10px"><select class="cl-in" id="wks" style="width:auto"></select><button class="cl-b pri" id="blj">📋 ' + e(t("ljBtn")) + '</button></div><p class="sub" id="semi"></p><div class="sj-k jh" id="jhalf"><button type="button" data-h="1">' + e(t("half1")) + '</button><button type="button" data-h="2">' + e(t("half2")) + '</button></div><div class="jt cl-tbl" id="gtbl"></div><div id="tsec" style="margin-top:18px"></div><div id="hwsec" style="margin-top:18px"></div>';
   var SJ = '<div class="sj card"><div class="sj-k" id="sjk">' + ["w", "r1", "r2", "ex", "rx"].map(function (k) { return '<button type="button" data-k="' + k + '"' + (k === SJK ? ' class="on"' : '') + '>' + e(t("sjK")[k]) + '</button>'; }).join("") + '</div>' +
     '<div class="sj-w" id="sjw"><button type="button" data-d="-7" aria-label="' + e(t("sjPrev")) + '">‹</button><span id="sjwt"></span><button type="button" data-d="7" aria-label="' + e(t("sjNext")) + '">›</button></div>' +
-    '<p class="sj-h" id="sjh"></p><ol class="sj-l" id="sjl"><li class="sub">' + e(t("loading")) + '</li></ol></div>';
+    '<p class="sj-h" id="sjh"></p><div class="sj-b" id="sjb"><button type="button" data-qa="10">' + e(t("sjQ10")) + '</button><button type="button" data-qp="1">' + e(t("sjQPrev")) + '</button></div><p class="cl-msg" id="sjm"></p><ol class="sj-l" id="sjl"><li class="sub">' + e(t("loading")) + '</li></ol></div>';
   var TSEC = '<div id="tsec" style="margin-top:18px"></div><div id="hwsec" style="margin-top:18px"></div>';
   var CFC = '<div class="card cfc"><h3>' + e(t("cfT")) + '</h3><p class="sub">' + e(t("cfSub")) + '</p><div id="cfsyl"></div><div id="cfktm"></div></div>';
   b.innerHTML = JRN ? SJ + CFC + '<details class="card jall" id="jall"><summary>' + e(t("sjAll")) + '</summary><div style="margin-top:12px">' + GRD.replace(/^<h2>[^<]*<\/h2><p class="sub">/, '<p class="sub">').replace(TSEC, '') + '</div></details>' +
@@ -973,14 +1037,42 @@ function subjBody(s) {
             if (k !== "w") return { v: G[pid + "|" + k + "|2000-01-01"], day: "2000-01-01" };
             var w = wkPick(G, pid, weekNo(SJM)); return { v: w.v, day: w.v == null ? "" : w.day };
           }
+          $("sjb").hidden = k !== "w" || !!lk || !en.length; msg($("sjm"), "");
+          function chips(v) { return k !== "w" || lk ? "" : '<div class="sj-q">' + [5, 6, 7, 8, 9, 10].map(function (n) { return '<button type="button" data-qv="' + n + '"' + (v != null && +v === n ? ' class="on"' : '') + '>' + n + '</button>'; }).join("") + '</div>'; }
           $("sjl").innerHTML = en.length ? en.map(function (p, i) {
             var c = valOf(p.id), nm = p.full_name || p.login;
-            return '<li><span class="sj-n">' + (i + 1) + '</span><span class="sj-nm">' + e(nm) + '</span><input type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" maxlength="5" data-st="' + p.id + '" data-day="' + c.day + '" value="' + (c.v != null ? c.v : "") + '" aria-label="' + e(nm) + '"' + (lk ? " disabled" : "") + '><i class="sj-s" aria-hidden="true"></i></li>';
+            return '<li><span class="sj-n">' + (i + 1) + '</span><span class="sj-nm">' + e(nm) + '</span><input type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" maxlength="5" data-st="' + p.id + '" data-day="' + c.day + '" value="' + (c.v != null ? c.v : "") + '" aria-label="' + e(nm) + '"' + (lk ? " disabled" : "") + '><i class="sj-s" aria-hidden="true"></i>' + chips(c.v) + '</li>';
           }).join("") : '<li class="sub">' + e(t("empty")) + '</li>';
           var L0 = $("sjl");
           L0.onkeydown = function (ev) { if (ev.key !== "Enter" || !ev.target.dataset.st) return; ev.preventDefault(); var all = [].slice.call(L0.querySelectorAll("input")), i = all.indexOf(ev.target); if (all[i + 1]) all[i + 1].focus(); else ev.target.blur(); };
-          L0.onchange = function (ev) {
-            var el = ev.target, pid = el.dataset && el.dataset.st; if (!pid) return;
+          function markQ(li, v) { var q = li.querySelector(".sj-q"); if (q) [].forEach.call(q.children, function (b) { b.classList.toggle("on", v != null && +b.dataset.qv === v); }); }
+          L0.onclick = function (ev) {
+            var b = ev.target.closest ? ev.target.closest("[data-qv]") : null; if (!b) return;
+            var inp = b.closest("li").querySelector("input[data-st]"); if (!inp || inp.disabled) return;
+            inp.value = b.dataset.qv; saveEl(inp);
+          };
+          // «Всем 10» и «Как на прошлой неделе» — только пустые клетки, одним запросом
+          $("sjb").onclick = function (ev) {
+            var b = ev.target.closest("button"); if (!b) return;
+            var prev = !!b.dataset.qp, pw = weekNo(SJM) - 1, rows = [], els = [], empty = 0;
+            [].forEach.call(L0.querySelectorAll("input[data-st]"), function (el) {
+              if (el.disabled || el.value.trim() !== "") return;
+              empty++;
+              var v = prev ? wkPick(G, el.dataset.st, pw).v : 10; if (v == null) return;
+              var day = el.dataset.day || SJM; rows.push({ subject_id: s.id, student_id: el.dataset.st, kind: "w", day: day, value: v }); els.push([el, v, day]);
+            });
+            if (!rows.length) return msg($("sjm"), empty && prev ? t("sjQNoPrev") : t("sjQNone"));
+            if (!confirm((prev ? t("sjQPrevQ") : t("sjQ10Q")).replace("%", rows.length))) return;
+            msg($("sjm"), t("loading"));
+            sb.from("grades").upsert(rows).then(function (r) {
+              if (r.error) return msg($("sjm"), errText(r.error), true);
+              els.forEach(function (x) { var li = x[0].closest("li"); x[0].value = x[1]; x[0].dataset.day = x[2]; G[x[0].dataset.st + "|w|" + x[2]] = x[1]; li.className = "ok"; li.title = t("sjSaved"); markQ(li, x[1]); });
+              SJDIRTY = true; msg($("sjm"), t("sjQDone").replace("%", rows.length));
+            }, function (err) { msg($("sjm"), errText(err), true); });
+          };
+          L0.onchange = function (ev) { if (ev.target.dataset && ev.target.dataset.st) saveEl(ev.target); };
+          function saveEl(el) {
+            var pid = el.dataset.st;
             var li = el.closest("li"), raw = el.value.trim().replace(",", "."), val = raw === "" ? null : +raw, kind = SJK, mx = kind === "w" ? 10 : 100;
             li.className = "";
             if (val != null && (isNaN(val) || val < 0 || val > mx)) { li.className = "er"; li.title = t("sjRange").replace("%", mx); return; }
@@ -988,10 +1080,10 @@ function subjBody(s) {
             if (val == null && !el.dataset.day && kind === "w") return;
             (val == null ? sb.from("grades").delete().match(row) : sb.from("grades").upsert(Object.assign({ value: val }, row))).then(function (r) {
               if (r.error) { li.className = "er"; li.title = r.error.message; return; }
-              li.className = "ok"; li.title = t("sjSaved"); SJDIRTY = true;
+              li.className = "ok"; li.title = t("sjSaved"); SJDIRTY = true; markQ(li, val);
               var gk = pid + "|" + kind + "|" + day; if (val == null) { delete G[gk]; if (kind === "w") el.dataset.day = ""; } else { G[gk] = val; if (kind === "w") el.dataset.day = day; }
             });
-          };
+          }
         };
         SJDRAW();
       }
@@ -1604,7 +1696,7 @@ function mfaPrompt(done) {
     v.innerHTML = '<form class="card cl-f cl-login" id="fmfa"><h3>🔐 ' + e(t("mfaT")) + '</h3><p class="cl-note">' + e(t("mfaAsk")) + '</p>' +
       '<input name="c" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" required style="font-size:22px;letter-spacing:4px;text-align:center">' +
       '<button class="btn2">' + e(t("inBtn")) + '</button><button type="button" class="cl-b" id="bmfx">' + e(t("logout")) + '</button><p class="cl-msg" id="mmfa"></p></form>';
-    $("bmfx").onclick = function () { sb.auth.signOut().then(function () { USER = ME = null; LAST = who(); X.render(); }); };
+    $("bmfx").onclick = function () { mfOut().then(function () { USER = ME = null; LAST = who(); X.render(); }); };
     $("fmfa").onsubmit = function (ev) {
       ev.preventDefault(); var code = ev.target.c.value.replace(/\D/g, "");
       if (code.length !== 6) return msg($("mmfa"), t("mfaBad"), true);
@@ -2146,7 +2238,7 @@ function lessonDlg(s, day, slot, onClose) {
   var box = document.createElement("div"); box.className = "mdl";
   box.innerHTML = '<div class="card cl-f" style="max-width:640px;width:100%;max-height:92vh;overflow:auto"><h3>📋 ' + e(s.name) + (s.grp ? ' · ' + e(s.grp) : '') + '</h3>' +
     '<div class="row" style="gap:8px;flex-wrap:wrap"><input type="date" class="cl-in" id="ldd" value="' + e(day) + '" style="width:auto"><select class="cl-in" id="lds" style="width:auto">' + slotOpts(slot) + '</select>' +
-    '<button type="button" class="cl-b" id="lall">✓ ' + e(t("atAll")) + '</button></div><p class="cl-note">' + e(t("atHint")) + '</p><p class="cl-msg" id="ldm">' + e(t("loading")) + '</p><div id="ldb"></div>' +
+    '</div><button type="button" class="btn2 lall" id="lall">✓ ' + e(t("atAll")) + '</button><p class="cl-note">' + e(t("atHint")) + '</p><p class="cl-msg" id="ldm">' + e(t("loading")) + '</p><div id="ldb"></div>' +
     '<div class="cl-act"><button type="button" class="btn2" style="margin:0" data-x="1">' + e(t("done")) + '</button></div></div>';
   document.body.appendChild(box);
   var ST = [], A = {}, W = {};
@@ -2189,8 +2281,8 @@ function lessonDlg(s, day, slot, onClose) {
     }
     if (b && b.id === "lall") {
       var c = cur(), rows = ST.filter(function (p) { return !A[p.id]; }).map(function (p) { return { subject_id: s.id, student_id: p.id, day: c.day, slot: c.slot, status: "p" }; });
-      if (!rows.length) return;
-      sb.from("mf_attendance").upsert(rows).then(function (r) { if (r.error) return msg($("ldm"), errText(r.error), true); rows.forEach(function (x) { A[x.student_id] = "p"; }); draw(); });
+      if (!rows.length) return msg($("ldm"), t("atAllNone"));
+      sb.from("mf_attendance").upsert(rows).then(function (r) { if (r.error) return msg($("ldm"), errText(r.error), true); rows.forEach(function (x) { A[x.student_id] = "p"; }); draw(); msg($("ldm"), t("atAllOk").replace("%", rows.length)); });
     }
   };
   box.onchange = function (ev) {
@@ -2782,7 +2874,10 @@ Object.assign(S.ru, {
   cfSyl: "Силлабус", cfKtm: "КТМ", cfUp: "Загрузить файл", cfBusy: "Загружаю…", cfNone: "Файл ещё не загружен", cfBig: "Файл больше 20 МБ",
   cfFiles: "Файлы", cfHint: "PDF, Word, Excel, картинка — до 20 МБ", needSql11: "Запустите в Supabase файл supabase-update-11.sql",
   sjK: { w: "Неделя", r1: "Рубеж 1", r2: "Рубеж 2", ex: "Экзамен", rx: "Пересдача" },
-  sjHint10: "Напишите балл от 0 до 10 — он сохранится сам.", sjHint100: "Напишите балл от 0 до 100 — он сохранится сам.",
+  sjHint10: "Нажмите цифру под фамилией или напишите балл от 0 до 10 — он сохранится сам.",
+  sjQ10: "Всем 10", sjQPrev: "Как на прошлой неделе", sjQ10Q: "Поставить 10 всем, у кого пусто (%)?", sjQPrevQ: "Скопировать баллы прошлой недели всем, у кого пусто (%)?",
+  sjQNone: "Пустых нет — у всех уже стоит балл.", sjQNoPrev: "За прошлую неделю баллов нет.", sjQDone: "Заполнено: %",
+  atAllOk: "Отмечены как пришедшие: %", atAllNone: "Все уже отмечены.", remT: "Поставьте баллы за неделю %", remS: "Нажмите на предмет — откроется журнал этой недели.", sjHint100: "Напишите балл от 0 до 100 — он сохранится сам.",
   sjWeek: "Неделя", sjThis: "эта неделя", sjPrev: "Прошлая неделя", sjNext: "Следующая неделя", sjRange: "Нужно число от 0 до %",
   sjSaved: "Сохранено", sjAll: "Вся таблица, ведомость и печать", sjExtra: "Онлайн-тесты и домашние задания", sjMore: "Список студентов и силлабус",
   sjMon: ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"],
@@ -2803,7 +2898,10 @@ Object.assign(S.tj, {
   cfSyl: "Силлабус", cfKtm: "КТМ", cfUp: "Бор кардани файл", cfBusy: "Бор шуда истодааст…", cfNone: "Файл ҳанӯз бор нашудааст", cfBig: "Файл аз 20 МБ калон аст",
   cfFiles: "Файлҳо", cfHint: "PDF, Word, Excel, расм — то 20 МБ", needSql11: "Дар Supabase файли supabase-update-11.sql-ро иҷро кунед",
   sjK: { w: "Ҳафта", r1: "Рубежи 1", r2: "Рубежи 2", ex: "Имтиҳон", rx: "Азнавсупорӣ" },
-  sjHint10: "Аз 0 то 10 баҳо нависед — худаш сабт мешавад.", sjHint100: "Аз 0 то 100 баҳо нависед — худаш сабт мешавад.",
+  sjHint10: "Рақамро зери ному насаб пахш кунед ё аз 0 то 10 баҳо нависед — худаш сабт мешавад.",
+  sjQ10: "Ба ҳама 10", sjQPrev: "Мисли ҳафтаи гузашта", sjQ10Q: "Ба ҳамаи онҳое, ки баҳо надоранд (%), 10 гузошта шавад?", sjQPrevQ: "Баҳоҳои ҳафтаи гузашта ба ҳамаи холиҳо (%) нусха карда шаванд?",
+  sjQNone: "Ҷойи холӣ нест — ҳама баҳо доранд.", sjQNoPrev: "Барои ҳафтаи гузашта баҳо нест.", sjQDone: "Пур карда шуд: %",
+  atAllOk: "Ҳозир қайд шуданд: %", atAllNone: "Ҳама аллакай қайд шудаанд.", remT: "Баҳоҳои ҳафтаи %-ро гузоред", remS: "Фанро пахш кунед — журнали ҳамин ҳафта кушода мешавад.", sjHint100: "Аз 0 то 100 баҳо нависед — худаш сабт мешавад.",
   sjWeek: "Ҳафтаи", sjThis: "ҳамин ҳафта", sjPrev: "Ҳафтаи гузашта", sjNext: "Ҳафтаи оянда", sjRange: "Рақам аз 0 то % лозим аст",
   sjSaved: "Сабт шуд", sjAll: "Ҷадвали пурра, ведомость ва чоп", sjExtra: "Санҷишҳои онлайн ва вазифаи хонагӣ", sjMore: "Рӯйхати донишҷӯён ва силлабус",
   sjMon: ["январ", "феврал", "март", "апрел", "май", "июн", "июл", "август", "сентябр", "октябр", "ноябр", "декабр"],
@@ -3338,7 +3436,7 @@ function parentV(v) {
   v.innerHTML = '<div class="card"><h3 style="font-size:20px">' + e(ME.full_name || ME.login) + '</h3><p>' + e(t("lg")) + ': ' + e(ME.login) + ' · ' + e(t("role").parent) + '</p>' +
     '<div class="cl-act"><button type="button" class="cl-b" id="bcp">🔑 ' + e(t("cpBtn")) + '</button><button class="cl-b dng" id="bout">' + e(t("out")) + '</button></div></div><div id="pkids"><p class="sub">' + e(t("loading")) + '</p></div><div id="mytg"></div>';
   $("bcp").onclick = pwDlg;
-  $("bout").onclick = function () { sb.auth.signOut().then(function () { USER = ME = null; X.render(); }); };
+  $("bout").onclick = function () { mfOut().then(function () { USER = ME = null; X.render(); }); };
   tgCard($("mytg"));
   sb.from("mf_parents").select("student_id").eq("parent_id", ME.id).then(function (r) {
     var ids = (r.data || []).map(function (x) { return x.student_id; });
