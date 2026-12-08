@@ -39,7 +39,7 @@ ru: {
   syl: "Силлабус", save: "Сохранить", studs: "Студенты", addSt: "Добавить", grF: "Фильтр по группе",
   grades: "Баллы", wk: "+ Неделя", r1: "Рубеж 1", r2: "Рубеж 2", ex: "Экзамен", tot: "Итог", st: "Студент",
   grHint: "Дневные баллы 0–10 ставятся за каждый день занятий. Рубеж 1 — после 8 недель, рубеж 2 — после 16 недель, потом экзамен (0–100). Итог = среднее рубежей × 60% + экзамен × 40%. Баллы сохраняются сразу.",
-  myGr: "Мои предметы и баллы", wkS: "Недельные",
+  myGr: "Мои предметы и баллы", grNone: "Оценок пока нет: преподаватели ещё не выставили баллы по вашим предметам. Как только они появятся, вы увидите их здесь.", enrNone: "Вы пока не записаны ни на один предмет. Обратитесь к администратору факультета.", wkS: "Недельные",
   chatT: "Чат", gen: "Общий", newGrp: "Новая группа", grpName: "Название группы", members: "Участники", create: "Создать",
   rename: "Переименовать", delGrp: "Удалить группу", msgPh: "Сообщение…", send: "Отправить", edit: "Изменить", edited: "изм.",
   leave: "Выйти из группы", search: "Поиск",
@@ -165,7 +165,7 @@ tj: {
   syl: "Силлабус", save: "Захира", studs: "Донишҷӯён", addSt: "Илова", grF: "Филтр аз рӯи гурӯҳ",
   grades: "Баҳоҳо", wk: "+ Ҳафта", r1: "Рубежи 1", r2: "Рубежи 2", ex: "Имтиҳон", tot: "Ҷамъ", st: "Донишҷӯ",
   grHint: "Баҳои рӯзона 0–10 барои ҳар рӯзи дарс гузошта мешавад. Рубежи 1 — баъд аз 8 ҳафта, рубежи 2 — баъд аз 16 ҳафта, баъд имтиҳон (0–100). Ҷамъ = миёнаи рубежҳо × 60% + имтиҳон × 40%. Баҳоҳо фавран захира мешаванд.",
-  myGr: "Фанҳо ва баҳоҳои ман", wkS: "Ҳафтаина",
+  myGr: "Фанҳо ва баҳоҳои ман", grNone: "Ҳоло баҳо нест: омӯзгорон ҳанӯз аз фанҳои шумо баҳо нагузоштаанд. Баҳоҳо пас аз гузоштан дар ин ҷо пайдо мешаванд.", enrNone: "Шумо ҳоло ба ягон фан сабт нашудаед. Ба маъмури факултет муроҷиат кунед.", wkS: "Ҳафтаина",
   chatT: "Чат", gen: "Умумӣ", newGrp: "Гурӯҳи нав", grpName: "Номи гурӯҳ", members: "Аъзоён", create: "Сохтан",
   rename: "Иваз кардани ном", delGrp: "Нест кардани гурӯҳ", msgPh: "Паём…", send: "Фиристодан", edit: "Таҳрир", edited: "таҳр.",
   leave: "Баромадан аз гурӯҳ", search: "Ҷустуҷӯ",
@@ -454,6 +454,7 @@ function shell(title, sub) {
   return '<main class="v"><h2>' + e(title) + '</h2>' + (sub ? '<p class="sub">' + e(sub) + '</p>' : '') + '<div id="clv"><p class="sub">' + e(t("loading")) + '</p></div></main>';
 }
 function view(r) {
+  if (r === "scores" && isMember() && ME.role === "student") return shell(t("myGr"));
   if (!ROUTES[r]) return null;
   if (r === "ann") return shell(t("annT"), t("annSub"));
   if (r === "mat") return shell(t("matT"), t("matSub"));
@@ -497,6 +498,7 @@ function bind(r) {
   }
   if (CH && r !== "chat") { sb.removeChannel(CH); CH = null; }
   if (REC && r !== "chat") stopRec(false);
+  if (r === "scores" && isMember() && ME.role === "student") return myGrades(ME, $("clv"), true);
   var m = /^d([1-6])$/.exec(r);
   if (m) return deptAnn(+m[1]);
   if (!ROUTES[r]) return;
@@ -560,7 +562,7 @@ function loginV() {
   $("bout").onclick = function () { sb.auth.signOut().then(function () { USER = ME = null; X.render(); }); };
   if (isMember()) myGrades();
 }
-function myGrades(p, el) {
+function myGrades(p, el, bare) {
   p = p || ME; el = el || $("myg");
   Promise.all([
     sb.from("enrollments").select("subject_id, subjects(*)").eq("student_id", p.id),
@@ -569,9 +571,10 @@ function myGrades(p, el) {
   ]).then(function (rs) {
     var en = (rs[0].data || []).filter(function (x) { return !(x.subjects && x.subjects.archived); }), gr = rs[1].data || [], si = semInfo(), AB = {};
     (rs[2].data || []).forEach(function (x) { if (x.status === "a") AB[x.subject_id] = (AB[x.subject_id] || 0) + 1; });
-    if (!en.length || !el) return;
+    if (!el) return;
+    if (!en.length) { if (bare) el.innerHTML = '<div class="card"><p>' + e(t("enrNone")) + '</p></div>'; return; }
     function wl(arr) { return arr.length ? arr.map(function (q) { return fdate(q.day).slice(0, 5) + " — <b>" + (+q.value) + "</b>"; }).join(", ") : "—"; }
-    var h = '<h2>' + e(p === ME ? t("myGr") : t("grades")) + '</h2><div class="grid">';
+    var h = (bare ? '' : '<h2>' + e(p === ME ? t("myGr") : t("grades")) + '</h2>') + (gr.length ? '' : '<div class="card" style="margin-bottom:14px"><p>' + e(t("grNone")) + '</p></div>') + '<div class="grid">';
     en.forEach(function (x) {
       var g = gr.filter(function (q) { return q.subject_id === x.subject_id; }), o = {}, w = [];
       g.forEach(function (q) { if (q.kind === "w") w.push(q); else o[q.kind] = +q.value; });
