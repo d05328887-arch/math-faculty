@@ -38,7 +38,7 @@ ru: {
   subjT: "Мои предметы", subjSub: "Силлабус, студенты и баллы по вашим предметам.", pick: "— выберите —", noSubj: "Вам ещё не назначены предметы. Их назначает администратор.",
   syl: "Силлабус", save: "Сохранить", studs: "Студенты", addSt: "Добавить", grF: "Фильтр по группе",
   grades: "Баллы", wk: "+ Неделя", r1: "Рубеж 1", r2: "Рубеж 2", ex: "Экзамен", tot: "Итог", st: "Студент",
-  grHint: "Дневные баллы 0–10 ставятся за каждый день занятий. Рубеж 1 — после 8 недель, рубеж 2 — после 16 недель, потом экзамен (0–100). Итог = среднее рубежей × 60% + экзамен × 40%. Баллы сохраняются сразу.",
+  grHint: "Недельные баллы 0–10 ставятся за каждую неделю (столбец — дата). Рубеж 1 — после 8 недель, рубеж 2 — после 16 недель, потом экзамен (0–100). Итог = среднее рубежей × 60% + экзамен × 40%. Баллы сохраняются сразу.",
   myGr: "Мои предметы и баллы", jrSub: "Выберите предмет: в списке только студенты, которые на нём у вас учатся. Баллы сохраняются сразу.", grNone: "Оценок пока нет: преподаватели ещё не выставили баллы по вашим предметам. Как только они появятся, вы увидите их здесь.", enrNone: "Вы пока не записаны ни на один предмет. Обратитесь к администратору факультета.", wkS: "Недельные",
   chatT: "Чат", gen: "Общий", newGrp: "Новая группа", grpName: "Название группы", members: "Участники", create: "Создать",
   rename: "Переименовать", delGrp: "Удалить группу", msgPh: "Сообщение…", send: "Отправить", edit: "Изменить", edited: "изм.",
@@ -58,7 +58,7 @@ ru: {
   sem: "Семестр", semStart: "Начало семестра", semHint: "Рубеж 1 — после 8 недель (с %1), рубеж 2 — после 16 недель (с %2), потом экзамен.",
   semNone: "Укажите дату начала семестра — тогда рубежи и экзамен откроются по срокам.",
   needSql: "Сначала запустите файл supabase-setup.sql в Supabase (SQL Editor → Run). Без него не работают разрешения, удаление пользователей и фото в чате.",
-  day: "+ День", p1: "1–8 неделя", p2: "9–16 неделя", opensOn: "Откроется %", dayS: "Дневные",
+  day: "+ День", p1: "1–8 неделя", p2: "9–16 неделя", opensOn: "Откроется %", dayS: "Недельные",
   attach: "Фото или видео", voice: "Голосовое сообщение", rec: "Запись", cancel: "Отмена", sending: "Отправка…",
   noRec: "Этот браузер не умеет записывать голос.", noMic: "Нет доступа к микрофону. Разрешите его в настройках браузера.",
   needSql3: "Чтобы сохранять специальность, запустите в Supabase файл supabase-update-3.sql.",
@@ -164,7 +164,7 @@ tj: {
   subjT: "Фанҳои ман", subjSub: "Силлабус, донишҷӯён ва баҳоҳо аз рӯи фанҳои шумо.", pick: "— интихоб кунед —", noSubj: "Ба шумо ҳоло фан таъин нашудааст. Онро маъмур таъин мекунад.",
   syl: "Силлабус", save: "Захира", studs: "Донишҷӯён", addSt: "Илова", grF: "Филтр аз рӯи гурӯҳ",
   grades: "Баҳоҳо", wk: "+ Ҳафта", r1: "Рубежи 1", r2: "Рубежи 2", ex: "Имтиҳон", tot: "Ҷамъ", st: "Донишҷӯ",
-  grHint: "Баҳои рӯзона 0–10 барои ҳар рӯзи дарс гузошта мешавад. Рубежи 1 — баъд аз 8 ҳафта, рубежи 2 — баъд аз 16 ҳафта, баъд имтиҳон (0–100). Ҷамъ = миёнаи рубежҳо × 60% + имтиҳон × 40%. Баҳоҳо фавран захира мешаванд.",
+  grHint: "Баҳои ҳафтаина 0–10 барои ҳар ҳафта гузошта мешавад (сутун — сана). Рубежи 1 — баъд аз 8 ҳафта, рубежи 2 — баъд аз 16 ҳафта, баъд имтиҳон (0–100). Ҷамъ = миёнаи рубежҳо × 60% + имтиҳон × 40%. Баҳоҳо фавран захира мешаванд.",
   myGr: "Фанҳо ва баҳоҳои ман", jrSub: "Фанро интихоб кунед: дар рӯйхат танҳо донишҷӯёне ҳастанд, ки ин фанро аз шумо меомӯзанд. Баҳоҳо дарҳол сабт мешаванд.", grNone: "Ҳоло баҳо нест: омӯзгорон ҳанӯз аз фанҳои шумо баҳо нагузоштаанд. Баҳоҳо пас аз гузоштан дар ин ҷо пайдо мешаванд.", enrNone: "Шумо ҳоло ба ягон фан сабт нашудаед. Ба маъмури факултет муроҷиат кунед.", wkS: "Ҳафтаина",
   chatT: "Чат", gen: "Умумӣ", newGrp: "Гурӯҳи нав", grpName: "Номи гурӯҳ", members: "Аъзоён", create: "Сохтан",
   rename: "Иваз кардани ном", delGrp: "Нест кардани гурӯҳ", msgPh: "Паём…", send: "Фиристодан", edit: "Таҳрир", edited: "таҳр.",
@@ -184,7 +184,7 @@ tj: {
   sem: "Семестр", semStart: "Оғози семестр", semHint: "Рубежи 1 — баъд аз 8 ҳафта (аз %1), рубежи 2 — баъд аз 16 ҳафта (аз %2), баъд имтиҳон.",
   semNone: "Санаи оғози семестрро нишон диҳед — он гоҳ рубежҳо ва имтиҳон дар мӯҳлаташон кушода мешаванд.",
   needSql: "Аввал файли supabase-setup.sql-ро дар Supabase иҷро кунед (SQL Editor → Run). Бе он иҷозатҳо, нест кардани корбарон ва акс дар чат кор намекунанд.",
-  day: "+ Рӯз", p1: "Ҳафтаи 1–8", p2: "Ҳафтаи 9–16", opensOn: "Аз % кушода мешавад", dayS: "Рӯзона",
+  day: "+ Рӯз", p1: "Ҳафтаи 1–8", p2: "Ҳафтаи 9–16", opensOn: "Аз % кушода мешавад", dayS: "Ҳафтаина",
   attach: "Акс ё видео", voice: "Паёми овозӣ", rec: "Сабт", cancel: "Бекор", sending: "Фиристода мешавад…",
   noRec: "Ин браузер овозро сабт карда наметавонад.", noMic: "Ба микрофон дастрасӣ нест. Онро дар танзимоти браузер иҷозат диҳед.",
   needSql3: "Барои захираи ихтисос дар Supabase файли supabase-update-3.sql-ро иҷро кунед.",
@@ -754,7 +754,12 @@ function openMat(m) {
 var SUBJ_ARCH = false;
 function archToggle() { return '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="sarch"' + (SUBJ_ARCH ? " checked" : "") + '> ' + e(t("showArch")) + '</label>'; }
 function bindArch() { if ($("sarch")) $("sarch").onchange = function () { SUBJ_ARCH = this.checked; subjV(); }; }
-var JRN = false;
+var JRN = false, SJK = "w", SJM = "";
+function monOf(d) { var x = new Date(d + "T12:00:00"); return addDays(d, -((x.getDay() + 6) % 7)); }
+function dRange(a, b) {
+  var M = t("sjMon"), x = new Date(a + "T12:00:00"), y = new Date(b + "T12:00:00");
+  return x.getMonth() === y.getMonth() ? x.getDate() + "–" + y.getDate() + " " + M[y.getMonth()] : x.getDate() + " " + M[x.getMonth()] + " – " + y.getDate() + " " + M[y.getMonth()];
+}
 function subjV() {
   var v = $("clv"), q = allRows(function () { return sb.from("subjects").select("*").order("name").order("id"); });
   q.then(function (r) {
@@ -768,11 +773,23 @@ function subjV() {
   });
 }
 function subjBody(s) {
-  var b = $("sbody");
+  var b = $("sbody"); if (!SJM) SJM = monOf(today());
   var ADM = isAdmin(), SYL = '<form class="card cl-f" id="fsy"><h3>' + e(t("syl")) + '</h3><textarea name="y" maxlength="20000" style="min-height:160px">' + e(s.syllabus) + '</textarea><button class="btn2">' + e(t("save")) + '</button><p class="cl-msg" id="msy"></p></form>',
     STU = '<h2>' + e(t("studs")) + '</h2><div class="card">' + (ADM ? '<div class="cl-f"><div class="row" style="gap:8px"><input class="cl-in" id="sgf" placeholder="' + e(t("grF")) + '" style="flex:1 1 140px"><select class="cl-in" id="sadd" style="flex:3 1 220px"></select><button class="cl-b pri" id="badd">' + e(t("addSt")) + '</button></div></div>' : '') + '<div id="slst"' + (ADM ? ' style="margin-top:10px"' : '') + '></div></div>',
     GRD = '<h2>' + e(t("grades")) + '</h2><p class="sub">' + e(t("grHint")) + '</p><div class="row" style="gap:8px;margin-bottom:10px"><input type="date" class="cl-in" id="wkd" value="' + today() + '" style="width:auto"><button class="cl-b pri" id="bwk">' + e(t("day")) + '</button><button class="cl-b" id="bved">⬇ ' + e(t("vedBtn")) + '</button><button class="cl-b" id="bvp">🖨 ' + e(t("prBtn")) + '</button><button class="cl-b" id="blg">🕘 ' + e(t("logBtnS")) + '</button></div><div class="row" style="gap:8px;margin:-2px 0 10px"><select class="cl-in" id="wks" style="width:auto"></select><button class="cl-b pri" id="blj">📋 ' + e(t("ljBtn")) + '</button></div><p class="sub" id="semi"></p><div class="jt cl-tbl" id="gtbl"></div><div id="tsec" style="margin-top:18px"></div><div id="hwsec" style="margin-top:18px"></div>';
-  b.innerHTML = JRN ? GRD.replace(/^<h2>[^<]*<\/h2>/, '') + STU + '<details class="card" style="margin-top:18px"><summary>' + e(t("syl")) + '</summary>' + SYL.replace('<form class="card cl-f" id="fsy"><h3>' + e(t("syl")) + '</h3>', '<form class="cl-f" id="fsy" style="margin-top:10px">') + '</details>' : SYL + STU + GRD;
+  var SJ = '<div class="sj card"><div class="sj-k" id="sjk">' + ["w", "r1", "r2", "ex", "rx"].map(function (k) { return '<button type="button" data-k="' + k + '"' + (k === SJK ? ' class="on"' : '') + '>' + e(t("sjK")[k]) + '</button>'; }).join("") + '</div>' +
+    '<div class="sj-w" id="sjw"><button type="button" data-d="-7" aria-label="' + e(t("sjPrev")) + '">‹</button><span id="sjwt"></span><button type="button" data-d="7" aria-label="' + e(t("sjNext")) + '">›</button></div>' +
+    '<p class="sj-h" id="sjh"></p><ol class="sj-l" id="sjl"><li class="sub">' + e(t("loading")) + '</li></ol></div>';
+  var TSEC = '<div id="tsec" style="margin-top:18px"></div><div id="hwsec" style="margin-top:18px"></div>';
+  b.innerHTML = JRN ? SJ + '<details class="card jall" id="jall"><summary>' + e(t("sjAll")) + '</summary><div style="margin-top:12px">' + GRD.replace(/^<h2>[^<]*<\/h2><p class="sub">/, '<p class="sub">').replace(TSEC, '') + '</div></details>' +
+    '<details class="card jall"><summary>' + e(t("sjExtra")) + '</summary>' + TSEC + '</details>' +
+    '<details class="card jall"><summary>' + e(t("sjMore")) + '</summary>' + STU.replace(/^<h2>[^<]*<\/h2>/, '') + SYL.replace('<form class="card cl-f" id="fsy"><h3>' + e(t("syl")) + '</h3>', '<form class="cl-f" id="fsy" style="margin-top:14px"><h3>' + e(t("syl")) + '</h3>') + '</details>' : SYL + STU + GRD;
+  var SJDRAW = function () {}, SJDIRTY = false;
+  if (JRN) {
+    $("sjk").onclick = function (ev) { var bt = ev.target.closest("button"); if (!bt) return; SJK = bt.dataset.k; [].forEach.call(this.children, function (x) { x.classList.toggle("on", x === bt); }); SJDRAW(); };
+    $("sjw").onclick = function (ev) { var bt = ev.target.closest("button"); if (!bt) return; SJM = addDays(SJM, +bt.dataset.d); SJDRAW(); };
+    $("jall").addEventListener("toggle", function () { if (this.open && SJDIRTY) { SJDIRTY = false; load(); } });
+  }
   $("fsy").onsubmit = function (ev) {
     ev.preventDefault();
     sb.from("subjects").update({ syllabus: ev.target.y.value }).eq("id", s.id).then(function (r) { r.error ? fail($("msy"), r.error) : (s.syllabus = ev.target.y.value, msg($("msy"), t("saved"))); });
@@ -801,6 +818,43 @@ function subjBody(s) {
       var G = {}, days = {};
       gr.forEach(function (g) { G[g.student_id + "|" + g.kind + "|" + g.day] = +g.value; if (g.kind === "w") days[g.day] = 1; });
       EXTRA.forEach(function (d) { days[d] = 1; });
+      if (JRN) {
+        SJDRAW = function () {
+          var k = SJK, lk = isAdmin() ? null : opensOf(k), max = k === "w" ? 10 : 100, si0 = semInfo();
+          $("sjw").hidden = k !== "w";
+          if (k === "w") {
+            var end = addDays(SJM, 6), cur = monOf(today()) === SJM, wn = si0 ? Math.floor((new Date(SJM + "T12:00:00") - new Date(monOf(si0.start) + "T12:00:00")) / 6048e5) + 1 : 0;
+            $("sjwt").textContent = (wn > 0 ? t("sjWeek") + " " + wn + ": " : "") + dRange(SJM, end) + (cur ? " · " + t("sjThis") : "");
+          }
+          $("sjh").textContent = lk ? t("opensOn").replace("%", fdate(lk)) : (k === "w" ? t("sjHint10") : t("sjHint100"));
+          function valOf(pid) {
+            if (k !== "w") return { v: G[pid + "|" + k + "|2000-01-01"], day: "2000-01-01" };
+            var end2 = addDays(SJM, 6), best = null, bv = null;
+            Object.keys(G).forEach(function (kk) { var a = kk.split("|"); if (a[0] !== pid || a[1] !== "w" || a[2] < SJM || a[2] > end2) return; if (best === null || a[2] === SJM || (best !== SJM && a[2] > best)) { best = a[2]; bv = G[kk]; } });
+            return { v: bv, day: best || "" };
+          }
+          $("sjl").innerHTML = en.length ? en.map(function (p, i) {
+            var c = valOf(p.id), nm = p.full_name || p.login;
+            return '<li><span class="sj-n">' + (i + 1) + '</span><span class="sj-nm">' + e(nm) + '</span><input type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" maxlength="5" data-st="' + p.id + '" data-day="' + c.day + '" value="' + (c.v != null ? c.v : "") + '" aria-label="' + e(nm) + '"' + (lk ? " disabled" : "") + '><i class="sj-s" aria-hidden="true"></i></li>';
+          }).join("") : '<li class="sub">' + e(t("empty")) + '</li>';
+          var L0 = $("sjl");
+          L0.onkeydown = function (ev) { if (ev.key !== "Enter" || !ev.target.dataset.st) return; ev.preventDefault(); var all = [].slice.call(L0.querySelectorAll("input")), i = all.indexOf(ev.target); if (all[i + 1]) all[i + 1].focus(); else ev.target.blur(); };
+          L0.onchange = function (ev) {
+            var el = ev.target, pid = el.dataset && el.dataset.st; if (!pid) return;
+            var li = el.closest("li"), raw = el.value.trim().replace(",", "."), val = raw === "" ? null : +raw, kind = SJK, mx = kind === "w" ? 10 : 100;
+            li.className = "";
+            if (val != null && (isNaN(val) || val < 0 || val > mx)) { li.className = "er"; li.title = t("sjRange").replace("%", mx); return; }
+            var day = kind === "w" ? (el.dataset.day || SJM) : "2000-01-01", row = { subject_id: s.id, student_id: pid, kind: kind, day: day };
+            if (val == null && !el.dataset.day && kind === "w") return;
+            (val == null ? sb.from("grades").delete().match(row) : sb.from("grades").upsert(Object.assign({ value: val }, row))).then(function (r) {
+              if (r.error) { li.className = "er"; li.title = r.error.message; return; }
+              li.className = "ok"; li.title = t("sjSaved"); SJDIRTY = true;
+              var gk = pid + "|" + kind + "|" + day; if (val == null) { delete G[gk]; if (kind === "w") el.dataset.day = ""; } else { G[gk] = val; if (kind === "w") el.dataset.day = day; }
+            });
+          };
+        };
+        SJDRAW();
+      }
       var dl = Object.keys(days).sort(), si = semInfo();
       var d1 = si ? dl.filter(function (d) { return d < si.r1; }) : dl, d2 = si ? dl.filter(function (d) { return d >= si.r1; }) : [];
       $("semi").textContent = si ? t("semHint").replace("%1", fdate(si.r1)).replace("%2", fdate(si.r2)) : (isAdmin() ? t("semNone") : "");
@@ -1756,7 +1810,8 @@ function adminV() {
     var h = '<div class="cl-tabs" id="atabs">' + ADM_TABS.map(function (x) { return '<button type="button" class="cl-b' + (ADMTAB === x[0] ? " on" : "") + '" data-tab="' + x[0] + '">' + x[1] + ' ' + e(t(x[2])) + '</button>'; }).join("") + '</div>' +
       (bkOld ? '<div class="card cl-warn" style="margin-bottom:12px"><p>' + e(SET.backup && SET.backup.at ? t("bkOld").replace("%", fdate(String(SET.backup.at).slice(0, 10))) : t("bkNever")) + '</p><div class="cl-act"><button type="button" class="cl-b pri" data-bk="1">⬇ ' + e(t("bkBtn")) + '</button></div></div>' : '') +
       '<div class="adm-t" data-tab="people">' + (SET.ok ? '' : '<div class="card cl-warn"><p>' + e(t("needSql")) + '</p></div>') +
-      '<div class="cl-bar"><button class="cl-b pri" data-nu="staff">➕ ' + e(t("addStaff")) + '</button><button class="cl-b pri" data-nu="student">➕ ' + e(t("addStud")) + '</button><button class="cl-b pri" data-ng="1">👥 ' + e(t("addGroup")) + '</button><button class="cl-b pri" data-cr="1">🔐 ' + e(t("credT")) + '</button><button class="cl-b pri" data-np2="1">👪 ' + e(t("parAdd")) + '</button>' + (SCH() ? '<button class="cl-b pri" data-nt="1">👨‍🏫 ' + e(t("tchBtn")) + '</button>' : '') + '</div>' +
+      '<div class="card hs"><h3>' + e(t("hsT")) + '</h3><ol>' + t("hsS").map(function (x) { return '<li>' + e(x) + '</li>'; }).join("") + '</ol><p class="sub">' + e(t("hsN")) + '</p><button type="button" class="btn2 hs-b" data-ng="1">' + e(t("hsB")) + '</button></div>' +
+      '<div class="cl-bar"><button class="cl-b" data-nu="staff">➕ ' + e(t("addStaff")) + '</button><button class="cl-b" data-nu="student">➕ ' + e(t("addStud")) + '</button><button class="cl-b" data-ng="1">👥 ' + e(t("addGroup")) + '</button><button class="cl-b" data-cr="1">🔐 ' + e(t("credT")) + '</button><button class="cl-b" data-np2="1">👪 ' + e(t("parAdd")) + '</button>' + (SCH() ? '<button class="cl-b" data-nt="1">👨‍🏫 ' + e(t("tchBtn")) + '</button>' : '') + '</div>' +
       '<input class="cl-in" id="uq" placeholder="🔍 ' + e(t("findU")) + '" value="' + e(AQ) + '" style="max-width:420px">' +
       grpSection() +
       '<h2>' + e(t("staff")) + ' · ' + staff.length + '</h2>' +
@@ -2568,6 +2623,25 @@ function journalBanner() {
   };
 }
 
+/* ---------- простой журнал: тексты ---------- */
+Object.assign(S.ru, {
+  sjK: { w: "Неделя", r1: "Рубеж 1", r2: "Рубеж 2", ex: "Экзамен", rx: "Пересдача" },
+  sjHint10: "Напишите балл от 0 до 10 — он сохранится сам.", sjHint100: "Напишите балл от 0 до 100 — он сохранится сам.",
+  sjWeek: "Неделя", sjThis: "эта неделя", sjPrev: "Прошлая неделя", sjNext: "Следующая неделя", sjRange: "Нужно число от 0 до %",
+  sjSaved: "Сохранено", sjAll: "Вся таблица, ведомость и печать", sjExtra: "Онлайн-тесты и домашние задания", sjMore: "Список студентов и силлабус",
+  sjMon: ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"],
+  hsT: "Как добавить студентов", hsS: ["Нажмите кнопку «Добавить группу студентов».", "Выберите группу из расписания.", "Вставьте список ФИО — по одному человеку в строке."],
+  hsN: "Сайт сам создаст логины и пароли, предметы группы по расписанию и запишет студентов к их преподавателям.", hsB: "Добавить группу студентов"
+});
+Object.assign(S.tj, {
+  sjK: { w: "Ҳафта", r1: "Рубежи 1", r2: "Рубежи 2", ex: "Имтиҳон", rx: "Азнавсупорӣ" },
+  sjHint10: "Аз 0 то 10 баҳо нависед — худаш сабт мешавад.", sjHint100: "Аз 0 то 100 баҳо нависед — худаш сабт мешавад.",
+  sjWeek: "Ҳафтаи", sjThis: "ҳамин ҳафта", sjPrev: "Ҳафтаи гузашта", sjNext: "Ҳафтаи оянда", sjRange: "Рақам аз 0 то % лозим аст",
+  sjSaved: "Сабт шуд", sjAll: "Ҷадвали пурра, ведомость ва чоп", sjExtra: "Санҷишҳои онлайн ва вазифаи хонагӣ", sjMore: "Рӯйхати донишҷӯён ва силлабус",
+  sjMon: ["январ", "феврал", "март", "апрел", "май", "июн", "июл", "август", "сентябр", "октябр", "ноябр", "декабр"],
+  hsT: "Чӣ тавр донишҷӯ илова кардан мумкин", hsS: ["Тугмаи «Илова кардани гурӯҳи донишҷӯён»-ро пахш кунед.", "Гурӯҳро аз ҷадвал интихоб кунед.", "Рӯйхати ному насабро гузоред — дар ҳар сатр як нафар."],
+  hsN: "Сайт худаш логин ва рамз, фанҳои гурӯҳро аз рӯи ҷадвал месозад ва донишҷӯёнро ба омӯзгорон сабт мекунад.", hsB: "Илова кардани гурӯҳи донишҷӯён"
+});
 /* ---------- обновление 9: тексты ---------- */
 Object.assign(S.ru, {
   needSql9: "Запустите в Supabase файлы supabase-update-9 (части 1–7).", semN: "% семестр",
