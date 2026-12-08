@@ -420,7 +420,7 @@ function allowed(r) {
   var s = secOf(r);
   if (s === "login") return true;
   if (!isMember()) return false;
-  if (s === "about") return true;
+  if (s === "about" || s === "wall") return !isParent();
   if (isAdmin()) return true;
   if (s === "admin") return false;
   if (s === "subj") return false; // «Мои предметы» — только администратору, преподаватель работает в «Журнале»
