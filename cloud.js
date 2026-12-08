@@ -420,6 +420,7 @@ function allowed(r) {
   var s = secOf(r);
   if (s === "login") return true;
   if (!isMember()) return false;
+  if (s === "about") return true;
   if (isAdmin()) return true;
   if (s === "admin") return false;
   if (s === "subj") return false; // «Мои предметы» — только администратору, преподаватель работает в «Журнале»
@@ -485,7 +486,7 @@ function homeFill() {
   hs.textContent = ME.role === "student" && ME.grp ? t("grp") + " " + ME.grp : (t("role")[ME.role] || "");
   if (bh && !bh.querySelector(".hav")) { bh.classList.add("me"); hg.insertAdjacentHTML("beforebegin", '<div class="hav" aria-hidden="true">' + e(ini) + '</div>'); bh.insertAdjacentHTML("beforeend", '<div class="hst" id="hst"></div>'); heroStats($("hst")); }
   if ($("hm-today")) { todayCard($("hm-today")); if (ME.role !== "student") startBtn($("hm-today")); }
-  remCard($("hm-rem")); homeTg($("hm-tg"));
+  remCard($("hm-rem")); pushCard($("hm-push")); homeTg($("hm-tg"));
   setTimeout(tour, 400);
   var q = $("hm-quick"); if (!q) return;
   var SUB = t("qkS"), out = [], CH = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
@@ -561,8 +562,61 @@ function heroStats(el) {
     }).catch(function () { draw(["—", H.subj], ["—", H.stud]); });
   }
 }
-// выход: заодно стираем сохранённые для работы без интернета личные данные
-function mfOut() { try { if (window.caches) caches.delete("mf-api"); } catch (x) {} return sb.auth.signOut(); }
+// ---------- уведомления на телефон (без Telegram) ----------
+function pushOK() { return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window; }
+function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1); }
+function isStandalone() { return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true; }
+function b64u(x) { var b = atob((x + "===".slice((x.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/")), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+function pushSub() { return navigator.serviceWorker.ready.then(function (r) { return r.pushManager.getSubscription(); }); }
+function pushSave(sub) {
+  var j = sub.toJSON();
+  return sb.rpc("mf_push_save", { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_ua: navigator.userAgent.slice(0, 200) }).then(function (r) { if (r.error) throw r.error; });
+}
+function pushOn() {
+  return Notification.requestPermission().then(function (p) {
+    if (p !== "granted") throw new Error(t("puDenied"));
+    return sb.rpc("mf_push_key");
+  }).then(function (r) {
+    if (r.error || !r.data) throw (r.error || new Error(t("puNoKey")));
+    return navigator.serviceWorker.ready.then(function (reg) {
+      return reg.pushManager.getSubscription().then(function (old) { return old || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(r.data) }); });
+    });
+  }).then(pushSave);
+}
+function pushOff() {
+  if (!pushOK()) return Promise.resolve();
+  return pushSub().then(function (s) { if (!s) return; var ep = s.endpoint; return s.unsubscribe().then(function () { return sb.rpc("mf_push_drop", { p_endpoint: ep }); }); });
+}
+var PUSH_SYNC = false;
+var BELL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>';
+// карточка «Уведомления на телефон»: на главной — пока не включены, в кабинете — всегда (с кнопкой «Выключить»)
+function pushCard(el, cab) {
+  if (!el || !ME) return;
+  function box(sub, btn, extra) { return '<section class="card pu"><i class="pu-i">' + BELL + '</i><div><h3>' + e(t("puT")) + '</h3><p class="sub">' + e(sub) + '</p>' + (btn || "") + (extra || "") + '<p class="cl-msg" id="pum"></p></div></section>'; }
+  if (!pushOK()) {
+    el.innerHTML = isIOS() && !isStandalone() ? box(t("puIos")) : (cab ? box(t("puNo")) : "");
+    return;
+  }
+  if (Notification.permission === "denied") { el.innerHTML = cab ? box(t("puBlocked")) : ""; return; }
+  pushSub().then(function (s) {
+    var on = !!s && Notification.permission === "granted";
+    if (on && !PUSH_SYNC) { PUSH_SYNC = true; pushSave(s).catch(function () {}); }
+    if (on && !cab) { el.innerHTML = ""; return; }
+    el.innerHTML = box(on ? t("puOnS") : t("puS"), '<button type="button" class="' + (on ? "cl-b" : "btn2") + '" id="pub">' + e(on ? t("puOff") : t("puOn")) + '</button>');
+    $("pub").onclick = function () {
+      var b = this; b.disabled = true; msg($("pum"), t("loading"));
+      (on ? pushOff() : pushOn()).then(function () {
+        if (!on && !cab) { el.innerHTML = box(t("puDone")); return; }
+        pushCard(el, cab);
+      }, function (err) { b.disabled = false; msg($("pum"), err && err.message ? err.message : errText(err), true); });
+    };
+  }).catch(function () { el.innerHTML = ""; });
+}
+// выход: отключаем уведомления этого телефона и стираем сохранённые личные данные
+function mfOut() {
+  var off = Promise.race([pushOff().catch(function () {}), new Promise(function (ok) { setTimeout(ok, 3000); })]);
+  return off.then(function () { PUSH_SYNC = false; try { if (window.caches) caches.delete("mf-api"); } catch (x) {} return sb.auth.signOut(); });
+}
 // напоминание преподавателю: с четверга — за эту неделю, в пн–ср — за прошлую
 function remCard(el) {
   if (!el || !ME || ME.role === "student" || isParent()) return;
@@ -708,14 +762,14 @@ function loginV() {
     (ME.role === "pending" ? '<p style="margin-top:10px;color:var(--text)">' + e(t("pending")) + '</p>' : '') +
     '<div class="cl-act">' + (isAdmin() ? '<a class="cl-b" href="#subj">' + e(t("subj")) + '</a>' : isTeacher() ? '<a class="cl-b" href="#journal">' + e(((window.T && T[X.lang()]) || {}).jr || t("grades")) + '</a>' : '') + (isAdmin() ? '<a class="cl-b" href="#admin">' + e(t("admin")) + '</a>' : '') +
     (ME.role === "student" && isMember() ? '<button class="cl-b" id="btr">📘 ' + e(t("trBtn")) + '</button>' : '') + (ME.role !== "pending" ? '<button class="cl-b" id="bcp">🔑 ' + e(t("cpBtn")) + '</button>' : '') +
-    '<button class="cl-b dng" id="bout">' + e(t("out")) + '</button></div></div>' + '<div id="mytd" style="margin-top:14px"></div><div id="mywl"></div><div id="mysv"></div><div id="myex"></div><div id="myhw"></div><div id="mytst"></div><div id="mycur"></div><div id="mysvr"></div><div id="myrq"></div><div id="mytg"></div>' + (isAdmin() ? '<div id="mfac"></div>' : '') + '<div id="myg"></div>';
+    '<button class="cl-b dng" id="bout">' + e(t("out")) + '</button></div></div>' + '<div id="mytd" style="margin-top:14px"></div><div id="mywl"></div><div id="mysv"></div><div id="myex"></div><div id="myhw"></div><div id="mytst"></div><div id="mycur"></div><div id="mysvr"></div><div id="myrq"></div><div id="mypu"></div><div id="mytg"></div>' + (isAdmin() ? '<div id="mfac"></div>' : '') + '<div id="myg"></div>';
   v.innerHTML = h;
   if ($("mfac")) mfaCard($("mfac"));
   if ($("bcp")) $("bcp").onclick = pwDlg;
   if ($("btr")) $("btr").onclick = function () { transcriptDlg(ME); };
   if (isMember() && ME.role === "student") { hwStudent($("myhw")); reqCard($("myrq")); surveyCard($("mysv")); }
   if (isMember() && ME.role !== "student") { curatorCard($("mycur")); surveyMine($("mysvr")); workloadMine($("mywl")); }
-  if (isMember()) { tgCard($("mytg")); if (ME.role === "student") myTests($("mytst")); todayCard($("mytd")); (ME.role === "student" ? Promise.resolve() : subjCache().catch(function () {})).then(function () { if ($("myex")) myExams($("myex")); }); }
+  if (isMember()) { pushCard($("mypu"), true); tgCard($("mytg")); if (ME.role === "student") myTests($("mytst")); todayCard($("mytd")); (ME.role === "student" ? Promise.resolve() : subjCache().catch(function () {})).then(function () { if ($("myex")) myExams($("myex")); }); }
   $("bout").onclick = function () { mfOut().then(function () { USER = ME = null; X.render(); }); };
   if (isMember()) myGrades();
 }
@@ -1016,7 +1070,7 @@ function subjBody(s) {
     GRD = '<h2>' + e(t("grades")) + '</h2><p class="sub">' + e(t("grHint")) + '</p><div class="row" style="gap:8px;margin-bottom:10px"><input type="date" class="cl-in" id="wkd" value="' + today() + '" style="width:auto"><button class="cl-b" id="bved">⬇ ' + e(t("vedBtn")) + '</button><button class="cl-b" id="bvp">🖨 ' + e(t("prBtn")) + '</button><button class="cl-b" id="blg">🕘 ' + e(t("logBtnS")) + '</button></div><div class="row" style="gap:8px;margin:-2px 0 10px"><select class="cl-in" id="wks" style="width:auto"></select><button class="cl-b pri" id="blj">📋 ' + e(t("ljBtn")) + '</button></div><p class="sub" id="semi"></p><div class="sj-k jh" id="jhalf"><button type="button" data-h="1">' + e(t("half1")) + '</button><button type="button" data-h="2">' + e(t("half2")) + '</button></div><div class="jt cl-tbl" id="gtbl"></div><div id="tsec" style="margin-top:18px"></div><div id="hwsec" style="margin-top:18px"></div>';
   var SJ = '<div class="sj card"><div class="sj-k" id="sjk">' + ["w", "r1", "r2", "ex", "rx"].map(function (k) { return '<button type="button" data-k="' + k + '"' + (k === SJK ? ' class="on"' : '') + '>' + e(t("sjK")[k]) + '</button>'; }).join("") + '</div>' +
     '<div class="sj-w" id="sjw"><button type="button" data-d="-7" aria-label="' + e(t("sjPrev")) + '">‹</button><span id="sjwt"></span><button type="button" data-d="7" aria-label="' + e(t("sjNext")) + '">›</button></div>' +
-    '<p class="sj-h" id="sjh"></p><div class="sj-b" id="sjb"><button type="button" data-qa="10">' + e(t("sjQ10")) + '</button><button type="button" data-qp="1">' + e(t("sjQPrev")) + '</button></div><p class="cl-msg" id="sjm"></p><ol class="sj-l" id="sjl"><li class="sub">' + e(t("loading")) + '</li></ol></div>';
+    '<p class="sj-h" id="sjh"></p><div class="sj-b" id="sjb"><button type="button" data-qa="10">' + e(t("sjQ10")) + '</button><button type="button" data-qp="1">' + e(t("sjQPrev")) + '</button></div><p class="cl-msg" id="sjm"></p><ol class="sj-l" id="sjl"><li class="sub">' + e(t("loading")) + '</li></ol><div class="sj-x"><button type="button" class="cl-b" id="sjved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg><span>' + e(t("sjVed")) + '</span></button><span class="sub">' + e(t("sjVedS")) + '</span></div></div>';
   var TSEC = '<div id="tsec" style="margin-top:18px"></div><div id="hwsec" style="margin-top:18px"></div>';
   var CFC = '<div class="card cfc"><h3>' + e(t("cfT")) + '</h3><p class="sub">' + e(t("cfSub")) + '</p><div id="cfsyl"></div><div id="cfktm"></div></div>';
   b.innerHTML = JRN ? SJ + CFC + '<details class="card jall" id="jall"><summary>' + e(t("sjAll")) + '</summary><div style="margin-top:12px">' + GRD.replace(/^<h2>[^<]*<\/h2><p class="sub">/, '<p class="sub">').replace(TSEC, '') + '</div></details>' +
@@ -1154,6 +1208,7 @@ function subjBody(s) {
         csvDl(rows, "vedomost-" + fileSafe(s.name) + (s.grp ? "-" + fileSafe(s.grp) : "") + ".csv");
       };
       $("bvp").onclick = function () { vedPrint(s, en, G); };
+      if ($("sjved")) $("sjved").onclick = function () { vedPrint(s, en, G); };
       drawTbl();
       $("gtbl").onchange = function (ev) {
         var el = ev.target, k = el.dataset && el.dataset.g; if (!k) return;
@@ -2910,6 +2965,11 @@ Object.assign(S.ru, {
   cfFiles: "Файлы", cfHint: "PDF, Word, Excel, картинка — до 20 МБ", needSql11: "Запустите в Supabase файл supabase-update-11.sql",
   sjK: { w: "Неделя", r1: "Рубеж 1", r2: "Рубеж 2", ex: "Экзамен", rx: "Пересдача" },
   sjHint10: "Нажмите цифру под фамилией или напишите балл от 0 до 10 — он сохранится сам.",
+  pdfHint: "В окне печати выберите «Сохранить как PDF».", sjVed: "Ведомость в PDF", sjVedS: "Официальная экзаменационная ведомость с подписями — для печати или PDF.",
+  puT: "Уведомления на телефон", puS: "Новые баллы, сообщения и объявления будут приходить на телефон, даже когда сайт закрыт.", puOn: "Включить уведомления", puOff: "Выключить",
+  puOnS: "Включены на этом телефоне: новые баллы, сообщения и объявления.", puDone: "Готово! Уведомления включены.", puDenied: "Разрешите уведомления для сайта в настройках браузера.",
+  puBlocked: "Уведомления запрещены в настройках браузера. Откройте настройки сайта и разрешите их.", puNo: "Этот браузер не умеет показывать уведомления. Откройте сайт в Chrome.",
+  puIos: "На iPhone: нажмите «Поделиться» → «На экран Домой», откройте сайт с этой иконки и включите уведомления здесь.", puNoKey: "Уведомления ещё не настроены на сервере.",
   hst: { avg: "Средний балл", att: "Посещаемость", today: "Пар сегодня", subj: "Предметов", stud: "Студентов", staff: "Сотрудников" },
   qkNav: "Разделы", qkS: { scores: "Недели, рубежи, экзамен", journal: "Баллы и посещаемость", subj: "Все предметы и студенты", schedule: "Пары на всю неделю", ann: "Новости деканата и кафедр", mat: "Лекции, задания, файлы", chat: "Группа и преподаватели", admin: "Люди, группы, пароли" },
   sjQ10: "Всем 10", sjQPrev: "Как на прошлой неделе", sjQ10Q: "Поставить 10 всем, у кого пусто (%)?", sjQPrevQ: "Скопировать баллы прошлой недели всем, у кого пусто (%)?",
@@ -2936,6 +2996,11 @@ Object.assign(S.tj, {
   cfFiles: "Файлҳо", cfHint: "PDF, Word, Excel, расм — то 20 МБ", needSql11: "Дар Supabase файли supabase-update-11.sql-ро иҷро кунед",
   sjK: { w: "Ҳафта", r1: "Рубежи 1", r2: "Рубежи 2", ex: "Имтиҳон", rx: "Азнавсупорӣ" },
   sjHint10: "Рақамро зери ному насаб пахш кунед ё аз 0 то 10 баҳо нависед — худаш сабт мешавад.",
+  pdfHint: "Дар равзанаи чоп «Ҳамчун PDF нигоҳ доштан»-ро интихоб кунед.", sjVed: "Ведомост дар PDF", sjVedS: "Ведомости расмии имтиҳонӣ бо имзоҳо — барои чоп ё PDF.",
+  puT: "Огоҳиномаҳо ба телефон", puS: "Баҳоҳои нав, паёмҳо ва эълонҳо ба телефон меоянд, ҳатто вақте ки сайт пӯшида аст.", puOn: "Огоҳиномаҳоро фаъол кардан", puOff: "Хомӯш кардан",
+  puOnS: "Дар ҳамин телефон фаъол: баҳоҳои нав, паёмҳо ва эълонҳо.", puDone: "Тайёр! Огоҳиномаҳо фаъол шуданд.", puDenied: "Дар танзимоти браузер ба сайт иҷозати огоҳинома диҳед.",
+  puBlocked: "Огоҳиномаҳо дар танзимоти браузер манъ шудаанд. Танзимоти сайтро кушоед ва иҷозат диҳед.", puNo: "Ин браузер огоҳинома нишон дода наметавонад. Сайтро дар Chrome кушоед.",
+  puIos: "Дар iPhone: «Мубодила» → «Ба экрани асосӣ»-ро пахш кунед, сайтро аз ҳамон нишона кушоед ва дар ин ҷо огоҳиномаҳоро фаъол кунед.", puNoKey: "Огоҳиномаҳо дар сервер ҳоло танзим нашудаанд.",
   hst: { avg: "Баҳои миёна", att: "Иштирок", today: "Дарсҳои имрӯз", subj: "Фанҳо", stud: "Донишҷӯён", staff: "Кормандон" },
   qkNav: "Бахшҳо", qkS: { scores: "Ҳафтаҳо, рубежҳо, имтиҳон", journal: "Баҳо ва иштирок", subj: "Ҳамаи фанҳо ва донишҷӯён", schedule: "Дарсҳои тамоми ҳафта", ann: "Хабарҳои деканат ва кафедраҳо", mat: "Лексияҳо, супоришҳо, файлҳо", chat: "Гурӯҳ ва омӯзгорон", admin: "Одамон, гурӯҳҳо, рамзҳо" },
   sjQ10: "Ба ҳама 10", sjQPrev: "Мисли ҳафтаи гузашта", sjQ10Q: "Ба ҳамаи онҳое, ки баҳо надоранд (%), 10 гузошта шавад?", sjQPrevQ: "Баҳоҳои ҳафтаи гузашта ба ҳамаи холиҳо (%) нусха карда шаванд?",
@@ -2963,7 +3028,7 @@ Object.assign(S.ru, {
   hwPts: "Баллы", hwCom: "Комментарий", hwGrade: "Оценить", hwNoSub: "не сдал(а)", hwBig: "Файл больше 20 МБ", hwDelQ: "Удалить задание вместе со сданными работами?",
   hwMy: "Мои домашние задания", hwAll: "Показать все", hwMax2: "из", hwDueS: "срок",
   curT: "Куратор", curMy: "Куратор группы", curNone: "—", curOpen: "Открыть группу", curAvg: "Средний итог", curDebt: "Долги (Fx/F)", curAbs: "Пропуски",
-  trBtn: "Зачётка", trT: "Зачётная книжка (выписка)", trCur: "Текущий семестр", trOld: "Прошлые семестры", trAvg: "Средний итог", trNone: "Оценок пока нет.", trPrint: "Печать",
+  trBtn: "Зачётка", trT: "Зачётная книжка (выписка)", trCur: "Текущий семестр", trOld: "Прошлые семестры", trAvg: "Средний итог", trNone: "Оценок пока нет.", trPrint: "Печать или PDF",
   parT: "Родители", parAdd: "Добавить родителя", parNew: "Новый родитель", parKids: "Дети", parKid: "Ребёнок (студент)", parKidAdd: "Привязать ещё ребёнка",
   parNoKids: "К вашему аккаунту пока не привязан ни один студент. Обратитесь в деканат.", parFind: "Найдите студента по ФИО или группе", parPick: "Выберите студента",
   prT: "Официальная ведомость", prBtn: "Печать", vedOff: "ЭКЗАМЕНАЦИОННАЯ ВЕДОМОСТЬ", vedGrpOff: "СВОДНАЯ ВЕДОМОСТЬ УСПЕВАЕМОСТИ", course: "Курс", semL: "Семестр", sign: "Подпись",
@@ -3011,7 +3076,7 @@ Object.assign(S.tj, {
   hwPts: "Балл", hwCom: "Шарҳ", hwGrade: "Баҳо додан", hwNoSub: "насупорид", hwBig: "Файл аз 20 МБ калон аст", hwDelQ: "Вазифаро бо корҳои супоридашуда нест кунем?",
   hwMy: "Вазифаҳои хонагии ман", hwAll: "Ҳамаро нишон додан", hwMax2: "аз", hwDueS: "мӯҳлат",
   curT: "Куратор", curMy: "Куратори гурӯҳ", curNone: "—", curOpen: "Кушодани гурӯҳ", curAvg: "Ҷамъбасти миёна", curDebt: "Қарздорӣ (Fx/F)", curAbs: "Ғоибҳо",
-  trBtn: "Дафтарчаи баҳо", trT: "Дафтарчаи баҳо (иқтибос)", trCur: "Семестри ҷорӣ", trOld: "Семестрҳои гузашта", trAvg: "Ҷамъбасти миёна", trNone: "Ҳоло баҳо нест.", trPrint: "Чоп",
+  trBtn: "Дафтарчаи баҳо", trT: "Дафтарчаи баҳо (иқтибос)", trCur: "Семестри ҷорӣ", trOld: "Семестрҳои гузашта", trAvg: "Ҷамъбасти миёна", trNone: "Ҳоло баҳо нест.", trPrint: "Чоп ё PDF",
   parT: "Волидайн", parAdd: "Илова кардани волид", parNew: "Волиди нав", parKids: "Фарзандон", parKid: "Фарзанд (донишҷӯ)", parKidAdd: "Боз як фарзандро пайваст кардан",
   parNoKids: "Ба аккаунти шумо ҳоло ягон донишҷӯ пайваст нест. Ба деканат муроҷиат кунед.", parFind: "Донишҷӯро аз рӯи ному насаб ё гурӯҳ ёбед", parPick: "Донишҷӯро интихоб кунед",
   prT: "Ведомости расмӣ", prBtn: "Чоп", vedOff: "ВЕДОМОСТИ ИМТИҲОНӢ", vedGrpOff: "ВЕДОМОСТИ ҶАМЪБАСТИИ ПЕШРАФТ", course: "Курс", semL: "Семестр", sign: "Имзо",
@@ -3072,7 +3137,7 @@ function printDoc(title, body) {
     'body{font:14px/1.45 "Times New Roman",Times,serif;color:#000;background:#fff;margin:24px auto;max-width:900px;padding:0 14px}h1,h2{text-align:center;margin:6px 0}h1{font-size:17px}h2{font-size:15px;font-weight:normal}.c{text-align:center}' +
     'table{border-collapse:collapse;width:100%;margin-top:10px}td,th{border:1px solid #000;padding:3px 5px;font-size:13px;text-align:center}th{background:#f1f1f1}.l{text-align:left}' +
     '.kv td{border:0;text-align:left;padding:1px 4px}.sig{margin-top:30px;line-height:2.4}.np{margin:0 0 14px;text-align:right}.np button{font:inherit;padding:8px 18px;cursor:pointer}p{margin:6px 0}' +
-    '@media print{.np{display:none}body{margin:0;max-width:none}@page{margin:12mm}}</style></head><body><div class="np"><button onclick="window.print()">🖨 ' + e(t("trPrint")) + '</button></div>' + body + '</body></html>';
+    '@media print{.np{display:none}body{margin:0;max-width:none}@page{margin:12mm}}</style></head><body><div class="np"><span style="color:#555;font:13px Arial,sans-serif;margin-right:10px">' + e(t("pdfHint")) + '</span><button onclick="window.print()">🖨 ' + e(t("trPrint")) + '</button></div>' + body + '</body></html>';
   var w = null;
   try { w = window.open("", "_blank"); } catch (x) {}
   if (w && w.document) { w.document.open(); w.document.write(html); w.document.close(); return w; }
@@ -3473,10 +3538,10 @@ function workloadSec(el, all) {
 /* ---------- родители ---------- */
 function parentV(v) {
   v.innerHTML = '<div class="card"><h3 style="font-size:20px">' + e(ME.full_name || ME.login) + '</h3><p>' + e(t("lg")) + ': ' + e(ME.login) + ' · ' + e(t("role").parent) + '</p>' +
-    '<div class="cl-act"><button type="button" class="cl-b" id="bcp">🔑 ' + e(t("cpBtn")) + '</button><button class="cl-b dng" id="bout">' + e(t("out")) + '</button></div></div><div id="pkids"><p class="sub">' + e(t("loading")) + '</p></div><div id="mytg"></div>';
+    '<div class="cl-act"><button type="button" class="cl-b" id="bcp">🔑 ' + e(t("cpBtn")) + '</button><button class="cl-b dng" id="bout">' + e(t("out")) + '</button></div></div><div id="pkids"><p class="sub">' + e(t("loading")) + '</p></div><div id="mypu"></div><div id="mytg"></div>';
   $("bcp").onclick = pwDlg;
   $("bout").onclick = function () { mfOut().then(function () { USER = ME = null; X.render(); }); };
-  tgCard($("mytg"));
+  pushCard($("mypu"), true); tgCard($("mytg"));
   sb.from("mf_parents").select("student_id").eq("parent_id", ME.id).then(function (r) {
     var ids = (r.data || []).map(function (x) { return x.student_id; });
     if (r.error || !ids.length) { $("pkids").innerHTML = '<div class="card" style="margin-top:14px"><p>' + e(r.error && needSql(r.error) ? t("needSql9") : t("parNoKids")) + '</p></div>'; return; }

@@ -17,3 +17,27 @@ self.addEventListener('fetch', function (e) {
     return r;
   }).catch(function () { return caches.match(q).then(function (m) { return m || Response.error(); }); }));
 });
+
+// Уведомления на телефон: показать и открыть нужную страницу по нажатию.
+self.addEventListener('push', function (e) {
+  var d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Факультет математики', {
+    body: d.body || '', icon: 'icon-192.png', badge: 'icon-192.png', tag: d.tag || 'mf', renotify: true,
+    data: { url: d.url || '#home' }
+  }));
+});
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var h = (e.notification.data && e.notification.data.url) || '#home';
+  var u = new URL('index.html' + h, self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (ws) {
+    for (var i = 0; i < ws.length; i++) {
+      var w = ws[i];
+      if (w.url.indexOf(self.registration.scope) === 0 && 'focus' in w) {
+        return w.focus().then(function (f) { return f && f.navigate ? f.navigate(u) : f; });
+      }
+    }
+    return self.clients.openWindow(u);
+  }));
+});

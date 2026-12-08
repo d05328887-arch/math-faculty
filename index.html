@@ -457,6 +457,20 @@ main.hm .dl-list{display:grid!important;grid-template-columns:1fr 1fr;column-gap
 main.hm .dl:nth-last-child(2){border-bottom:0!important}
 }
 @media (max-width:370px){nav .brand span{font-size:13.5px!important}nav .brand small{font-size:11px!important}nav button[data-l]{padding:0 5px!important;min-width:30px}nav .brand a{gap:8px}}
+/* «О факультете», уведомления, ведомость */
+#nav.open>a.m2{display:none!important}
+#nav.open>a.mab{order:7}
+@media (min-width:761px){#nav:not(.open)>a.mab{display:none}}
+.lr-ab{--c:#2E5BDA;--c-b:#E8EEFF}
+.pu{display:flex;gap:14px;align-items:flex-start;margin-top:16px}
+.pu-i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+.pu-i svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pu h3{margin:2px 0 2px;font-size:17px}.pu .sub{margin:0 0 10px;font-size:14.5px}.pu .btn2,.pu .cl-b{margin:0}
+.pu #pum:empty{display:none}
+.sj-x{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.sj-x .cl-b{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;font-weight:600}
+.sj-x svg{width:20px;height:20px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sj-x .sub{font-size:13.5px;flex:1 1 200px}
 </style>
 </head>
 <body>
@@ -844,13 +858,13 @@ return '<main class="v"><div class="ph'+(x.lg?' hl':'')+'" style="--c:'+x.c+'">'
 (x.hh.length?'<h2>'+t.heads+'</h2><div class="chips">'+x.hh.map(function(h){return '<span>'+h+'</span>';}).join("")+'</div>':'')+
 '<h2>'+t.staff+'</h2><div class="grid">'+pc(x.h,1)+x.p.map(function(p){return pc(p);}).join("")+'</div><a class="back" href="#depts">'+t.back+'</a></main>';}
 if(r==="schedule")return schedView();
-if(r==="rooms")return roomsView();
+if(r==="about")return '<main class="v"><h2>'+(L==="tj"?"Дар бораи факултет":"О факультете")+'</h2><p class="sub">'+(L==="tj"?"Хабарҳо, кафедраҳо, деканат, таърих ва абзорҳои муфид.":"Новости, кафедры, деканат, история и полезные инструменты.")+'</p><div class="lg" id="ablist"></div></main>';if(r==="rooms")return roomsView();
 if(r==="calc")return calcView();
 if(r==="journal")return journalView();
 if(r==="depts")return '<main class="v"><h2>'+t.depts+'</h2><p class="sub">'+t.deptsSub+'</p>'+cards()+'</main>';
 if(r==="history")return '<main class="v"><h2>'+t.histT+'</h2><p class="sub">'+t.histSub+'</p><div class="tl">'+t.tl.map(function(e){return '<div><b>'+e[0]+'</b><p>'+e[1]+'</p></div>';}).join("")+'</div><h2>'+t.deans+'</h2><div class="chips">'+DN.map(function(n){return '<span>'+n+'</span>';}).join("")+'</div><h2>'+t.ach+'</h2><div class="grid">'+t.ac.map(function(a){return '<div class="card"><p style="color:var(--text);font-size:15px">'+a+'</p></div>';}).join("")+'</div></main>';
 if(r==="dean")return '<main class="v"><h2>'+t.deanT+'</h2><div class="card row">'+av(DEAN[0],1)+'<div><h3 style="font-size:22px">'+DEAN[0]+'</h3><p>'+t.dRole+'</p><p>🏢 '+t.bld+' · 🌐 hgu.tj</p></div></div><h2>'+t.deps+'</h2><div class="grid">'+DEAN[1].map(function(n,i){return '<div class="card p">'+av(n)+'<div><h3>'+n+'</h3><p>'+t.dr[i]+'</p></div></div>';}).join("")+'</div>'+(DEAN[2]&&DEAN[2].length?'<h2>'+t.dst+'</h2><div class="grid">'+DEAN[2].map(function(p){return '<div class="card p">'+av(p[0])+'<div><h3>'+p[0]+'</h3><p>'+(L==="tj"?p[2]:p[1])+'</p></div></div>';}).join("")+'</div>':'')+'<h2>'+t.addr+'</h2><div class="card"><p>'+t.addrV+'</p></div></main>';
-return hero()+'<main class="v hm"><div id="hm-rem"></div><div id="hm-today"></div><div id="hm-quick"></div><div id="hm-news"></div><div id="hm-tg"></div><div id="hm-inst"></div><h2>'+t.depts+'</h2>'+cards()+'<p class="facts">'+[["1932",0],["1700+",1],[String(D.reduce(function(a,d){return a+1+d.p.length;},0)),2],[String(D.length),3]].map(function(s){return '<span><b>'+s[0]+'</b> '+t.st[s[1]]+'</span>';}).join("")+'</p></main>';}
+return hero()+'<main class="v hm"><div id="hm-rem"></div><div id="hm-today"></div><div id="hm-quick"></div><div id="hm-news"></div><div id="hm-push"></div><div id="hm-tg"></div><div id="hm-inst"></div><h2>'+t.depts+'</h2>'+cards()+'<p class="facts">'+[["1932",0],["1700+",1],[String(D.reduce(function(a,d){return a+1+d.p.length;},0)),2],[String(D.length),3]].map(function(s){return '<span><b>'+s[0]+'</b> '+t.st[s[1]]+'</span>';}).join("")+'</p></main>';}
 function render(){var r=(location.hash||"#home").slice(1);nav(r);document.getElementById("app").innerHTML=view(r);if(r==="schedule")bindSched();if(r==="rooms")bindRooms();if(r==="calc")bindCalc();if(r==="journal"&&!document.getElementById("clv"))bindJ();}
 (function(){var b0=JSON.stringify(JD);JD=jmig(JD);if(JSON.stringify(JD)!==b0)jsave();JC=JC.map(jsn).filter(function(v,i,a){return a.indexOf(v)===i;});try{localStorage.setItem("jsub",JSON.stringify(JC));}catch(e){}})();
 window.addEventListener("hashchange",function(){render();window.scrollTo(0,0);});
@@ -1186,7 +1200,7 @@ var tdl=n.querySelector(':scope>a[href="#today"]');if(tdl)tdl.remove();
 var thb=document.getElementById("thb");if(thb&&!document.getElementById("fsb"))thb.insertAdjacentHTML("afterend",'<button type="button" id="fsb" aria-pressed="'+BIG+'"><svg viewBox="0 0 24 24"><path d="M4 19 9 5l5 14M5.8 14h6.4M15 19l3-8 3 8M15.9 16.5h4.2"/></svg><span>'+fsLab()+'</span></button>');
 var fsb=document.getElementById("fsb");if(fsb)fsb.onclick=function(){BIG=!BIG;try{localStorage.setItem("big",BIG?"1":"0");}catch(e){}document.documentElement.classList.toggle("fs-big",BIG);this.setAttribute("aria-pressed",BIG);this.querySelector("span").textContent=fsLab();};
 [].forEach.call(n.querySelectorAll(":scope>a[href^='#']"),function(a){var k=a.getAttribute("href").slice(1),lab=a.textContent.replace(/^[^0-9A-Za-zА-Яа-яЁёӮӯҲҳҶҷӢӣҚқҒғ]+/,"").trim();a.classList.add(MAIN.indexOf(k)>-1?"m1":"m2");a.innerHTML=(MIC[k]?'<svg viewBox="0 0 24 24" aria-hidden="true">'+MIC[k]+'</svg>':'')+'<span>'+ea(lab)+'</span>';});
-var sp=document.createElement("button");sp.type="button";sp.className="msep";sp.setAttribute("aria-expanded","false");sp.innerHTML='<span>'+(L==="tj"?"Дар бораи факултет":"О факультете")+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';sp.onclick=function(){var o=n.classList.toggle("more");this.setAttribute("aria-expanded",o?"true":"false");};n.appendChild(sp);n.classList.remove("more");
+var sp=document.createElement("a");sp.href="#about";sp.className="m1 mab"+(r==="about"?" on":"");sp.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.1"/></svg><span>'+(L==="tj"?"Дар бораи факултет":"О факультете")+'</span>';if(n.querySelector(":scope>a.m2"))n.appendChild(sp);n.classList.remove("more");
 function pick(hs){for(var i=0;i<hs.length;i++){var a=n.querySelector(':scope>a[href="#'+hs[i]+'"]');if(a)return a;}return null;}
 [].forEach.call(n.querySelectorAll(":scope>a.pri"),function(a){a.classList.remove("pri");});
 var it=[[["home"],ICO.home],[["schedule","today"],ICO.cal],[["journal","scores","subj"],ICO.bar],[["chat","ann"],ICO.chat]],h="";
@@ -1212,7 +1226,7 @@ subj:"Все предметы факультета. Выберите предм�
 admin:"Управление сайтом: люди, группы, пароли и настройки. Чтобы добавить студентов, нажмите «Добавить группу студентов».",
 login:"Ваш кабинет: смена пароля, зачётка, Telegram и выход с сайта.",loginF:"Введите логин и пароль из карточки, которую выдал деканат. Если забыли пароль — нажмите «Забыли пароль?».",
 news:"Новости и события факультета — самые новые сверху.",search:"Напишите фамилию сотрудника — увидите его кафедру и пары.",
-calc:"Впишите баллы за рубежи и экзамен — сайт сам посчитает итог и оценку.",rooms:"Выберите день и пару — увидите, какие аудитории свободны."},
+calc:"Впишите баллы за рубежи и экзамен — сайт сам посчитает итог и оценку.",rooms:"Выберите день и пару — увидите, какие аудитории свободны.",about:"Здесь всё о факультете: новости, кафедры, деканат, история и полезные инструменты."},
 tj:{schedule:"Гурӯҳро интихоб кунед — ҳамаи дарсҳои ҳафтаро мебинед: вақт, фан, омӯзгор ва аудитория.",
 journal:"Фан ва навъи баҳоро интихоб кунед: «Ҳафта», «Рубеж» ё «Имтиҳон». Рақамро зери ному насаб пахш кунед ё баҳо нависед — худаш сабт мешавад. Тирчаҳои ‹ › ҳафтаро иваз мекунанд.",
 scores:"Ҳамаи баҳоҳои шумо: аз рӯи ҳафтаҳо, рубежҳо, имтиҳон ва натиҷа. Натиҷа = миёнаи ду рубеж × 0,6 + имтиҳон × 0,4. Аз 91 — «5», аз 76 — «4», аз 51 — «3».",
@@ -1222,20 +1236,25 @@ subj:"Ҳамаи фанҳои факулта. Фанро интихоб куне
 admin:"Идоракунии сайт: одамон, гурӯҳҳо, рамзҳо ва танзимот. Барои илова кардани донишҷӯён «Илова кардани гурӯҳи донишҷӯён»-ро пахш кунед.",
 login:"Кабинети шумо: ивази рамз, зачётка, Telegram ва баромадан аз сайт.",loginF:"Логин ва рамзро аз корте, ки деканат додааст, ворид кунед. Агар рамзро фаромӯш карда бошед — «Паролро фаромӯш кардед?»-ро пахш кунед.",
 news:"Хабарҳо ва рӯйдодҳои факулта — навтаринҳо дар боло.",search:"Насаби кормандро нависед — кафедра ва дарсҳояшро мебинед.",
-calc:"Баҳоҳои рубеж ва имтиҳонро нависед — сайт худаш натиҷа ва баҳоро ҳисоб мекунад.",rooms:"Рӯз ва дарсро интихоб кунед — аудиторияҳои холиро мебинед."}};
+calc:"Баҳоҳои рубеж ва имтиҳонро нависед — сайт худаш натиҷа ва баҳоро ҳисоб мекунад.",rooms:"Рӯз ва дарсро интихоб кунед — аудиторияҳои холиро мебинед.",about:"Ҳама чиз дар бораи факулта: хабарҳо, кафедраҳо, деканат, таърих ва абзорҳои муфид."}};
 function helpBtn(r,h2){var k=r==="login"&&document.getElementById("fin")?"loginF":r,tx=HLP[L][k];if(!h2||!tx||h2.querySelector(".hlp"))return;if(r==="journal"&&!document.getElementById("clv"))return;
 h2.insertAdjacentHTML("beforeend",'<button type="button" class="hlp" aria-expanded="false" aria-label="'+(L==="tj"?"Ёрдам":"Подсказка")+'">?</button>');
 h2.querySelector(".hlp").onclick=function(){var nx=h2.nextElementSibling,op=nx&&nx.classList.contains("hlp-t");if(op)nx.remove();else h2.insertAdjacentHTML("afterend",'<p class="hlp-t" role="note">'+ea(HLP[L][r==="login"&&document.getElementById("fin")?"loginF":r])+'</p>');this.setAttribute("aria-expanded",op?"false":"true");};}
 /* ---- нет интернета: плашка внизу ---- */
 function offl(){var o=navigator.onLine===false,b=document.getElementById("offb");if(o&&!b){b=document.createElement("div");b.id="offb";b.setAttribute("role","status");document.body.appendChild(b);}if(!b)return;b.textContent=L==="tj"?"Интернет нест — маълумоти захирашуда нишон дода мешавад":"Нет интернета — показаны сохранённые данные";b.hidden=!o;}
 window.addEventListener("online",offl);window.addEventListener("offline",offl);offl();
+/* ---- «О факультете»: все справочные разделы одним списком ---- */
+var ABS={ru:{news:"События и объявления факультета",depts:"Шесть кафедр и их сотрудники",dean:"Декан и заместители",history:"Факультет с 1932 года",search:"Найти сотрудника и его пары",rooms:"Какие аудитории свободны сейчас",calc:"Сколько нужно набрать на экзамене",apply:"Поступление: направления и документы",today:"Пары на сегодня"},
+tj:{news:"Рӯйдодҳо ва эълонҳои факулта",depts:"Шаш кафедра ва кормандони онҳо",dean:"Декан ва муовинон",history:"Факулта аз соли 1932",search:"Корманд ва дарсҳояшро ёбед",rooms:"Кадом аудиторияҳо холӣ ҳастанд",calc:"Дар имтиҳон чанд балл лозим аст",apply:"Дохилшавӣ: самтҳо ва ҳуҷҷатҳо",today:"Дарсҳои имрӯз"}};
+function aboutFill(){var el=document.getElementById("ablist"),n=document.getElementById("nav");if(!el||!n)return;var ch='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+el.innerHTML=[].map.call(n.querySelectorAll(":scope>a.m2"),function(a){var k=a.getAttribute("href").slice(1),sv=a.querySelector("svg"),sp=a.querySelector("span");return '<a href="#'+k+'" class="lr lr-ab"><i class="ic" aria-hidden="true">'+(sv?sv.outerHTML:"")+'</i><span><b>'+ea(sp?sp.textContent:a.textContent)+'</b>'+(ABS[L][k]?'<small>'+ABS[L][k]+'</small>':'')+'</span>'+ch+'</a>';}).join("");}
 var _rb=render;render=function(){_rb();var r=(location.hash||"#home").slice(1);document.body.setAttribute("data-r",r);deEmoAll(document.getElementById("app"));
-var h2=document.querySelector("#app main>h2:first-child");if(h2&&FX[r])h2.setAttribute("data-f",FX[r]);helpBtn(r,h2);
+var h2=document.querySelector("#app main>h2:first-child");if(h2&&FX[r])h2.setAttribute("data-f",FX[r]);helpBtn(r,h2);if(r==="about")aboutFill();
 var hd=document.querySelector("header");if(hd)document.documentElement.style.setProperty("--hh",hd.offsetHeight+"px");};
 render();
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="cloud.js?v=20"></script>
+<script src="cloud.js?v=21"></script>
 </body>
 </html>
