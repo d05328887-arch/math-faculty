@@ -482,7 +482,8 @@ function homeFill() {
   var w = String(ME.full_name || "").trim().split(/\s+/), nm = w.length > 1 ? w[1] : (w[0] || ME.login || "");
   hg.textContent = gr + (nm ? ", " + nm : "");
   hs.textContent = ME.role === "student" && ME.grp ? t("grp") + " " + ME.grp : (t("role")[ME.role] || "");
-  if ($("hm-today")) todayCard($("hm-today"));
+  if ($("hm-today")) { todayCard($("hm-today")); if (ME.role !== "student") startBtn($("hm-today")); }
+  setTimeout(tour, 400);
   var q = $("hm-quick"); if (!q) return;
   var G = { scores: "∑", journal: "∫", subj: "∂", admin: "∀", ann: "!", mat: "π", chat: "≈", schedule: "Δt", today: "t" }, out = [];
   ["scores", "journal", "subj", "admin", "ann", "mat", "chat", "schedule"].forEach(function (k) {
@@ -492,6 +493,57 @@ function homeFill() {
     out.push('<a href="#' + k + '"><b aria-hidden="true">' + G[k] + '</b><span>' + e(a.textContent.replace(/^[^0-9A-Za-zА-Яа-яЁёӮӯҲҳҶҷӢӣҚқҒғ]+/, "").trim()) + '</span></a>');
   });
   q.innerHTML = out.length ? '<div class="qk">' + out.join("") + '</div>' : "";
+}
+// большая кнопка «Начать пару» для текущей или следующей пары преподавателя
+function startBtn(el) {
+  var sc = SCH(), now = new Date(), ls = myLessons(now.getDay() - 1), hm = now.getHours() * 60 + now.getMinutes(), td = el.querySelector(".td");
+  if (!sc || !ls.length || !td) return;
+  function st(i) { var p = String(sc.slots[i] || "").split("-"), a = p[0].split(":"), b = (p[1] || "").split(":"); return { a: +a[0] * 60 + +a[1], b: +b[0] * 60 + +b[1] }; }
+  var cur = ls.filter(function (l) { var x = st(l.s); return hm >= x.a - 10 && hm <= x.b; })[0], nxt = cur || ls.filter(function (l) { return st(l.s).a > hm; })[0];
+  if (!nxt) return;
+  var sl = String(sc.slots[nxt.s] || "").replace("-", "–");
+  td.querySelector(".td-h").insertAdjacentHTML("afterend", '<button type="button" class="startl" data-lj="1" data-g="' + e(nxt.g[0]) + '" data-n="' + e(nxt.n) + '" data-s="' + nxt.s + '">' + e(cur ? t("stNow") : t("stNext")) +
+    '<small>' + e(nxt.n) + ' · ' + e(nxt.g.join(", ")) + ' · ' + e(sl) + (nxt.r ? ', ' + e(t("roomS")) + ' ' + e(nxt.r) : '') + '</small></button>');
+}
+// подсказки при первом входе (один раз для каждого человека)
+function tour() {
+  if (!ME || !isMember() || !$("hg")) return;
+  var key = "mf_tour_" + ME.id;
+  try { if (localStorage.getItem(key) || localStorage.getItem("mf_tour_off")) return; } catch (x) { return; }
+  if (document.querySelector(".mdl")) return;
+  var T2 = t("tour")[ME.role === "student" ? "s" : ME.role === "admin" ? "a" : "t"], i = 0;
+  if (!T2) return;
+  var box = modal('<div class="tour"><div id="tourb"></div><div class="cl-act"><button type="button" class="btn2" id="tnext" style="margin:0"></button><button type="button" class="cl-b" id="tskip">' + e(t("tourSkip")) + '</button></div></div>', 460);
+  function done() { try { localStorage.setItem(key, "1"); } catch (x) {} box.remove(); }
+  function draw() {
+    $("tourb").innerHTML = '<div class="dots">' + T2.map(function (x, j) { return '<i' + (j === i ? ' class="on"' : '') + '></i>'; }).join("") + '</div><h3>' + e(T2[i][0]) + '</h3><p>' + e(T2[i][1]) + '</p>';
+    $("tnext").textContent = i < T2.length - 1 ? t("tourNext") : t("tourOk");
+  }
+  box.addEventListener("click", function (ev) { if (ev.target === box) done(); });
+  $("tnext").onclick = function () { if (i < T2.length - 1) { i++; draw(); } else done(); };
+  $("tskip").onclick = done;
+  draw();
+}
+// карточки входа для печати (на группу)
+function lcardsDlg(all) {
+  var studs = all.filter(function (u) { return live(u) && u.role === "student"; }), gl = {};
+  studs.forEach(function (u) { var g = u.grp || "—"; gl[g] = (gl[g] || 0) + 1; });
+  var keys = Object.keys(gl).sort(function (a, b) { return a.localeCompare(b, "ru", { numeric: true }); });
+  var box = modal('<form class="cl-f"><h3>' + e(t("lcT")) + '</h3><p class="cl-note">' + e(t("lcHint")) + '</p><select class="cl-in" name="g">' + keys.map(function (g) { return '<option value="' + e(g) + '">' + e(g) + ' (' + gl[g] + ')</option>'; }).join("") + '<option value="__staff">' + e(t("staff")) + '</option></select>' +
+    '<div class="cl-act"><button class="btn2" style="margin:0">' + e(t("lcPrint")) + '</button><button type="button" class="cl-b" data-x="1">' + e(t("close")) + '</button></div></form>', 460);
+  var f = box.querySelector("form");
+  f.onsubmit = function (ev) {
+    ev.preventDefault();
+    var g = f.g.value, list = g === "__staff" ? all.filter(function (u) { return live(u) && (u.role === "teacher" || u.role === "admin"); }) : studs.filter(function (u) { return (u.grp || "—") === g; });
+    list.sort(function (a, b) { return String(a.full_name || "").localeCompare(String(b.full_name || "")); });
+    var url = (location.origin + location.pathname).replace(/^https?:\/\//, "").replace(/index\.html$/, "");
+    var cards = list.map(function (u) {
+      var cr = CREDS[u.id];
+      return '<div class="lc"><div class="lc-h">' + e(t("facM")) + '</div><div class="lc-n">' + e(u.full_name || "") + '</div>' + (u.grp ? '<div class="lc-g">' + e(t("grp")) + ' ' + e(u.grp) + '</div>' : '') +
+        '<table><tr><td>' + e(t("lcSite")) + '</td><td><b>' + e(url) + '</b></td></tr><tr><td>' + e(t("lg")) + '</td><td><b class="big">' + e(u.login) + '</b></td></tr><tr><td>' + e(t("pw")) + '</td><td><b class="big">' + e(cr ? cr.password : "—") + '</b></td></tr></table></div>';
+    }).join("");
+    printDoc(t("lcT") + " — " + (g === "__staff" ? t("staff") : g), '<style>.lcs{display:grid;grid-template-columns:1fr 1fr;gap:6mm}.lc{border:1.5px dashed #000;border-radius:8px;padding:10px 12px;break-inside:avoid;font-family:Arial,sans-serif}.lc-h{font-size:12px;color:#333}.lc-n{font-size:17px;font-weight:bold;margin:4px 0}.lc-g{font-size:13px;margin-bottom:6px}.lc table{width:100%;margin:0}.lc td{border:0;text-align:left;padding:2px 0;font-size:13px}.lc .big{font-size:19px;font-family:"Courier New",monospace}</style><div class="lcs">' + cards + '</div>');
+  };
 }
 function bind(r) {
   JRN = r === "journal";
@@ -1899,7 +1951,8 @@ function adminV() {
       (bkOld ? '<div class="card cl-warn" style="margin-bottom:12px"><p>' + e(SET.backup && SET.backup.at ? t("bkOld").replace("%", fdate(String(SET.backup.at).slice(0, 10))) : t("bkNever")) + '</p><div class="cl-act"><button type="button" class="cl-b pri" data-bk="1">⬇ ' + e(t("bkBtn")) + '</button></div></div>' : '') +
       '<div class="adm-t" data-tab="people">' + (SET.ok ? '' : '<div class="card cl-warn"><p>' + e(t("needSql")) + '</p></div>') +
       '<div class="card hs"><h3>' + e(t("hsT")) + '</h3><ol>' + t("hsS").map(function (x) { return '<li>' + e(x) + '</li>'; }).join("") + '</ol><p class="sub">' + e(t("hsN")) + '</p><button type="button" class="btn2 hs-b" data-ng="1">' + e(t("hsB")) + '</button></div>' +
-      '<div class="cl-bar"><button class="cl-b" data-nu="staff">➕ ' + e(t("addStaff")) + '</button><button class="cl-b" data-nu="student">➕ ' + e(t("addStud")) + '</button><button class="cl-b" data-ng="1">👥 ' + e(t("addGroup")) + '</button><button class="cl-b" data-cr="1">🔐 ' + e(t("credT")) + '</button><button class="cl-b" data-np2="1">👪 ' + e(t("parAdd")) + '</button>' + (SCH() ? '<button class="cl-b" data-nt="1">👨‍🏫 ' + e(t("tchBtn")) + '</button>' : '') + '</div>' +
+      '<div class="cl-bar"><button class="cl-b" data-cr="1">' + e(t("credT")) + '</button><button class="cl-b" data-lc="1">' + e(t("lcT")) + '</button></div>' +
+      '<details class="card jall xm" style="margin-bottom:14px"><summary>' + e(t("moreAct")) + '</summary><div class="cl-bar" style="margin:10px 0 0"><button class="cl-b" data-nu="staff">' + e(t("addStaff")) + '</button><button class="cl-b" data-nu="student">' + e(t("addStud")) + '</button><button class="cl-b" data-ng="1">' + e(t("addGroup")) + '</button><button class="cl-b" data-np2="1">' + e(t("parAdd")) + '</button>' + (SCH() ? '<button class="cl-b" data-nt="1">' + e(t("tchBtn")) + '</button>' : '') + '</div></details>' +
       '<input class="cl-in" id="uq" placeholder="🔍 ' + e(t("findU")) + '" value="' + e(AQ) + '" style="max-width:420px">' +
       grpSection() +
       '<h2>' + e(t("staff")) + ' · ' + staff.length + '</h2>' +
@@ -1987,6 +2040,7 @@ function adminV() {
       var d = el.dataset, tr = el.closest("tr"), id = tr && tr.dataset.u, u = id && all.filter(function (x) { return x.id === id; })[0];
       if (d.nu) return userDlg(d.nu);
       if (d.ng) return groupAddDlg(all);
+      if (d.lc) return lcardsDlg(all);
       if (d.nt) return teachersDlg(all);
       if (d.cr) return credsDlg(all);
       if (d.np2) return parentDlg(all);
@@ -2715,6 +2769,13 @@ function journalBanner() {
 
 /* ---------- простой журнал: тексты ---------- */
 Object.assign(S.ru, {
+  stNow: "Начать пару", stNext: "Начать следующую пару", tourNext: "Дальше", tourOk: "Понятно", tourSkip: "Пропустить",
+  lcT: "Карточки входа", lcHint: "Выберите группу — откроется лист A4 с карточками: ФИО, адрес сайта, логин и пароль. Распечатайте, разрежьте и раздайте.", lcPrint: "Открыть для печати", lcSite: "Сайт", moreAct: "Ещё действия",
+  tour: {
+    s: [["Ваши пары", "На главной — пары на сегодня. Пара, которая идёт сейчас, выделена жёлтым."], ["Мои баллы", "Внизу кнопка «Мои баллы»: баллы по неделям, рубежи, экзамен и итог."], ["Чат и меню", "«Чат» — переписка с группой и преподавателями. «Меню» — все остальные разделы."]],
+    t: [["Начать пару", "На главной нажмите «Начать пару» — отметите, кто пришёл, и поставите баллы."], ["Журнал", "Внизу «Журнал»: выберите «Неделя», «Рубеж» или «Экзамен» и впишите балл — он сохранится сам. Там же загружаются силлабус и КТМ."], ["Чат и меню", "«Чат» — переписка со студентами. «Меню» — все остальные разделы."]],
+    a: [["Добавить студентов", "«Меню» → «Админ» → «Добавить группу студентов». Вставьте список ФИО — логины, предметы и журнал сайт сделает сам."], ["Карточки входа", "Там же кнопка «Карточки входа» — распечатайте и раздайте студентам логины и пароли."], ["Журнал", "«Журнал» — все предметы и баллы всех групп."]]
+  },
   wkS: "Н", half1: "Недели 1–8 · Рубеж 1", half2: "Недели 9–16 · Рубеж 2", wk18: "Недели 1–8", wk916: "Недели 9–16",
   gwT: "Баллы по неделям", gtT: "Итоговые баллы", attP: "% посещ.", tchB: "Балл преп.", totRx: "Итог (пересд.)", markRx: "Оценка (пересд.)", cfShort: "Силлабус, КТМ",
   cfT: "Силлабус и КТМ", cfSub: "Загрузите электронный вариант: PDF, Word или Excel, до 20 МБ. Студенты предмета смогут открыть файл.",
@@ -2729,6 +2790,13 @@ Object.assign(S.ru, {
   hsN: "Сайт сам создаст логины и пароли, предметы группы по расписанию и запишет студентов к их преподавателям.", hsB: "Добавить группу студентов"
 });
 Object.assign(S.tj, {
+  stNow: "Оғози дарс", stNext: "Оғози дарси навбатӣ", tourNext: "Минбаъд", tourOk: "Фаҳмо", tourSkip: "Гузаштан",
+  lcT: "Кортҳои воридшавӣ", lcHint: "Гурӯҳро интихоб кунед — варақи A4 бо кортҳо кушода мешавад: ному насаб, суроғаи сайт, логин ва рамз. Чоп кунед, буред ва тақсим кунед.", lcPrint: "Кушодан барои чоп", lcSite: "Сайт", moreAct: "Амалҳои дигар",
+  tour: {
+    s: [["Дарсҳои шумо", "Дар саҳифаи асосӣ — дарсҳои имрӯза. Дарсе, ки ҳоло мегузарад, бо ранги зард ҷудо шудааст."], ["Баҳоҳои ман", "Дар поён тугмаи «Баҳоҳои ман»: баҳоҳо аз рӯи ҳафтаҳо, рубежҳо, имтиҳон ва натиҷа."], ["Чат ва меню", "«Чат» — мукотиба бо гурӯҳ ва омӯзгорон. «Меню» — ҳамаи бахшҳои дигар."]],
+    t: [["Оғози дарс", "Дар саҳифаи асосӣ «Оғози дарс»-ро пахш кунед — ҳозиронро қайд мекунед ва баҳо мегузоред."], ["Журнал", "Дар поён «Журнал»: «Ҳафта», «Рубеж» ё «Имтиҳон»-ро интихоб кунед ва баҳо нависед — худаш сабт мешавад. Дар ҳамон ҷо силлабус ва КТМ бор карда мешаванд."], ["Чат ва меню", "«Чат» — мукотиба бо донишҷӯён. «Меню» — ҳамаи бахшҳои дигар."]],
+    a: [["Илова кардани донишҷӯён", "«Меню» → «Админ» → «Илова кардани гурӯҳи донишҷӯён». Рӯйхати ному насабро гузоред — логин, фанҳо ва журналро сайт худаш месозад."], ["Кортҳои воридшавӣ", "Дар ҳамон ҷо тугмаи «Кортҳои воридшавӣ» — логин ва рамзҳоро чоп карда ба донишҷӯён диҳед."], ["Журнал", "«Журнал» — ҳамаи фанҳо ва баҳоҳои ҳамаи гурӯҳҳо."]]
+  },
   wkS: "Ҳ", half1: "Ҳафтаҳои 1–8 · Рубежи 1", half2: "Ҳафтаҳои 9–16 · Рубежи 2", wk18: "Ҳафтаҳои 1–8", wk916: "Ҳафтаҳои 9–16",
   gwT: "Баҳоҳо аз рӯи ҳафтаҳо", gtT: "Баҳоҳои ниҳоӣ", attP: "%-и иштирок", tchB: "Бали устод", totRx: "Бали умумӣ (к-2)", markRx: "Баҳо (к-2)", cfShort: "Силлабус, КТМ",
   cfT: "Силлабус ва КТМ", cfSub: "Нусхаи электрониро бор кунед: PDF, Word ё Excel, то 20 МБ. Донишҷӯёни фан файлро мекушоянд.",
