@@ -623,7 +623,7 @@ if(r==="depts")return '<main class="v"><h2>'+t.depts+'</h2><p class="sub">'+t.de
 if(r==="history")return '<main class="v"><h2>'+t.histT+'</h2><p class="sub">'+t.histSub+'</p><div class="tl">'+t.tl.map(function(e){return '<div><b>'+e[0]+'</b><p>'+e[1]+'</p></div>';}).join("")+'</div><h2>'+t.deans+'</h2><div class="chips">'+DN.map(function(n){return '<span>'+n+'</span>';}).join("")+'</div><h2>'+t.ach+'</h2><div class="grid">'+t.ac.map(function(a){return '<div class="card"><p style="color:var(--text);font-size:15px">'+a+'</p></div>';}).join("")+'</div></main>';
 if(r==="dean")return '<main class="v"><h2>'+t.deanT+'</h2><div class="card row">'+av(DEAN[0],1)+'<div><h3 style="font-size:22px">'+DEAN[0]+'</h3><p>'+t.dRole+'</p><p>🏢 '+t.bld+' · 🌐 hgu.tj</p></div></div><h2>'+t.deps+'</h2><div class="grid">'+DEAN[1].map(function(n,i){return '<div class="card p">'+av(n)+'<div><h3>'+n+'</h3><p>'+t.dr[i]+'</p></div></div>';}).join("")+'</div>'+(DEAN[2]&&DEAN[2].length?'<h2>'+t.dst+'</h2><div class="grid">'+DEAN[2].map(function(p){return '<div class="card p">'+av(p[0])+'<div><h3>'+p[0]+'</h3><p>'+(L==="tj"?p[2]:p[1])+'</p></div></div>';}).join("")+'</div>':'')+'<h2>'+t.addr+'</h2><div class="card"><p>'+t.addrV+'</p></div></main>';
 return hero()+'<main class="v hm"><div id="hm-today"></div><div id="hm-quick"></div><h2>'+t.depts+'</h2>'+cards()+'<p class="facts">'+[["1932",0],["1700+",1],[String(D.reduce(function(a,d){return a+1+d.p.length;},0)),2],[String(D.length),3]].map(function(s){return '<span><b>'+s[0]+'</b> '+t.st[s[1]]+'</span>';}).join("")+'</p></main>';}
-function render(){var r=(location.hash||"#home").slice(1);nav(r);document.getElementById("app").innerHTML=view(r);if(r==="schedule")bindSched();if(r==="rooms")bindRooms();if(r==="calc")bindCalc();if(r==="journal")bindJ();}
+function render(){var r=(location.hash||"#home").slice(1);nav(r);document.getElementById("app").innerHTML=view(r);if(r==="schedule")bindSched();if(r==="rooms")bindRooms();if(r==="calc")bindCalc();if(r==="journal"&&!document.getElementById("clv"))bindJ();}
 (function(){var b0=JSON.stringify(JD);JD=jmig(JD);if(JSON.stringify(JD)!==b0)jsave();JC=JC.map(jsn).filter(function(v,i,a){return a.indexOf(v)===i;});try{localStorage.setItem("jsub",JSON.stringify(JC));}catch(e){}})();
 window.addEventListener("hashchange",function(){render();window.scrollTo(0,0);});
 render();
@@ -965,6 +965,6 @@ render();
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="cloud.js?v=14"></script>
+<script src="cloud.js?v=15"></script>
 </body>
 </html>

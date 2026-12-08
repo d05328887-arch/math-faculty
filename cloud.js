@@ -39,7 +39,7 @@ ru: {
   syl: "Силлабус", save: "Сохранить", studs: "Студенты", addSt: "Добавить", grF: "Фильтр по группе",
   grades: "Баллы", wk: "+ Неделя", r1: "Рубеж 1", r2: "Рубеж 2", ex: "Экзамен", tot: "Итог", st: "Студент",
   grHint: "Дневные баллы 0–10 ставятся за каждый день занятий. Рубеж 1 — после 8 недель, рубеж 2 — после 16 недель, потом экзамен (0–100). Итог = среднее рубежей × 60% + экзамен × 40%. Баллы сохраняются сразу.",
-  myGr: "Мои предметы и баллы", grNone: "Оценок пока нет: преподаватели ещё не выставили баллы по вашим предметам. Как только они появятся, вы увидите их здесь.", enrNone: "Вы пока не записаны ни на один предмет. Обратитесь к администратору факультета.", wkS: "Недельные",
+  myGr: "Мои предметы и баллы", jrSub: "Выберите предмет: в списке только студенты, которые на нём у вас учатся. Баллы сохраняются сразу.", grNone: "Оценок пока нет: преподаватели ещё не выставили баллы по вашим предметам. Как только они появятся, вы увидите их здесь.", enrNone: "Вы пока не записаны ни на один предмет. Обратитесь к администратору факультета.", wkS: "Недельные",
   chatT: "Чат", gen: "Общий", newGrp: "Новая группа", grpName: "Название группы", members: "Участники", create: "Создать",
   rename: "Переименовать", delGrp: "Удалить группу", msgPh: "Сообщение…", send: "Отправить", edit: "Изменить", edited: "изм.",
   leave: "Выйти из группы", search: "Поиск",
@@ -165,7 +165,7 @@ tj: {
   syl: "Силлабус", save: "Захира", studs: "Донишҷӯён", addSt: "Илова", grF: "Филтр аз рӯи гурӯҳ",
   grades: "Баҳоҳо", wk: "+ Ҳафта", r1: "Рубежи 1", r2: "Рубежи 2", ex: "Имтиҳон", tot: "Ҷамъ", st: "Донишҷӯ",
   grHint: "Баҳои рӯзона 0–10 барои ҳар рӯзи дарс гузошта мешавад. Рубежи 1 — баъд аз 8 ҳафта, рубежи 2 — баъд аз 16 ҳафта, баъд имтиҳон (0–100). Ҷамъ = миёнаи рубежҳо × 60% + имтиҳон × 40%. Баҳоҳо фавран захира мешаванд.",
-  myGr: "Фанҳо ва баҳоҳои ман", grNone: "Ҳоло баҳо нест: омӯзгорон ҳанӯз аз фанҳои шумо баҳо нагузоштаанд. Баҳоҳо пас аз гузоштан дар ин ҷо пайдо мешаванд.", enrNone: "Шумо ҳоло ба ягон фан сабт нашудаед. Ба маъмури факултет муроҷиат кунед.", wkS: "Ҳафтаина",
+  myGr: "Фанҳо ва баҳоҳои ман", jrSub: "Фанро интихоб кунед: дар рӯйхат танҳо донишҷӯёне ҳастанд, ки ин фанро аз шумо меомӯзанд. Баҳоҳо дарҳол сабт мешаванд.", grNone: "Ҳоло баҳо нест: омӯзгорон ҳанӯз аз фанҳои шумо баҳо нагузоштаанд. Баҳоҳо пас аз гузоштан дар ин ҷо пайдо мешаванд.", enrNone: "Шумо ҳоло ба ягон фан сабт нашудаед. Ба маъмури факултет муроҷиат кунед.", wkS: "Ҳафтаина",
   chatT: "Чат", gen: "Умумӣ", newGrp: "Гурӯҳи нав", grpName: "Номи гурӯҳ", members: "Аъзоён", create: "Сохтан",
   rename: "Иваз кардани ном", delGrp: "Нест кардани гурӯҳ", msgPh: "Паём…", send: "Фиристодан", edit: "Таҳрир", edited: "таҳр.",
   leave: "Баромадан аз гурӯҳ", search: "Ҷустуҷӯ",
@@ -422,7 +422,8 @@ function allowed(r) {
   if (!isMember()) return false;
   if (isAdmin()) return true;
   if (s === "admin") return false;
-  if (s === "subj" && !isTeacher()) return false;
+  if (s === "subj") return false; // «Мои предметы» — только администратору, преподаватель работает в «Журнале»
+  if (s === "scores" && isTeacher()) return false; // «Мои баллы» преподавателю не нужны
   return permsFor(ME.role).indexOf(s) > -1;
 }
 function landing() {
@@ -455,6 +456,7 @@ function shell(title, sub) {
 }
 function view(r) {
   if (r === "scores" && isMember() && ME.role === "student") return shell(t("myGr"));
+  if (r === "journal" && isMember() && (isTeacher() || isAdmin())) return shell(((window.T && T[X.lang()]) || {}).jT || t("grades"), t("jrSub"));
   if (!ROUTES[r]) return null;
   if (r === "ann") return shell(t("annT"), t("annSub"));
   if (r === "mat") return shell(t("matT"), t("matSub"));
@@ -485,13 +487,17 @@ function homeFill() {
   var G = { scores: "∑", journal: "∫", subj: "∂", admin: "∀", ann: "!", mat: "π", chat: "≈", schedule: "Δt", today: "t" }, out = [];
   ["scores", "journal", "subj", "admin", "ann", "mat", "chat", "schedule"].forEach(function (k) {
     if (out.length >= 4) return; var a = document.querySelector('#nav > a[href="#' + k + '"]'); if (!a) return;
+    if (k === "subj" && document.querySelector('#nav > a[href="#journal"]')) return;
+    if (k === "scores" && ME.role !== "student") return;
     out.push('<a href="#' + k + '"><b aria-hidden="true">' + G[k] + '</b><span>' + e(a.textContent.replace(/^[^0-9A-Za-zА-Яа-яЁёӮӯҲҳҶҷӢӣҚқҒғ]+/, "").trim()) + '</span></a>');
   });
   q.innerHTML = out.length ? '<div class="qk">' + out.join("") + '</div>' : "";
 }
 function bind(r) {
+  JRN = r === "journal";
   if (r === "home" && isMember()) setTimeout(homeFill, 0);
-  if (r === "journal") setTimeout(journalBanner, 0);
+  if (r === "journal" && isMember() && (isTeacher() || isAdmin())) { if (CH) { sb.removeChannel(CH); CH = null; } if (REC) stopRec(false); setTimeout(journalBanner, 0); return subjV(); }
+  if (r === "journal" && !$("clv")) setTimeout(journalBanner, 0);
   if (r === "today" && isMember()) {
     var mn = document.querySelector("#app main"), hh = mn && mn.querySelector(".ctl");
     if (hh && !$("mytd2")) { hh.insertAdjacentHTML("beforebegin", '<div id="mytd2"></div>'); todayCard($("mytd2")); }
@@ -549,7 +555,7 @@ function loginV() {
   var h = '<div class="card"><h3 style="font-size:20px">' + e(ME.full_name || ME.login) + '</h3><p>' + e(t("lg")) + ': ' + e(ME.login) + ' · ' + e(t("role")[ME.role]) +
     (ME.dept ? ' · ' + e(deptName(ME.dept)) : '') + (ME.grp ? ' · ' + e(t("grp")) + ' ' + e(ME.grp) : '') + '</p>' + (ME.spec ? '<p>' + e(t("spec")) + ': ' + e(ME.spec) + '</p>' : '') +
     (ME.role === "pending" ? '<p style="margin-top:10px;color:var(--text)">' + e(t("pending")) + '</p>' : '') +
-    '<div class="cl-act">' + ((isTeacher() || isAdmin()) ? '<a class="cl-b" href="#subj">' + e(t("subj")) + '</a>' : '') + (isAdmin() ? '<a class="cl-b" href="#admin">' + e(t("admin")) + '</a>' : '') +
+    '<div class="cl-act">' + (isAdmin() ? '<a class="cl-b" href="#subj">' + e(t("subj")) + '</a>' : isTeacher() ? '<a class="cl-b" href="#journal">' + e(((window.T && T[X.lang()]) || {}).jr || t("grades")) + '</a>' : '') + (isAdmin() ? '<a class="cl-b" href="#admin">' + e(t("admin")) + '</a>' : '') +
     (ME.role === "student" && isMember() ? '<button class="cl-b" id="btr">📘 ' + e(t("trBtn")) + '</button>' : '') + (ME.role !== "pending" ? '<button class="cl-b" id="bcp">🔑 ' + e(t("cpBtn")) + '</button>' : '') +
     '<button class="cl-b dng" id="bout">' + e(t("out")) + '</button></div></div>' + '<div id="mytd" style="margin-top:14px"></div><div id="mywl"></div><div id="mysv"></div><div id="myex"></div><div id="myhw"></div><div id="mytst"></div><div id="mycur"></div><div id="mysvr"></div><div id="myrq"></div><div id="mytg"></div>' + (isAdmin() ? '<div id="mfac"></div>' : '') + '<div id="myg"></div>';
   v.innerHTML = h;
@@ -748,6 +754,7 @@ function openMat(m) {
 var SUBJ_ARCH = false;
 function archToggle() { return '<label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="sarch"' + (SUBJ_ARCH ? " checked" : "") + '> ' + e(t("showArch")) + '</label>'; }
 function bindArch() { if ($("sarch")) $("sarch").onchange = function () { SUBJ_ARCH = this.checked; subjV(); }; }
+var JRN = false;
 function subjV() {
   var v = $("clv"), q = allRows(function () { return sb.from("subjects").select("*").order("name").order("id"); });
   q.then(function (r) {
@@ -762,9 +769,10 @@ function subjV() {
 }
 function subjBody(s) {
   var b = $("sbody");
-  b.innerHTML = '<form class="card cl-f" id="fsy"><h3>' + e(t("syl")) + '</h3><textarea name="y" maxlength="20000" style="min-height:160px">' + e(s.syllabus) + '</textarea><button class="btn2">' + e(t("save")) + '</button><p class="cl-msg" id="msy"></p></form>' +
-    '<h2>' + e(t("studs")) + '</h2><div class="card"><div class="cl-f"><div class="row" style="gap:8px"><input class="cl-in" id="sgf" placeholder="' + e(t("grF")) + '" style="flex:1 1 140px"><select class="cl-in" id="sadd" style="flex:3 1 220px"></select><button class="cl-b pri" id="badd">' + e(t("addSt")) + '</button></div></div><div id="slst" style="margin-top:10px"></div></div>' +
-    '<h2>' + e(t("grades")) + '</h2><p class="sub">' + e(t("grHint")) + '</p><div class="row" style="gap:8px;margin-bottom:10px"><input type="date" class="cl-in" id="wkd" value="' + today() + '" style="width:auto"><button class="cl-b pri" id="bwk">' + e(t("day")) + '</button><button class="cl-b" id="bved">⬇ ' + e(t("vedBtn")) + '</button><button class="cl-b" id="bvp">🖨 ' + e(t("prBtn")) + '</button><button class="cl-b" id="blg">🕘 ' + e(t("logBtnS")) + '</button></div><div class="row" style="gap:8px;margin:-2px 0 10px"><select class="cl-in" id="wks" style="width:auto"></select><button class="cl-b pri" id="blj">📋 ' + e(t("ljBtn")) + '</button></div><p class="sub" id="semi"></p><div class="jt cl-tbl" id="gtbl"></div><div id="tsec" style="margin-top:18px"></div><div id="hwsec" style="margin-top:18px"></div>';
+  var ADM = isAdmin(), SYL = '<form class="card cl-f" id="fsy"><h3>' + e(t("syl")) + '</h3><textarea name="y" maxlength="20000" style="min-height:160px">' + e(s.syllabus) + '</textarea><button class="btn2">' + e(t("save")) + '</button><p class="cl-msg" id="msy"></p></form>',
+    STU = '<h2>' + e(t("studs")) + '</h2><div class="card">' + (ADM ? '<div class="cl-f"><div class="row" style="gap:8px"><input class="cl-in" id="sgf" placeholder="' + e(t("grF")) + '" style="flex:1 1 140px"><select class="cl-in" id="sadd" style="flex:3 1 220px"></select><button class="cl-b pri" id="badd">' + e(t("addSt")) + '</button></div></div>' : '') + '<div id="slst"' + (ADM ? ' style="margin-top:10px"' : '') + '></div></div>',
+    GRD = '<h2>' + e(t("grades")) + '</h2><p class="sub">' + e(t("grHint")) + '</p><div class="row" style="gap:8px;margin-bottom:10px"><input type="date" class="cl-in" id="wkd" value="' + today() + '" style="width:auto"><button class="cl-b pri" id="bwk">' + e(t("day")) + '</button><button class="cl-b" id="bved">⬇ ' + e(t("vedBtn")) + '</button><button class="cl-b" id="bvp">🖨 ' + e(t("prBtn")) + '</button><button class="cl-b" id="blg">🕘 ' + e(t("logBtnS")) + '</button></div><div class="row" style="gap:8px;margin:-2px 0 10px"><select class="cl-in" id="wks" style="width:auto"></select><button class="cl-b pri" id="blj">📋 ' + e(t("ljBtn")) + '</button></div><p class="sub" id="semi"></p><div class="jt cl-tbl" id="gtbl"></div><div id="tsec" style="margin-top:18px"></div><div id="hwsec" style="margin-top:18px"></div>';
+  b.innerHTML = JRN ? GRD.replace(/^<h2>[^<]*<\/h2>/, '') + STU + '<details class="card" style="margin-top:18px"><summary>' + e(t("syl")) + '</summary>' + SYL.replace('<form class="card cl-f" id="fsy"><h3>' + e(t("syl")) + '</h3>', '<form class="cl-f" id="fsy" style="margin-top:10px">') + '</details>' : SYL + STU + GRD;
   $("fsy").onsubmit = function (ev) {
     ev.preventDefault();
     sb.from("subjects").update({ syllabus: ev.target.y.value }).eq("id", s.id).then(function (r) { r.error ? fail($("msy"), r.error) : (s.syllabus = ev.target.y.value, msg($("msy"), t("saved"))); });
@@ -786,10 +794,10 @@ function subjBody(s) {
         $("sadd").innerHTML = studs.filter(function (p) { return !inIds[p.id] && (!f || (p.grp || "").toLowerCase().indexOf(f) > -1 || (p.full_name || "").toLowerCase().indexOf(f) > -1); })
           .map(function (p) { return '<option value="' + p.id + '">' + e(p.full_name || p.login) + (p.grp ? ' · ' + e(p.grp) : '') + '</option>'; }).join("");
       }
-      fillAdd(); $("sgf").oninput = fillAdd;
-      $("badd").onclick = function () { var id = $("sadd").value; if (id) sb.from("enrollments").insert({ subject_id: s.id, student_id: id }).then(load); };
-      $("slst").innerHTML = en.length ? en.map(function (p) { return '<div class="row" style="justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)"><span>' + e(p.full_name || p.login) + (p.grp ? ' <small class="sub">· ' + e(p.grp) + '</small>' : '') + '</span><button class="cl-b dng" data-un="' + p.id + '">✕</button></div>'; }).join("") : '<p class="sub">' + e(t("empty")) + '</p>';
-      $("slst").onclick = function (ev) { var id = ev.target.dataset && ev.target.dataset.un; if (id && confirm(t("delQ"))) sb.from("enrollments").delete().eq("subject_id", s.id).eq("student_id", id).then(load); };
+      if ($("sadd")) { fillAdd(); $("sgf").oninput = fillAdd;
+      $("badd").onclick = function () { var id = $("sadd").value; if (id) sb.from("enrollments").insert({ subject_id: s.id, student_id: id }).then(load); }; }
+      $("slst").innerHTML = en.length ? en.map(function (p) { return '<div class="row" style="justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)"><span>' + e(p.full_name || p.login) + (p.grp ? ' <small class="sub">· ' + e(p.grp) + '</small>' : '') + '</span>' + (isAdmin() ? '<button class="cl-b dng" data-un="' + p.id + '">✕</button>' : '') + '</div>'; }).join("") : '<p class="sub">' + e(t("empty")) + '</p>';
+      $("slst").onclick = function (ev) { var id = ev.target.dataset && ev.target.dataset.un; if (id && isAdmin() && confirm(t("delQ"))) sb.from("enrollments").delete().eq("subject_id", s.id).eq("student_id", id).then(load); };
       var G = {}, days = {};
       gr.forEach(function (g) { G[g.student_id + "|" + g.kind + "|" + g.day] = +g.value; if (g.kind === "w") days[g.day] = 1; });
       EXTRA.forEach(function (d) { days[d] = 1; });
