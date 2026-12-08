@@ -479,21 +479,24 @@ function homeFill() {
   var hg = $("hg"), hs = $("hs"); if (!hg || !ME) return;
   var hr = new Date().getHours(), tj = X.lang() === "tj";
   var gr = tj ? (hr < 5 ? "Шаб ба хайр" : hr < 12 ? "Субҳ ба хайр" : hr < 17 ? "Рӯз ба хайр" : hr < 23 ? "Шом ба хайр" : "Шаб ба хайр") : (hr < 5 ? "Доброй ночи" : hr < 12 ? "Доброе утро" : hr < 17 ? "Добрый день" : hr < 23 ? "Добрый вечер" : "Доброй ночи");
-  var w = String(ME.full_name || "").trim().split(/\s+/), nm = w.length > 1 ? w[1] : (w[0] || ME.login || "");
-  hg.textContent = gr + (nm ? ", " + nm : "");
+  var w = String(ME.full_name || "").trim().split(/\s+/), nm = w.slice(0, 2).join(" ") || ME.login || "";
+  var ini = ((w[0] || ME.login || "?").charAt(0) + (w[1] || "").charAt(0)).toUpperCase(), bh = hg.closest(".bh");
+  hg.innerHTML = '<small>' + e(gr) + '</small>' + e(nm);
   hs.textContent = ME.role === "student" && ME.grp ? t("grp") + " " + ME.grp : (t("role")[ME.role] || "");
+  if (bh && !bh.querySelector(".hav")) { bh.classList.add("me"); hg.insertAdjacentHTML("beforebegin", '<div class="hav" aria-hidden="true">' + e(ini) + '</div>'); bh.insertAdjacentHTML("beforeend", '<div class="hst" id="hst"></div>'); heroStats($("hst")); }
   if ($("hm-today")) { todayCard($("hm-today")); if (ME.role !== "student") startBtn($("hm-today")); }
   remCard($("hm-rem")); homeTg($("hm-tg"));
   setTimeout(tour, 400);
   var q = $("hm-quick"); if (!q) return;
-  var G = { scores: "∑", journal: "∫", subj: "∂", admin: "∀", ann: "!", mat: "π", chat: "≈", schedule: "Δt", today: "t" }, out = [];
-  ["scores", "journal", "subj", "admin", "ann", "mat", "chat", "schedule"].forEach(function (k) {
-    if (out.length >= 4) return; var a = document.querySelector('#nav > a[href="#' + k + '"]'); if (!a) return;
+  var SUB = t("qkS"), out = [], CH = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+  ["scores", "journal", "subj", "schedule", "ann", "mat", "chat", "admin"].forEach(function (k) {
+    if (out.length >= 6) return; var a = document.querySelector('#nav > a[href="#' + k + '"]'); if (!a) return;
     if (k === "subj" && document.querySelector('#nav > a[href="#journal"]')) return;
     if (k === "scores" && ME.role !== "student") return;
-    out.push('<a href="#' + k + '"><b aria-hidden="true">' + G[k] + '</b><span>' + e(a.textContent.replace(/^[^0-9A-Za-zА-Яа-яЁёӮӯҲҳҶҷӢӣҚқҒғ]+/, "").trim()) + '</span></a>');
+    var sv = a.querySelector("svg"), lb = a.querySelector("span") || a;
+    out.push('<a href="#' + k + '" class="lr lr-' + k + '"><i class="ic" aria-hidden="true">' + (sv ? sv.outerHTML : "") + '</i><span><b>' + e(lb.textContent.replace(/^[^0-9A-Za-zА-Яа-яЁёӮӯҲҳҶҷӢӣҚқҒғ]+/, "").trim()) + '</b>' + (SUB[k] ? '<small>' + e(SUB[k]) + '</small>' : '') + '</span>' + CH + '</a>');
   });
-  q.innerHTML = out.length ? '<div class="qk">' + out.join("") + '</div>' : "";
+  q.innerHTML = out.length ? '<div class="lg" role="navigation" aria-label="' + e(t("qkNav")) + '">' + out.join("") + '</div>' : "";
   badgeApply();
 }
 // большая кнопка «Начать пару» для текущей или следующей пары преподавателя
@@ -525,6 +528,38 @@ function tour() {
   $("tnext").onclick = function () { if (i < T2.length - 1) { i++; draw(); } else done(); };
   $("tskip").onclick = done;
   draw();
+}
+// три цифры в верхнем блоке главной: студенту — средний балл, посещаемость, пары; преподавателю — предметы, студенты, пары
+function heroStats(el) {
+  if (!el || !ME) return;
+  var H = t("hst"), dow = new Date().getDay() - 1, n = 0;
+  try { n = SCH() && dow >= 0 ? myLessons(dow).length : 0; } catch (x) {}
+  function cell(v, l) { return '<div><b>' + e(String(v)) + '</b><span>' + e(l) + '</span></div>'; }
+  function draw(a, b) { if ($("hst") === el) el.innerHTML = cell(a[0], a[1]) + cell(b[0], b[1]) + cell(n, H.today); }
+  if (ME.role === "student") {
+    draw(["…", H.avg], ["…", H.att]);
+    Promise.all([sb.from("grades").select("value").eq("student_id", ME.id).eq("kind", "w"), sb.from("mf_attendance").select("status").eq("student_id", ME.id)]).then(function (rs) {
+      var g = (rs[0].data || []).map(function (x) { return +x.value; }).filter(function (v) { return !isNaN(v); }), a = rs[1].data || [];
+      var pr = a.filter(function (x) { return x.status === "p" || x.status === "l"; }).length;
+      draw([g.length ? (g.reduce(function (s, v) { return s + v; }, 0) / g.length).toFixed(1).replace(".", ",") : "—", H.avg], [a.length ? Math.round(pr * 100 / a.length) + "%" : "—", H.att]);
+    }, function () { draw(["—", H.avg], ["—", H.att]); });
+  } else if (ME.role === "admin") {
+    draw(["…", H.staff], ["…", H.stud]);
+    sb.from("profiles").select("role, blocked").then(function (r) {
+      var d = (r.data || []).filter(function (x) { return !x.blocked; });
+      draw([d.filter(function (x) { return x.role === "teacher" || x.role === "admin"; }).length, H.staff], [d.filter(function (x) { return x.role === "student"; }).length, H.stud]);
+    }, function () { draw(["—", H.staff], ["—", H.stud]); });
+  } else {
+    draw(["…", H.subj], ["…", H.stud]);
+    subjCache().then(function (all) {
+      var my = (all || []).filter(function (s) { return !s.archived && mySubj(s); }), ids = my.map(function (s) { return s.id; });
+      if (!ids.length) return draw([0, H.subj], [0, H.stud]);
+      return sb.from("enrollments").select("student_id").in("subject_id", ids).then(function (r) {
+        var u = {}; (r.data || []).forEach(function (x) { u[x.student_id] = 1; });
+        draw([my.length, H.subj], [Object.keys(u).length, H.stud]);
+      });
+    }).catch(function () { draw(["—", H.subj], ["—", H.stud]); });
+  }
 }
 // выход: заодно стираем сохранённые для работы без интернета личные данные
 function mfOut() { try { if (window.caches) caches.delete("mf-api"); } catch (x) {} return sb.auth.signOut(); }
@@ -566,7 +601,7 @@ function badgeApply() {
   var hid = false;
   Object.keys(BDG).forEach(function (k) {
     var on = !!BDG[k] && !!ME;
-    [].forEach.call(document.querySelectorAll('#nav > a[href="#' + k + '"], #tabs a[href="#' + k + '"], .qk a[href="#' + k + '"]'), function (a) { a.classList.toggle("nw", on); });
+    [].forEach.call(document.querySelectorAll('#nav > a[href="#' + k + '"], #tabs a[href="#' + k + '"], .qk a[href="#' + k + '"], .lg a[href="#' + k + '"]'), function (a) { a.classList.toggle("nw", on); });
     if (on && !document.querySelector('#tabs a[href="#' + k + '"]')) hid = true;
   });
   var m = $("tbm"); if (m) m.classList.toggle("nw", hid);
@@ -846,7 +881,7 @@ function matV() {
         var rows = r.data || [];
         $("mlist").innerHTML = r.error ? '<p class="bad">' + e(r.error.message) + '</p>' : rows.length ? '<div class="grid">' + rows.map(function (m) {
           var own = m.uploaded_by === ME.id, canDl = m.allow_download || isAdmin() || own;
-          return '<div class="card cl-it"><span class="cl-tag">' + e(t("kind")[m.kind]) + '</span><h3 style="margin-top:6px">' + e(m.title) + '</h3><div class="meta">' + e(deptName(m.dept)) + (m.subject_id && sn[m.subject_id] ? ' · ' + e(sn[m.subject_id]) : '') + ' · ' + fsize(m.size) + ' · ' + fdate(m.created_at) + '<br>' + (m.allow_download ? '⬇ ' + e(t("dlOn")) : '👁 ' + e(t("dlOff"))) + '</div>' +
+          return '<div class="card cl-it"><span class="cl-tag">' + e(t("kind")[m.kind]) + '</span><h3 style="margin-top:6px">' + e(m.title) + '</h3><div class="meta">' + e(deptName(m.dept)) + (m.subject_id && sn[m.subject_id] ? ' · ' + e(sn[m.subject_id]) : '') + (+m.size > 0 ? ' · ' + fsize(+m.size) : '') + ' · ' + fdate(m.created_at) + '<br>' + (m.allow_download ? '⬇ ' + e(t("dlOn")) : '👁 ' + e(t("dlOff"))) + '</div>' +
             '<div class="cl-act"><button class="cl-b pri" data-mo="' + m.id + '">' + e(t("open")) + '</button>' + (canDl ? '<button class="cl-b" data-mdl="' + m.id + '">' + e(t("dl")) + '</button>' : '') +
             (isAdmin() ? '<button class="cl-b" data-mt="' + m.id + '">' + e(m.allow_download ? t("denyDl") : t("allowDl")) + '</button>' : '') +
             ((isAdmin() || own) ? '<button class="cl-b dng" data-mx="' + m.id + '">' + e(t("del")) + '</button>' : '') + '</div></div>';
@@ -1190,13 +1225,13 @@ function chatV() {
     PEOPLE = {}; (rs[1].data || []).forEach(function (p) { PEOPLE[p.id] = p; });
     if (!ROOM || !rooms.some(function (r) { return r.id === ROOM; })) ROOM = rooms.length ? rooms[0].id : null;
     v.innerHTML = '<div class="cl-chat"><div class="cl-rooms">' + rooms.map(function (r) { return '<button class="cl-room' + (r.id === ROOM ? " on" : "") + '" data-r="' + r.id + '">' + (r.is_general ? "🌐 " : "👥 ") + e(r.name) + '</button>'; }).join("") +
-      '<button class="cl-b pri" id="bng">+ ' + e(t("newGrp")) + '</button></div><div><div id="rtools" class="cl-act" style="margin:0 0 8px"></div><div class="card cl-msgs"><div class="cl-ml" id="ml"></div>' +
+      '<button class="cl-b cl-ng" id="bng">+ ' + e(t("newGrp")) + '</button></div><div><div id="rtools" class="cl-act" style="margin:0 0 8px"></div><div class="card cl-msgs"><div class="cl-ml" id="ml"></div>' +
       '<div class="cl-st" id="cst" hidden></div><form class="cl-send" id="fms">' +
-      '<button type="button" class="cl-ib" id="batt" title="' + e(t("attach")) + '" aria-label="' + e(t("attach")) + '">📎</button>' +
+      '<button type="button" class="cl-ib" id="batt" title="' + e(t("attach")) + '" aria-label="' + e(t("attach")) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5 12.6 19.4a5 5 0 0 1-7-7l8.2-8.2a3.3 3.3 0 0 1 4.7 4.7l-8.2 8.2a1.7 1.7 0 0 1-2.4-2.4l7.6-7.6"/></svg></button>' +
       '<input type="file" id="ffile" accept="image/*,video/*" hidden>' +
       '<textarea class="cl-in" name="b" maxlength="2000" placeholder="' + e(t("msgPh")) + '"></textarea>' +
-      '<button type="button" class="cl-ib" id="bmic" title="' + e(t("voice")) + '" aria-label="' + e(t("voice")) + '">🎤</button>' +
-      '<button class="btn2" style="margin:0" id="bsend">' + e(t("send")) + '</button></form></div></div></div>';
+      '<button type="button" class="cl-ib" id="bmic" title="' + e(t("voice")) + '" aria-label="' + e(t("voice")) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>' +
+      '<button class="btn2 cl-sb" style="margin:0" id="bsend" title="' + e(t("send")) + '" aria-label="' + e(t("send")) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12 20 4l-6.5 16-2.5-6.5z"/><path d="M11 13.5 20 4"/></svg><span>' + e(t("send")) + '</span></button></form></div></div></div>';
     v.querySelector(".cl-rooms").onclick = function (ev) {
       var id = ev.target.dataset && ev.target.dataset.r;
       if (id) { ROOM = +id; chatV(); } else if (ev.target.id === "bng") groupDlg(null, ppl);
@@ -2875,6 +2910,8 @@ Object.assign(S.ru, {
   cfFiles: "Файлы", cfHint: "PDF, Word, Excel, картинка — до 20 МБ", needSql11: "Запустите в Supabase файл supabase-update-11.sql",
   sjK: { w: "Неделя", r1: "Рубеж 1", r2: "Рубеж 2", ex: "Экзамен", rx: "Пересдача" },
   sjHint10: "Нажмите цифру под фамилией или напишите балл от 0 до 10 — он сохранится сам.",
+  hst: { avg: "Средний балл", att: "Посещаемость", today: "Пар сегодня", subj: "Предметов", stud: "Студентов", staff: "Сотрудников" },
+  qkNav: "Разделы", qkS: { scores: "Недели, рубежи, экзамен", journal: "Баллы и посещаемость", subj: "Все предметы и студенты", schedule: "Пары на всю неделю", ann: "Новости деканата и кафедр", mat: "Лекции, задания, файлы", chat: "Группа и преподаватели", admin: "Люди, группы, пароли" },
   sjQ10: "Всем 10", sjQPrev: "Как на прошлой неделе", sjQ10Q: "Поставить 10 всем, у кого пусто (%)?", sjQPrevQ: "Скопировать баллы прошлой недели всем, у кого пусто (%)?",
   sjQNone: "Пустых нет — у всех уже стоит балл.", sjQNoPrev: "За прошлую неделю баллов нет.", sjQDone: "Заполнено: %",
   atAllOk: "Отмечены как пришедшие: %", atAllNone: "Все уже отмечены.", remT: "Поставьте баллы за неделю %", remS: "Нажмите на предмет — откроется журнал этой недели.", sjHint100: "Напишите балл от 0 до 100 — он сохранится сам.",
@@ -2899,6 +2936,8 @@ Object.assign(S.tj, {
   cfFiles: "Файлҳо", cfHint: "PDF, Word, Excel, расм — то 20 МБ", needSql11: "Дар Supabase файли supabase-update-11.sql-ро иҷро кунед",
   sjK: { w: "Ҳафта", r1: "Рубежи 1", r2: "Рубежи 2", ex: "Имтиҳон", rx: "Азнавсупорӣ" },
   sjHint10: "Рақамро зери ному насаб пахш кунед ё аз 0 то 10 баҳо нависед — худаш сабт мешавад.",
+  hst: { avg: "Баҳои миёна", att: "Иштирок", today: "Дарсҳои имрӯз", subj: "Фанҳо", stud: "Донишҷӯён", staff: "Кормандон" },
+  qkNav: "Бахшҳо", qkS: { scores: "Ҳафтаҳо, рубежҳо, имтиҳон", journal: "Баҳо ва иштирок", subj: "Ҳамаи фанҳо ва донишҷӯён", schedule: "Дарсҳои тамоми ҳафта", ann: "Хабарҳои деканат ва кафедраҳо", mat: "Лексияҳо, супоришҳо, файлҳо", chat: "Гурӯҳ ва омӯзгорон", admin: "Одамон, гурӯҳҳо, рамзҳо" },
   sjQ10: "Ба ҳама 10", sjQPrev: "Мисли ҳафтаи гузашта", sjQ10Q: "Ба ҳамаи онҳое, ки баҳо надоранд (%), 10 гузошта шавад?", sjQPrevQ: "Баҳоҳои ҳафтаи гузашта ба ҳамаи холиҳо (%) нусха карда шаванд?",
   sjQNone: "Ҷойи холӣ нест — ҳама баҳо доранд.", sjQNoPrev: "Барои ҳафтаи гузашта баҳо нест.", sjQDone: "Пур карда шуд: %",
   atAllOk: "Ҳозир қайд шуданд: %", atAllNone: "Ҳама аллакай қайд шудаанд.", remT: "Баҳоҳои ҳафтаи %-ро гузоред", remS: "Фанро пахш кунед — журнали ҳамин ҳафта кушода мешавад.", sjHint100: "Аз 0 то 100 баҳо нависед — худаш сабт мешавад.",
