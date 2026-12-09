@@ -486,6 +486,7 @@ function homeFill() {
   hs.textContent = ME.role === "student" && ME.grp ? t("grp") + " " + ME.grp : (t("role")[ME.role] || "");
   if (bh && !bh.querySelector(".hav")) { bh.classList.add("me"); hg.insertAdjacentHTML("beforebegin", '<div class="hav" aria-hidden="true">' + e(ini) + '</div>'); bh.insertAdjacentHTML("beforeend", '<div class="hst" id="hst"></div>'); heroStats($("hst")); }
   if ($("hm-today")) { todayCard($("hm-today")); if (ME.role !== "student") startBtn($("hm-today")); }
+  if (ME.role === "student") { if ($("hm-hw")) hwStudent($("hm-hw")); if ($("hm-ts")) myTests($("hm-ts")); }
   remCard($("hm-rem")); pushCard($("hm-push")); homeTg($("hm-tg"));
   setTimeout(tour, 400);
   var q = $("hm-quick"); if (!q) return;
@@ -817,10 +818,11 @@ function myGrades(p, el, bare) {
       (r.data || []).forEach(function (f) {
         var k = f.subject_id + f.kind; if (seen[k]) return; seen[k] = 1;
         var td = el.querySelector('[data-cs="' + f.subject_id + '"]'); if (!td) return;
-        td.insertAdjacentHTML(f.kind === "syl" ? "afterbegin" : "beforeend", '<a href="#" data-cfp="' + e(f.path) + '">📎 ' + e(f.kind === "syl" ? t("cfSyl") : t("cfKtm")) + '</a> ');
+        td.insertAdjacentHTML(f.kind === "syl" ? "afterbegin" : "beforeend", '<a href="#" data-cfp="' + e(f.path) + '" data-cfn="' + e(f.name || "") + '">📎 ' + e(f.kind === "syl" ? t("cfSyl") : t("cfKtm")) + '</a> ');
       });
     });
     if (bare && $("myex2")) myExams($("myex2"), p);
+    if (bare && ME && p.id === ME.id && $("myex2")) { $("myex2").insertAdjacentHTML("afterend", '<div id="schw"></div><div id="scts"></div>'); hwStudent($("schw")); myTests($("scts")); }
   });
 }
 function total(o) {
@@ -990,7 +992,8 @@ function cfExt(n) { var m = String(n || "").toLowerCase().match(/\.[a-z0-9]{1,6}
 function cfUpload(sid, kind, ref, file) {
   if (file.size > 20 * 1048576) return Promise.reject(new Error(t("cfBig")));
   var path = sid + "/" + kind + "/" + (ref || 0) + "/" + Date.now() + Math.random().toString(36).slice(2, 6) + cfExt(file.name);
-  return sb.storage.from("course").upload(path, file, { contentType: file.type || "application/octet-stream" }).then(function (r) {
+  var ct = file.type || CF_MIME[cfExt(file.name).slice(1)] || "application/octet-stream";
+  return sb.storage.from("course").upload(path, file, { contentType: ct }).then(function (r) {
     if (r.error) throw r.error;
     return sb.from("mf_files").insert({ subject_id: sid, kind: kind, ref_id: ref || null, path: path, name: String(file.name || "file").slice(0, 200), mime: file.type || null, size: file.size, uploaded_by: ME.id }).then(function (r2) {
       if (r2.error) { sb.storage.from("course").remove([path]); throw r2.error; }
@@ -1000,11 +1003,31 @@ function cfUpload(sid, kind, ref, file) {
 function cfLinks(rows, edit) {
   return rows.map(function (f) { return '<span class="cf-f"><a href="#" data-cfp="' + e(f.path) + '" data-cfn="' + e(f.name) + '">📎 ' + e(f.name) + '</a>' + (edit ? '<button type="button" class="cf-x" data-cfd="' + f.id + '" title="' + e(t("del")) + '">✕</button>' : '') + '</span>'; }).join("");
 }
+var CF_MIME = { pdf: "application/pdf", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", xls: "application/vnd.ms-excel", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ppt: "application/vnd.ms-powerpoint", pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", txt: "text/plain", html: "text/html", htm: "text/html", rtf: "application/rtf", odt: "application/vnd.oasis.opendocument.text", zip: "application/zip" };
+// HTML и текст хранилище отдаёт как «код», поэтому такие файлы показываем сами — в окне на сайте
+function cfView(path, name, ext) {
+  var box = document.createElement("div"); box.className = "mdl fv";
+  box.innerHTML = '<div class="card fv-c"><div class="fv-h"><b>' + e(name) + '</b><button type="button" class="cl-b" data-x="1">' + e(t("close")) + '</button></div><div class="fv-b"><p class="sub" style="padding:16px">' + e(t("loading")) + '</p></div><div class="cl-act"><a class="cl-b" id="fvdl" download="' + e(name) + '">⬇ ' + e(t("cfDl")) + '</a></div></div>';
+  document.body.appendChild(box);
+  box.onclick = function (ev) { if (ev.target === box || (ev.target.closest && ev.target.closest("[data-x]"))) { box.remove(); } };
+  sb.storage.from("course").download(path).then(function (r) {
+    if (r.error || !r.data) throw r.error || new Error("—");
+    var blob = new Blob([r.data], { type: CF_MIME[ext] || "text/plain" }); box.querySelector("#fvdl").href = URL.createObjectURL(blob);
+    return r.data.text().then(function (txt) {
+      var b = box.querySelector(".fv-b");
+      if (ext === "txt") { b.innerHTML = '<pre class="fv-t"></pre>'; b.firstChild.textContent = txt; return; }
+      var f = document.createElement("iframe"); f.setAttribute("sandbox", "allow-scripts allow-popups"); f.setAttribute("title", name); f.srcdoc = txt; b.innerHTML = ""; b.appendChild(f);
+    });
+  }).catch(function (err) { var b = box.querySelector(".fv-b"); if (b) b.innerHTML = '<p class="cl-msg bad" style="padding:16px">' + e(errText(err)) + '</p>'; });
+}
 document.addEventListener("click", function (ev) {
   var a = ev.target.closest ? ev.target.closest("[data-cfp]") : null; if (!a || !sb) return;
   ev.preventDefault(); ev.stopPropagation();
+  var path = a.dataset.cfp, name = a.dataset.cfn || path.split("/").pop(), ext = (cfExt(path) || cfExt(name)).slice(1);
+  if (/^(html?|txt)$/.test(ext)) return cfView(path, name, ext);
   var w = window.open("", "_blank");
-  sb.storage.from("course").createSignedUrl(a.dataset.cfp, 3600).then(function (r) { var u = r.data && r.data.signedUrl; if (u) { if (w) w.location = u; else location.href = u; } else if (w) w.close(); });
+  // PDF и картинки открываем в браузере, остальное (Word, Excel…) скачиваем с правильным именем
+  sb.storage.from("course").createSignedUrl(path, 3600, /^(pdf|png|jpe?g|webp|gif)$/.test(ext) ? undefined : { download: name }).then(function (r) { var u = r.data && r.data.signedUrl; if (u) { if (w) w.location = u; else location.href = u; } else if (w) w.close(); });
 }, true);
 // блок файлов одного вида: список + кнопка «Загрузить файл»
 function cfBox(el, sid, kind, ref, edit, label, hint) {
@@ -3053,6 +3076,7 @@ Object.assign(S.ru, {
   dlcP: "📄 Открыть списком (печать или PDF)",
   swH: "Таблицу можно двигать пальцем влево и вправо →",
   glT: "Балл уже поставлен. Изменить его может только администратор.", glN: "Поставленный балл изменить нельзя — исправить может только администратор.",
+  cfDl: "Скачать",
   dlcT: "Логины и пароли всех", dlcS: "ФИО, логин и пароль каждого сотрудника и студента. Excel — для отправки и правки; «Открыть списком» — открывается прямо в браузере, оттуда можно сохранить PDF или распечатать.", dlcB: "⬇ Скачать логины и пароли (Excel)",
   pdfHint: "В окне печати выберите «Сохранить как PDF».", sjVed: "Ведомость в PDF", sjVedS: "Официальная экзаменационная ведомость с подписями — для печати или PDF.",
   puT: "Уведомления на телефон", puS: "Новые баллы, сообщения и объявления будут приходить на телефон, даже когда сайт закрыт.", puOn: "Включить уведомления", puOff: "Выключить",
@@ -3088,6 +3112,7 @@ Object.assign(S.tj, {
   dlcP: "📄 Открыть рӯйхатро (чоп ё PDF)",
   swH: "Ҷадвалро бо ангушт ба чапу рост ҳаракат диҳед →",
   glT: "Баҳо гузошта шудааст. Онро танҳо маъмур иваз карда метавонад.", glN: "Баҳои гузоштаро иваз кардан мумкин нест — танҳо маъмур ислоҳ карда метавонад.",
+  cfDl: "Гирифтан",
   dlcT: "Логинҳо ва паролҳои ҳама", dlcS: "Ному насаб, логин ва пароли ҳар корманд ва донишҷӯ. Excel — барои фиристодан; «Рӯйхат» — дар худи браузер кушода мешавад, аз он PDF гирифтан ё чоп кардан мумкин.", dlcB: "⬇ Логинҳо ва паролҳоро гирифтан (Excel)",
   pdfHint: "Дар равзанаи чоп «Ҳамчун PDF нигоҳ доштан»-ро интихоб кунед.", sjVed: "Ведомост дар PDF", sjVedS: "Ведомости расмии имтиҳонӣ бо имзоҳо — барои чоп ё PDF.",
   puT: "Огоҳиномаҳо ба телефон", puS: "Баҳоҳои нав, паёмҳо ва эълонҳо ба телефон меоянд, ҳатто вақте ки сайт пӯшида аст.", puOn: "Огоҳиномаҳоро фаъол кардан", puOff: "Хомӯш кардан",

@@ -534,6 +534,12 @@ table.cl-ut td:last-child .cl-b{min-height:40px}
 .sj-l li.lkd input{opacity:1;background:var(--card2)!important;border-style:dashed!important;color:var(--text);-webkit-text-fill-color:var(--text)}
 .sj-l li.lkd .sj-s:after{content:"🔒";font-size:12px;font-style:normal}
 .jt input.gl{background:var(--card2)!important;border-style:dashed!important;color:var(--text);-webkit-text-fill-color:var(--text);opacity:1}
+/* просмотр файлов предмета (HTML, текст) */
+.fv{align-items:stretch}.fv-c{display:flex;flex-direction:column;width:100%;max-width:960px;height:92vh;padding:12px!important}
+.fv-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.fv-h b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fv-b{flex:1;min-height:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.fv-b iframe{width:100%;height:100%;border:0;background:#fff}.fv-t{margin:0;padding:14px;height:100%;overflow:auto;white-space:pre-wrap;color:#111;font:14px/1.5 ui-monospace,Menlo,monospace}
+.fv .cl-act{margin-top:8px}
 </style>
 </head>
 <body>
@@ -950,7 +956,7 @@ if(r==="journal")return journalView();
 if(r==="depts")return '<main class="v"><h2>'+t.depts+'</h2><p class="sub">'+t.deptsSub+'</p>'+cards()+'</main>';
 if(r==="history")return '<main class="v"><h2>'+t.histT+'</h2><p class="sub">'+t.histSub+'</p><div class="tl">'+t.tl.map(function(e){return '<div><b>'+e[0]+'</b><p>'+e[1]+'</p></div>';}).join("")+'</div><h2>'+t.deans+'</h2><div class="chips">'+DN.map(function(n){return '<span>'+n+'</span>';}).join("")+'</div><h2>'+t.ach+'</h2><div class="grid">'+t.ac.map(function(a){return '<div class="card"><p style="color:var(--text);font-size:15px">'+a+'</p></div>';}).join("")+'</div></main>';
 if(r==="dean")return '<main class="v"><h2>'+t.deanT+'</h2><div class="card row">'+av(DEAN[0],1)+'<div><h3 style="font-size:22px">'+DEAN[0]+'</h3><p>'+t.dRole+'</p><p>🏢 '+t.bld+' · 🌐 hgu.tj</p></div></div><h2>'+t.deps+'</h2><div class="grid">'+DEAN[1].map(function(n,i){return '<div class="card p">'+av(n)+'<div><h3>'+n+'</h3><p>'+t.dr[i]+'</p></div></div>';}).join("")+'</div>'+(DEAN[2]&&DEAN[2].length?'<h2>'+t.dst+'</h2><div class="grid">'+DEAN[2].map(function(p){return '<div class="card p">'+av(p[0])+'<div><h3>'+p[0]+'</h3><p>'+(L==="tj"?p[2]:p[1])+'</p></div></div>';}).join("")+'</div>':'')+'<h2>'+t.addr+'</h2><div class="card"><p>'+t.addrV+'</p></div></main>';
-return hero()+'<main class="v hm"><div id="hm-rem"></div><div id="hm-today"></div><div id="hm-quick"></div><div id="hm-news"></div><div id="hm-wall"></div><div id="hm-push"></div><div id="hm-tg"></div><div id="hm-inst"></div><h2>'+t.depts+'</h2>'+cards()+'<p class="facts">'+[["1932",0],["1700+",1],[String(D.reduce(function(a,d){return a+1+d.p.length;},0)),2],[String(D.length),3]].map(function(s){return '<span><b>'+s[0]+'</b> '+t.st[s[1]]+'</span>';}).join("")+'</p></main>';}
+return hero()+'<main class="v hm"><div id="hm-rem"></div><div id="hm-today"></div><div id="hm-hw"></div><div id="hm-ts"></div><div id="hm-quick"></div><div id="hm-news"></div><div id="hm-wall"></div><div id="hm-push"></div><div id="hm-tg"></div><div id="hm-inst"></div><h2>'+t.depts+'</h2>'+cards()+'<p class="facts">'+[["1932",0],["1700+",1],[String(D.reduce(function(a,d){return a+1+d.p.length;},0)),2],[String(D.length),3]].map(function(s){return '<span><b>'+s[0]+'</b> '+t.st[s[1]]+'</span>';}).join("")+'</p></main>';}
 function render(){var r=(location.hash||"#home").slice(1);nav(r);document.getElementById("app").innerHTML=view(r);if(r==="schedule")bindSched();if(r==="rooms")bindRooms();if(r==="wall")bindWall();if(r==="home")homeWall();if(r==="calc")bindCalc();if(r==="journal"&&!document.getElementById("clv"))bindJ();}
 (function(){var b0=JSON.stringify(JD);JD=jmig(JD);if(JSON.stringify(JD)!==b0)jsave();JC=JC.map(jsn).filter(function(v,i,a){return a.indexOf(v)===i;});try{localStorage.setItem("jsub",JSON.stringify(JC));}catch(e){}})();
 window.addEventListener("hashchange",function(){render();window.scrollTo(0,0);});
@@ -1351,6 +1357,6 @@ render();
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="cloud.js?v=28"></script>
+<script src="cloud.js?v=29"></script>
 </body>
 </html>
