@@ -1013,9 +1013,14 @@ function cfView(path, name, ext) {
   sb.storage.from("course").download(path).then(function (r) {
     if (r.error || !r.data) throw r.error || new Error("—");
     var blob = new Blob([r.data], { type: CF_MIME[ext] || "text/plain" }); box.querySelector("#fvdl").href = URL.createObjectURL(blob);
-    return r.data.text().then(function (txt) {
+    // кодировка: по метке в самом файле (бывает windows-1251), иначе UTF-8
+    return r.data.arrayBuffer().then(function (ab) {
+      var u8 = new Uint8Array(ab), head = new TextDecoder("latin1").decode(u8.slice(0, 4096)), m = head.match(/charset\s*=\s*["']?([\w-]+)/i), cs = m ? m[1].toLowerCase() : "utf-8";
+      if (u8[0] === 0xFF && u8[1] === 0xFE) cs = "utf-16le"; else if (u8[0] === 0xFE && u8[1] === 0xFF) cs = "utf-16be";
+      try { return new TextDecoder(cs).decode(u8); } catch (x) { return new TextDecoder("utf-8").decode(u8); }
+    }).then(function (txt) {
       var b = box.querySelector(".fv-b");
-      if (ext === "txt") { b.innerHTML = '<pre class="fv-t"></pre>'; b.firstChild.textContent = txt; return; }
+      if (ext === "txt" || !/<[a-z!][\s\S]*>/i.test(txt.slice(0, 20000))) { b.innerHTML = '<pre class="fv-t"></pre>'; b.firstChild.textContent = txt; return; }
       var f = document.createElement("iframe"); f.setAttribute("sandbox", "allow-scripts allow-popups"); f.setAttribute("title", name); f.srcdoc = txt; b.innerHTML = ""; b.appendChild(f);
     });
   }).catch(function (err) { var b = box.querySelector(".fv-b"); if (b) b.innerHTML = '<p class="cl-msg bad" style="padding:16px">' + e(errText(err)) + '</p>'; });
