@@ -1070,7 +1070,7 @@ function subjBody(s) {
     GRD = '<h2>' + e(t("grades")) + '</h2><p class="sub">' + e(t("grHint")) + '</p><div class="row" style="gap:8px;margin-bottom:10px"><input type="date" class="cl-in" id="wkd" value="' + today() + '" style="width:auto"><button class="cl-b" id="bved">⬇ ' + e(t("vedBtn")) + '</button><button class="cl-b" id="bvp">🖨 ' + e(t("prBtn")) + '</button><button class="cl-b" id="blg">🕘 ' + e(t("logBtnS")) + '</button></div><div class="row" style="gap:8px;margin:-2px 0 10px"><select class="cl-in" id="wks" style="width:auto"></select><button class="cl-b pri" id="blj">📋 ' + e(t("ljBtn")) + '</button></div><p class="sub" id="semi"></p><div class="sj-k jh" id="jhalf"><button type="button" data-h="1">' + e(t("half1")) + '</button><button type="button" data-h="2">' + e(t("half2")) + '</button></div><div class="jt cl-tbl" id="gtbl"></div><div id="tsec" style="margin-top:18px"></div><div id="hwsec" style="margin-top:18px"></div>';
   var SJ = '<div class="sj card"><div class="sj-k" id="sjk">' + ["w", "r1", "r2", "ex", "rx"].map(function (k) { return '<button type="button" data-k="' + k + '"' + (k === SJK ? ' class="on"' : '') + '>' + e(t("sjK")[k]) + '</button>'; }).join("") + '</div>' +
     '<div class="sj-w" id="sjw"><button type="button" data-d="-7" aria-label="' + e(t("sjPrev")) + '">‹</button><span id="sjwt"></span><button type="button" data-d="7" aria-label="' + e(t("sjNext")) + '">›</button></div>' +
-    '<p class="sj-h" id="sjh"></p><div class="sj-b" id="sjb"><button type="button" data-qa="10">' + e(t("sjQ10")) + '</button><button type="button" data-qp="1">' + e(t("sjQPrev")) + '</button></div><p class="cl-msg" id="sjm"></p><ol class="sj-l" id="sjl"><li class="sub">' + e(t("loading")) + '</li></ol><div class="sj-x"><button type="button" class="cl-b" id="sjved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg><span>' + e(t("sjVed")) + '</span></button><span class="sub">' + e(t("sjVedS")) + '</span></div></div>';
+    '<p class="sj-h" id="sjh"></p><div class="sj-b" id="sjb"><button type="button" data-qa="10">' + e(t("sjQ10")) + '</button><button type="button" data-qp="1">' + e(t("sjQPrev")) + '</button></div><p class="cl-msg" id="sjm"></p><p class="sj-gl" id="sjgl">🔒 ' + e(t("glN")) + '</p><ol class="sj-l" id="sjl"><li class="sub">' + e(t("loading")) + '</li></ol><div class="sj-x"><button type="button" class="cl-b" id="sjved"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg><span>' + e(t("sjVed")) + '</span></button><span class="sub">' + e(t("sjVedS")) + '</span></div></div>';
   var TSEC = '<div id="tsec" style="margin-top:18px"></div><div id="hwsec" style="margin-top:18px"></div>';
   var CFC = '<div class="card cfc"><h3>' + e(t("cfT")) + '</h3><p class="sub">' + e(t("cfSub")) + '</p><div id="cfsyl"></div><div id="cfktm"></div></div>';
   b.innerHTML = JRN ? SJ + CFC + '<details class="card jall" id="jall"><summary>' + e(t("sjAll")) + '</summary><div style="margin-top:12px">' + GRD.replace(/^<h2>[^<]*<\/h2><p class="sub">/, '<p class="sub">').replace(TSEC, '') + '</div></details>' +
@@ -1127,13 +1127,17 @@ function subjBody(s) {
             var w = wkPick(G, pid, weekNo(SJM)); return { v: w.v, day: w.v == null ? "" : w.day };
           }
           $("sjb").hidden = k !== "w" || !!lk || !en.length; msg($("sjm"), "");
-          function chips(v) { return k !== "w" || lk ? "" : '<div class="sj-q">' + [5, 6, 7, 8, 9, 10].map(function (n) { return '<button type="button" data-qv="' + n + '"' + (v != null && +v === n ? ' class="on"' : '') + '>' + n + '</button>'; }).join("") + '</div>'; }
+          if ($("sjgl")) $("sjgl").hidden = isAdmin();
+          var GL = !isAdmin();
+          function chips(v) { return k !== "w" || lk || (GL && v != null) ? "" : '<div class="sj-q">' + [5, 6, 7, 8, 9, 10].map(function (n) { return '<button type="button" data-qv="' + n + '"' + (v != null && +v === n ? ' class="on"' : '') + '>' + n + '</button>'; }).join("") + '</div>'; }
           $("sjl").innerHTML = en.length ? en.map(function (p, i) {
             var c = valOf(p.id), nm = p.full_name || p.login;
-            return '<li><span class="sj-n">' + (i + 1) + '</span><span class="sj-nm">' + e(nm) + '</span><input type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" maxlength="5" data-st="' + p.id + '" data-day="' + c.day + '" value="' + (c.v != null ? c.v : "") + '" aria-label="' + e(nm) + '"' + (lk ? " disabled" : "") + '><i class="sj-s" aria-hidden="true"></i>' + chips(c.v) + '</li>';
+            var gl = GL && c.v != null;
+            return '<li' + (gl ? ' class="lkd" title="' + e(t("glT")) + '"' : '') + '><span class="sj-n">' + (i + 1) + '</span><span class="sj-nm">' + e(nm) + '</span><input type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" maxlength="5" data-st="' + p.id + '" data-day="' + c.day + '" value="' + (c.v != null ? c.v : "") + '" aria-label="' + e(nm) + '"' + (lk || gl ? " disabled" : "") + '><i class="sj-s" aria-hidden="true"></i>' + chips(c.v) + '</li>';
           }).join("") : '<li class="sub">' + e(t("empty")) + '</li>';
           var L0 = $("sjl");
-          L0.onkeydown = function (ev) { if (ev.key !== "Enter" || !ev.target.dataset.st) return; ev.preventDefault(); var all = [].slice.call(L0.querySelectorAll("input")), i = all.indexOf(ev.target); if (all[i + 1]) all[i + 1].focus(); else ev.target.blur(); };
+          L0.onkeydown = function (ev) { if (ev.key !== "Enter" || !ev.target.dataset.st) return; ev.preventDefault(); var all = [].slice.call(L0.querySelectorAll("input:not(:disabled)")), i = all.indexOf(ev.target); if (all[i + 1]) all[i + 1].focus(); else ev.target.blur(); };
+          function lockLi(li) { var inp = li.querySelector("input[data-st]"), q = li.querySelector(".sj-q"); if (inp) inp.disabled = true; if (q) q.remove(); li.classList.add("lkd"); li.title = t("glT"); }
           function markQ(li, v) { var q = li.querySelector(".sj-q"); if (q) [].forEach.call(q.children, function (b) { b.classList.toggle("on", v != null && +b.dataset.qv === v); }); }
           L0.onclick = function (ev) {
             var b = ev.target.closest ? ev.target.closest("[data-qv]") : null; if (!b) return;
@@ -1155,7 +1159,7 @@ function subjBody(s) {
             msg($("sjm"), t("loading"));
             sb.from("grades").upsert(rows).then(function (r) {
               if (r.error) return msg($("sjm"), errText(r.error), true);
-              els.forEach(function (x) { var li = x[0].closest("li"); x[0].value = x[1]; x[0].dataset.day = x[2]; G[x[0].dataset.st + "|w|" + x[2]] = x[1]; li.className = "ok"; li.title = t("sjSaved"); markQ(li, x[1]); });
+              els.forEach(function (x) { var li = x[0].closest("li"); x[0].value = x[1]; x[0].dataset.day = x[2]; G[x[0].dataset.st + "|w|" + x[2]] = x[1]; li.className = "ok"; li.title = t("sjSaved"); markQ(li, x[1]); if (!isAdmin()) lockLi(li); });
               SJDIRTY = true; msg($("sjm"), t("sjQDone").replace("%", rows.length));
             }, function (err) { msg($("sjm"), errText(err), true); });
           };
@@ -1170,6 +1174,7 @@ function subjBody(s) {
             (val == null ? sb.from("grades").delete().match(row) : sb.from("grades").upsert(Object.assign({ value: val }, row))).then(function (r) {
               if (r.error) { li.className = "er"; li.title = r.error.message; return; }
               li.className = "ok"; li.title = t("sjSaved"); SJDIRTY = true; markQ(li, val);
+              if (val != null && !isAdmin()) lockLi(li);
               var gk = pid + "|" + kind + "|" + day; if (val == null) { delete G[gk]; if (kind === "w") el.dataset.day = ""; } else { G[gk] = val; if (kind === "w") el.dataset.day = day; }
             });
           }
@@ -1179,9 +1184,9 @@ function subjBody(s) {
       var si = semInfo();
       $("semi").textContent = si ? t("semHint").replace("%1", fdate(si.r1)).replace("%2", fdate(si.r2)) : "";
       function cell(sid, kind, day, max) {
-        var k = sid + "|" + kind + "|" + day, v = G[k], lk = isAdmin() ? null : opensOf(kind);
+        var k = sid + "|" + kind + "|" + day, v = G[k], lk = isAdmin() ? null : opensOf(kind), gl = !isAdmin() && v != null;
         return '<td><input type="number" min="0" max="' + max + '" step="0.5" inputmode="decimal" data-g="' + k + '" value="' + (v != null ? v : "") + '"' +
-          (lk ? ' disabled class="lk" title="' + e(t("opensOn").replace("%", fdate(lk))) + '"' : '') + '></td>';
+          (lk ? ' disabled class="lk" title="' + e(t("opensOn").replace("%", fdate(lk))) + '"' : gl ? ' disabled class="gl" title="' + e(t("glT")) + '"' : '') + '></td>';
       }
       function wks(h) { var r = []; for (var n = h === 2 ? 9 : 1; n <= (h === 2 ? 16 : 8); n++) r.push(n); return r; }
       function drawTbl() {
@@ -1220,6 +1225,7 @@ function subjBody(s) {
         p.then(function (r) {
           if (r.error) { el.className = "er"; el.title = r.error.message; return; }
           el.className = "sv"; if (val == null) delete G[k]; else G[k] = val;
+          if (val != null && !isAdmin()) { el.disabled = true; el.className = "gl"; el.title = t("glT"); }
           var td = document.querySelector('[data-tot="' + a[0] + '"]'), tm = document.querySelector('[data-mk="' + a[0] + '"]'), oo = { r1: G[a[0] + "|r1|2000-01-01"], r2: G[a[0] + "|r2|2000-01-01"], ex: G[a[0] + "|ex|2000-01-01"], rx: G[a[0] + "|rx|2000-01-01"] };
           if (td) td.textContent = total(oo);
           if (tm) tm.textContent = mark(oo);
@@ -3046,6 +3052,7 @@ Object.assign(S.ru, {
   sjHint10: "Нажмите цифру под фамилией или напишите балл от 0 до 10 — он сохранится сам.",
   dlcP: "📄 Открыть списком (печать или PDF)",
   swH: "Таблицу можно двигать пальцем влево и вправо →",
+  glT: "Балл уже поставлен. Изменить его может только администратор.", glN: "Поставленный балл изменить нельзя — исправить может только администратор.",
   dlcT: "Логины и пароли всех", dlcS: "ФИО, логин и пароль каждого сотрудника и студента. Excel — для отправки и правки; «Открыть списком» — открывается прямо в браузере, оттуда можно сохранить PDF или распечатать.", dlcB: "⬇ Скачать логины и пароли (Excel)",
   pdfHint: "В окне печати выберите «Сохранить как PDF».", sjVed: "Ведомость в PDF", sjVedS: "Официальная экзаменационная ведомость с подписями — для печати или PDF.",
   puT: "Уведомления на телефон", puS: "Новые баллы, сообщения и объявления будут приходить на телефон, даже когда сайт закрыт.", puOn: "Включить уведомления", puOff: "Выключить",
@@ -3080,6 +3087,7 @@ Object.assign(S.tj, {
   sjHint10: "Рақамро зери ному насаб пахш кунед ё аз 0 то 10 баҳо нависед — худаш сабт мешавад.",
   dlcP: "📄 Открыть рӯйхатро (чоп ё PDF)",
   swH: "Ҷадвалро бо ангушт ба чапу рост ҳаракат диҳед →",
+  glT: "Баҳо гузошта шудааст. Онро танҳо маъмур иваз карда метавонад.", glN: "Баҳои гузоштаро иваз кардан мумкин нест — танҳо маъмур ислоҳ карда метавонад.",
   dlcT: "Логинҳо ва паролҳои ҳама", dlcS: "Ному насаб, логин ва пароли ҳар корманд ва донишҷӯ. Excel — барои фиристодан; «Рӯйхат» — дар худи браузер кушода мешавад, аз он PDF гирифтан ё чоп кардан мумкин.", dlcB: "⬇ Логинҳо ва паролҳоро гирифтан (Excel)",
   pdfHint: "Дар равзанаи чоп «Ҳамчун PDF нигоҳ доштан»-ро интихоб кунед.", sjVed: "Ведомост дар PDF", sjVedS: "Ведомости расмии имтиҳонӣ бо имзоҳо — барои чоп ё PDF.",
   puT: "Огоҳиномаҳо ба телефон", puS: "Баҳоҳои нав, паёмҳо ва эълонҳо ба телефон меоянд, ҳатто вақте ки сайт пӯшида аст.", puOn: "Огоҳиномаҳоро фаъол кардан", puOff: "Хомӯш кардан",

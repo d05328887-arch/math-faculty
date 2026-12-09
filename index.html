@@ -529,6 +529,11 @@ table.cl-ut td:last-child .cl-b{min-height:40px}
 .jt table.stk1 tr>:first-child{position:sticky;left:0;z-index:1;background:var(--card)}
 .jt-x td.nm,.jt-x th.nm,.jt-x table.stk1 tr>:first-child{box-shadow:1px 0 0 var(--line)}
 .jt table tr:nth-child(even)>td.nm,.jt table.stk1 tr:nth-child(even)>:first-child{background:color-mix(in srgb,var(--card2) 55%,var(--card))}
+/* поставленный балл закрыт (менять может только админ) */
+.sj-gl{margin:8px 0 0;font-size:13.5px;color:var(--muted)}.sj-gl[hidden]{display:none}
+.sj-l li.lkd input{opacity:1;background:var(--card2)!important;border-style:dashed!important;color:var(--text);-webkit-text-fill-color:var(--text)}
+.sj-l li.lkd .sj-s:after{content:"🔒";font-size:12px;font-style:normal}
+.jt input.gl{background:var(--card2)!important;border-style:dashed!important;color:var(--text);-webkit-text-fill-color:var(--text);opacity:1}
 </style>
 </head>
 <body>
@@ -1346,6 +1351,6 @@ render();
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="cloud.js?v=27"></script>
+<script src="cloud.js?v=28"></script>
 </body>
 </html>
