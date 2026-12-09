@@ -525,6 +525,10 @@ table.cl-ut td.u-pw code{font:700 16px ui-monospace,SFMono-Regular,Menlo,monospa
 table.cl-ut td.u-act,table.cl-ut td:last-child{grid-column:1/-1;display:flex!important;flex-wrap:wrap;gap:6px}
 table.cl-ut td:last-child .cl-b{min-height:40px}
 }
+/* закреплённая первая колонка у всех широких таблиц */
+.jt table.stk1 tr>:first-child{position:sticky;left:0;z-index:1;background:var(--card)}
+.jt-x td.nm,.jt-x th.nm,.jt-x table.stk1 tr>:first-child{box-shadow:1px 0 0 var(--line)}
+.jt table tr:nth-child(even)>td.nm,.jt table.stk1 tr:nth-child(even)>:first-child{background:color-mix(in srgb,var(--card2) 55%,var(--card))}
 </style>
 </head>
 <body>
@@ -1293,7 +1297,15 @@ document.getElementById("tbm").onclick=function(){var b=document.getElementById(
 var EMO=/^(?:\p{Extended_Pictographic}|\uFE0F|\u200D|[\u{1F3FB}-\u{1F3FF}])+\s*/u,ESEL="button,summary,h2,h3,th,label,.tag,a.cl-b,.tk-l,.cl-day,.cl-it .meta,.sub,.cl-note,.jempty";
 function deEmo(el){if(!el||el.closest(".cl-m,.cl-it p,[data-cfp]"))return;var w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),tn;while((tn=w.nextNode())){if(!tn.data.trim())continue;if(EMO.test(tn.data)){var nd=tn.data.replace(EMO,"");if(nd.trim()||el.textContent.replace(tn.data,"").trim())tn.data=nd;}break;}}
 function deEmoAll(root){if(root.nodeType!==1)return;if(root.matches&&root.matches(ESEL))deEmo(root);[].forEach.call(root.querySelectorAll(ESEL),deEmo);}
-new MutationObserver(function(ms){ms.forEach(function(m){[].forEach.call(m.addedNodes,function(x){if(x.nodeType===1)deEmoAll(x);else if(x.nodeType===3&&x.parentNode&&x.parentNode.matches&&x.parentNode.matches(ESEL))deEmo(x.parentNode);});});}).observe(document.body,{childList:true,subtree:true});
+/* ---- все широкие таблицы: листаются пальцем, первая колонка на месте, подсказка над таблицей ---- */
+function swAll(){var tx=L==="tj"?"Ҷадвалро бо ангушт ба чапу рост ҳаракат диҳед →":"Таблицу можно двигать пальцем влево и вправо →";
+[].forEach.call(document.querySelectorAll("#app .jt"),function(j){if(!j.offsetWidth)return;var tb=j.querySelector("table");if(tb&&!tb.querySelector(".nm"))tb.classList.add("stk1");
+var o=j.scrollWidth>j.clientWidth+4,pv=j.previousElementSibling,has=!!(pv&&pv.classList&&pv.classList.contains("swh"));j.classList.toggle("jt-x",o);
+if(o&&!has){var h=document.createElement("p");h.className="swh";h.setAttribute("data-auto","1");h.textContent=tx;j.parentNode.insertBefore(h,j);}
+else if(!o&&has&&pv.getAttribute("data-auto"))pv.remove();});}
+var SWT=0;function swSoon(){clearTimeout(SWT);SWT=setTimeout(swAll,150);}
+window.addEventListener("resize",swSoon);document.addEventListener("click",swSoon,true);document.addEventListener("toggle",swSoon,true);
+new MutationObserver(function(ms){swSoon();ms.forEach(function(m){[].forEach.call(m.addedNodes,function(x){if(x.nodeType===1)deEmoAll(x);else if(x.nodeType===3&&x.parentNode&&x.parentNode.matches&&x.parentNode.matches(ESEL))deEmo(x.parentNode);});});}).observe(document.body,{childList:true,subtree:true});
 var FX={depts:"Σ ∫ ∞",history:"1932 → 2026",schedule:"Δt = 50′",today:"t ∈ [8:00; 18:10]",journal:"∑ x / n",calc:"R₁ + R₂ + E",rooms:"∃ x : x ∉ A",scores:"∑ x / n",search:"x = ?"};
 /* ---- кнопка «?» у заголовка страницы: что здесь делать ---- */
 var HLP={ru:{schedule:"Выберите группу — увидите все пары недели: время, предмет, преподавателя и аудиторию.",
