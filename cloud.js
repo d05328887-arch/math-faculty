@@ -1956,42 +1956,62 @@ function crc32(b) {
   var x = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) x = CRC_T[(x ^ b[i]) & 255] ^ (x >>> 8); return (x ^ 0xFFFFFFFF) >>> 0;
 }
 function zipStore(files) {
-  var enc = new TextEncoder(), parts = [], cd = [], off = 0;
+  var enc = new TextEncoder(), parts = [], cd = [], off = 0, d = new Date();
+  var tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
   function u16(v) { return [v & 255, (v >>> 8) & 255]; }
   function u32(v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; }
   files.forEach(function (f) {
     var nb = enc.encode(f[0]), db = enc.encode(f[1]), c = crc32(db);
-    var lh = [].concat(u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(c), u32(db.length), u32(db.length), u16(nb.length), u16(0));
+    var lh = [].concat(u32(0x04034b50), u16(20), u16(0), u16(0), u16(tm), u16(dt), u32(c), u32(db.length), u32(db.length), u16(nb.length), u16(0));
     parts.push(new Uint8Array(lh), nb, db);
-    cd.push(new Uint8Array([].concat(u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(c), u32(db.length), u32(db.length), u16(nb.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(off))), nb);
+    cd.push(new Uint8Array([].concat(u32(0x02014b50), u16(20), u16(20), u16(0), u16(0), u16(tm), u16(dt), u32(c), u32(db.length), u32(db.length), u16(nb.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(off))), nb);
     off += lh.length + nb.length + db.length;
   });
   var cdl = cd.reduce(function (s, a) { return s + a.length; }, 0);
   return new Blob(parts.concat(cd, [new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length), u32(cdl), u32(off), u16(0)))]), { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
 }
+// полный стандартный .xlsx, как сохраняет сам Excel: общие строки, свойства документа, размеры листа
 function xlsxFiles(rows, sheet, widths) {
   function x(v) { return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ""); }
   function col(i) { return String.fromCharCode(65 + i); }
+  var SS = [], SI = {}, cnt = 0, nc = rows.reduce(function (m, r) { return Math.max(m, r.length); }, 1);
+  function si(v) { v = String(v == null ? "" : v); cnt++; if (!(v in SI)) { SI[v] = SS.length; SS.push(v); } return SI[v]; }
   var sd = rows.map(function (r, ri) {
-    return '<row r="' + (ri + 1) + '">' + r.map(function (v, ci) {
+    return '<row r="' + (ri + 1) + '" spans="1:' + nc + '">' + r.map(function (v, ci) {
       var ref = col(ci) + (ri + 1), st = ri === 0 ? ' s="1"' : '';
-      return typeof v === "number" ? '<c r="' + ref + '"' + st + '><v>' + v + '</v></c>' : '<c r="' + ref + '" t="inlineStr"' + st + '><is><t xml:space="preserve">' + x(v) + '</t></is></c>';
+      if (typeof v === "number") return '<c r="' + ref + '"' + st + '><v>' + v + '</v></c>';
+      if (v == null || v === "") return '<c r="' + ref + '"' + st + '/>';
+      return '<c r="' + ref + '"' + st + ' t="s"><v>' + si(v) + '</v></c>';
     }).join("") + '</row>';
   }).join("");
-  var H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
+  var H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n', NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"', R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
   var cols = widths ? '<cols>' + widths.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join("") + '</cols>' : '';
+  var now = new Date().toISOString().slice(0, 19) + "Z";
   return [
-    ["[Content_Types].xml", H + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
-    ["_rels/.rels", H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
-    ["xl/workbook.xml", H + '<workbook ' + NS + ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="' + x(sheet || "Лист1").slice(0, 31) + '" sheetId="1" r:id="rId1"/></sheets></workbook>'],
-    ["xl/_rels/workbook.xml.rels", H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
-    ["xl/styles.xml", H + '<styleSheet ' + NS + '><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
-    ["xl/worksheets/sheet1.xml", H + '<worksheet ' + NS + '><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' + cols + '<sheetData>' + sd + '</sheetData></worksheet>']
+    ["[Content_Types].xml", H + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/></Types>'],
+    ["_rels/.rels", H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId3" Type="' + R + '/extended-properties" Target="docProps/app.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/><Relationship Id="rId1" Type="' + R + '/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ["docProps/app.xml", H + '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes"><Application>Microsoft Excel</Application><DocSecurity>0</DocSecurity><ScaleCrop>false</ScaleCrop><HeadingPairs><vt:vector size="2" baseType="variant"><vt:variant><vt:lpstr>Worksheets</vt:lpstr></vt:variant><vt:variant><vt:i4>1</vt:i4></vt:variant></vt:vector></HeadingPairs><TitlesOfParts><vt:vector size="1" baseType="lpstr"><vt:lpstr>' + x(sheet || "Лист1").slice(0, 31) + '</vt:lpstr></vt:vector></TitlesOfParts><LinksUpToDate>false</LinksUpToDate><SharedDoc>false</SharedDoc><HyperlinksChanged>false</HyperlinksChanged><AppVersion>16.0300</AppVersion></Properties>'],
+    ["docProps/core.xml", H + '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:creator>Факультет математики</dc:creator><cp:lastModifiedBy>Факультет математики</cp:lastModifiedBy><dcterms:created xsi:type="dcterms:W3CDTF">' + now + '</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">' + now + '</dcterms:modified></cp:coreProperties>'],
+    ["xl/workbook.xml", H + '<workbook ' + NS + ' xmlns:r="' + R + '"><bookViews><workbookView xWindow="0" yWindow="0" windowWidth="16000" windowHeight="9000"/></bookViews><sheets><sheet name="' + x(sheet || "Лист1").slice(0, 31) + '" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+    ["xl/_rels/workbook.xml.rels", H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId3" Type="' + R + '/sharedStrings" Target="sharedStrings.xml"/><Relationship Id="rId2" Type="' + R + '/styles" Target="styles.xml"/><Relationship Id="rId1" Type="' + R + '/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
+    ["xl/styles.xml", H + '<styleSheet ' + NS + '><fonts count="2"><font><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font><font><b/><sz val="11"/><color theme="1"/><name val="Calibri"/><family val="2"/><scheme val="minor"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles><dxfs count="0"/><tableStyles count="0" defaultTableStyle="TableStyleMedium2" defaultPivotStyle="PivotStyleLight16"/></styleSheet>'],
+    ["xl/sharedStrings.xml", H + '<sst ' + NS + ' count="' + cnt + '" uniqueCount="' + SS.length + '">' + SS.map(function (v) { return '<si><t xml:space="preserve">' + x(v) + '</t></si>'; }).join("") + '</sst>'],
+    ["xl/worksheets/sheet1.xml", H + '<worksheet ' + NS + ' xmlns:r="' + R + '"><dimension ref="A1:' + col(nc - 1) + rows.length + '"/><sheetViews><sheetView tabSelected="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>' + cols + '<sheetData>' + sd + '</sheetData><pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/></worksheet>']
   ];
 }
 function xlsxDl(rows, name, sheet, widths) {
   var a = document.createElement("a"); a.href = URL.createObjectURL(zipStore(xlsxFiles(rows, sheet, widths))); a.download = name;
   document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+// список логинов и паролей для печати или PDF — открывается прямо в браузере, никакие программы не нужны
+function credsPrint(all) {
+  var site = location.origin + location.pathname;
+  var ppl = (all || []).filter(function (u) { return live(u) && u.role !== "pending"; }).sort(function (a, b) {
+    var ra = a.role === "student" ? 2 : a.role === "parent" ? 3 : 1, rb = b.role === "student" ? 2 : b.role === "parent" ? 3 : 1;
+    return ra - rb || String(a.grp || "").localeCompare(String(b.grp || ""), "ru", { numeric: true }) || String(a.full_name || "").localeCompare(String(b.full_name || ""), "ru");
+  });
+  printDoc(t("credT"), '<h1>' + e(t("credT")) + '</h1><p class="c">' + e(t("site")) + ': ' + e(site) + '</p><table><tr><th>№</th><th>' + e(t("fio")) + '</th><th>' + e(t("roleL")) + '</th><th>' + e(t("lg")) + '</th><th>' + e(t("pw")) + '</th></tr>' +
+    ppl.map(function (u, i) { var cr = CREDS[u.id]; return '<tr><td>' + (i + 1) + '</td><td>' + e(u.full_name || "") + '</td><td>' + e(u.role === "student" ? (u.grp || "") : (t("role")[u.role] || u.role)) + '</td><td><b>' + e(u.login) + '</b></td><td><b>' + e(cr ? cr.password : "—") + '</b></td></tr>'; }).join("") + '</table>');
 }
 // все логины и пароли одним файлом: сначала сотрудники, потом студенты по группам, потом родители
 function credsXlsx(all) {
@@ -2188,7 +2208,7 @@ function adminV() {
     var h = '<div class="cl-tabs" id="atabs">' + ADM_TABS.map(function (x) { return '<button type="button" class="cl-b' + (ADMTAB === x[0] ? " on" : "") + '" data-tab="' + x[0] + '">' + x[1] + ' ' + e(t(x[2])) + '</button>'; }).join("") + '</div>' +
       (bkOld ? '<div class="card cl-warn" style="margin-bottom:12px"><p>' + e(SET.backup && SET.backup.at ? t("bkOld").replace("%", fdate(String(SET.backup.at).slice(0, 10))) : t("bkNever")) + '</p><div class="cl-act"><button type="button" class="cl-b pri" data-bk="1">⬇ ' + e(t("bkBtn")) + '</button></div></div>' : '') +
       '<div class="adm-t" data-tab="people">' + (SET.ok ? '' : '<div class="card cl-warn"><p>' + e(t("needSql")) + '</p></div>') +
-      '<div class="card dlc"><h3>' + e(t("dlcT")) + '</h3><p class="sub">' + e(t("dlcS")) + '</p><button type="button" class="btn2" data-xl="1">' + e(t("dlcB")) + '</button>' +
+      '<div class="card dlc"><h3>' + e(t("dlcT")) + '</h3><p class="sub">' + e(t("dlcS")) + '</p><button type="button" class="btn2" data-xl="1">' + e(t("dlcB")) + '</button><button type="button" class="btn2 b2" data-xp="1">' + e(t("dlcP")) + '</button>' +
       '<div class="cl-bar"><button class="cl-b" data-cr="1">' + e(t("credT")) + '</button><button class="cl-b" data-lc="1">' + e(t("lcT")) + '</button></div></div>' +
       '<div class="card hs"><h3>' + e(t("hsT")) + '</h3><ol>' + t("hsS").map(function (x) { return '<li>' + e(x) + '</li>'; }).join("") + '</ol><p class="sub">' + e(t("hsN")) + '</p><button type="button" class="btn2 hs-b" data-ng="1">' + e(t("hsB")) + '</button></div>' +
       '<details class="card jall xm" style="margin-bottom:14px"><summary>' + e(t("moreAct")) + '</summary><div class="cl-bar" style="margin:10px 0 0"><button class="cl-b" data-nu="staff">' + e(t("addStaff")) + '</button><button class="cl-b" data-nu="student">' + e(t("addStud")) + '</button><button class="cl-b" data-ng="1">' + e(t("addGroup")) + '</button><button class="cl-b" data-np2="1">' + e(t("parAdd")) + '</button>' + (SCH() ? '<button class="cl-b" data-nt="1">' + e(t("tchBtn")) + '</button>' : '') + '</div></details>' +
@@ -2283,6 +2303,7 @@ function adminV() {
       if (d.nt) return teachersDlg(all);
       if (d.cr) return credsDlg(all);
       if (d.xl) return credsXlsx(all);
+      if (d.xp) return credsPrint(all);
       if (d.np2) return parentDlg(all);
       var gtr = el.closest("tr[data-g]");
       if (gtr) {
@@ -3023,7 +3044,8 @@ Object.assign(S.ru, {
   cfFiles: "Файлы", cfHint: "PDF, Word, Excel, картинка — до 20 МБ", needSql11: "Запустите в Supabase файл supabase-update-11.sql",
   sjK: { w: "Неделя", r1: "Рубеж 1", r2: "Рубеж 2", ex: "Экзамен", rx: "Пересдача" },
   sjHint10: "Нажмите цифру под фамилией или напишите балл от 0 до 10 — он сохранится сам.",
-  dlcT: "Логины и пароли всех", dlcS: "Один файл Excel: ФИО, логин и пароль каждого сотрудника и студента. Его можно открыть на телефоне, распечатать или отправить.", dlcB: "⬇ Скачать логины и пароли (Excel)",
+  dlcP: "📄 Открыть списком (печать или PDF)",
+  dlcT: "Логины и пароли всех", dlcS: "ФИО, логин и пароль каждого сотрудника и студента. Excel — для отправки и правки; «Открыть списком» — открывается прямо в браузере, оттуда можно сохранить PDF или распечатать.", dlcB: "⬇ Скачать логины и пароли (Excel)",
   pdfHint: "В окне печати выберите «Сохранить как PDF».", sjVed: "Ведомость в PDF", sjVedS: "Официальная экзаменационная ведомость с подписями — для печати или PDF.",
   puT: "Уведомления на телефон", puS: "Новые баллы, сообщения и объявления будут приходить на телефон, даже когда сайт закрыт.", puOn: "Включить уведомления", puOff: "Выключить",
   puOnS: "Включены на этом телефоне: новые баллы, сообщения и объявления.", puDone: "Готово! Уведомления включены.", puDenied: "Разрешите уведомления для сайта в настройках браузера.",
@@ -3055,7 +3077,8 @@ Object.assign(S.tj, {
   cfFiles: "Файлҳо", cfHint: "PDF, Word, Excel, расм — то 20 МБ", needSql11: "Дар Supabase файли supabase-update-11.sql-ро иҷро кунед",
   sjK: { w: "Ҳафта", r1: "Рубежи 1", r2: "Рубежи 2", ex: "Имтиҳон", rx: "Азнавсупорӣ" },
   sjHint10: "Рақамро зери ному насаб пахш кунед ё аз 0 то 10 баҳо нависед — худаш сабт мешавад.",
-  dlcT: "Логинҳо ва паролҳои ҳама", dlcS: "Як файли Excel: ному насаб, логин ва пароли ҳар корманд ва донишҷӯ. Онро дар телефон кушодан, чоп кардан ё фиристодан мумкин.", dlcB: "⬇ Логинҳо ва паролҳоро гирифтан (Excel)",
+  dlcP: "📄 Открыть рӯйхатро (чоп ё PDF)",
+  dlcT: "Логинҳо ва паролҳои ҳама", dlcS: "Ному насаб, логин ва пароли ҳар корманд ва донишҷӯ. Excel — барои фиристодан; «Рӯйхат» — дар худи браузер кушода мешавад, аз он PDF гирифтан ё чоп кардан мумкин.", dlcB: "⬇ Логинҳо ва паролҳоро гирифтан (Excel)",
   pdfHint: "Дар равзанаи чоп «Ҳамчун PDF нигоҳ доштан»-ро интихоб кунед.", sjVed: "Ведомост дар PDF", sjVedS: "Ведомости расмии имтиҳонӣ бо имзоҳо — барои чоп ё PDF.",
   puT: "Огоҳиномаҳо ба телефон", puS: "Баҳоҳои нав, паёмҳо ва эълонҳо ба телефон меоянд, ҳатто вақте ки сайт пӯшида аст.", puOn: "Огоҳиномаҳоро фаъол кардан", puOff: "Хомӯш кардан",
   puOnS: "Дар ҳамин телефон фаъол: баҳоҳои нав, паёмҳо ва эълонҳо.", puDone: "Тайёр! Огоҳиномаҳо фаъол шуданд.", puDenied: "Дар танзимоти браузер ба сайт иҷозати огоҳинома диҳед.",

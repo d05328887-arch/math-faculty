@@ -504,7 +504,8 @@ h2.wb-t{text-align:center;margin:24px 0 16px!important;padding:0!important;font:
 .hw>svg{flex:none;width:18px;height:18px;fill:none;stroke:#E6BD52;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* админка «Люди»: на телефоне каждый человек — карточка с логином и паролем */
 .dlc{margin-bottom:14px}.dlc h3{margin:0 0 4px;font-size:17px}.dlc .sub{margin:0 0 12px}.dlc .btn2{width:100%;margin:0 0 10px}.dlc .cl-bar{margin:0}
-@media (min-width:761px){.dlc .btn2{width:auto}}
+.dlc .b2{background:var(--card)!important;color:var(--accent)!important;box-shadow:inset 0 0 0 1px var(--line)}
+@media (min-width:761px){.dlc .btn2{width:auto;margin-right:8px}}
 @media (max-width:760px){
 .adm-t .jt:has(table.cl-ut){overflow:visible;background:none;box-shadow:none;border:0}
 table.cl-ut,table.cl-ut>tbody{display:block;width:100%;background:none}
@@ -1330,6 +1331,6 @@ render();
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="cloud.js?v=25"></script>
+<script src="cloud.js?v=26"></script>
 </body>
 </html>
