@@ -419,7 +419,10 @@ main.hm>h2:first-of-type{margin-top:28px}
 .sj-q button.on{background:var(--accent)!important;color:#fff!important}
 details.jall>summary{font-family:var(--hf)!important}
 /* таблицы баллов */
-table.gw,table.gt,.jt{background:var(--card);border-radius:14px;overflow:hidden}
+table.gw,table.gt{background:var(--card)}
+.jt{background:var(--card);border-radius:14px;overflow-x:auto!important;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.swh{display:none;margin:-4px 0 8px;font-size:13px;color:var(--muted)}
+@media (max-width:760px){.swh{display:block}}
 table.gw th,table.gt th{background:var(--card2)!important;color:var(--muted)!important;font:600 13px var(--bf)!important}
 table.gw tr:nth-child(even) td,table.gt tr:nth-child(even) td{background:color-mix(in srgb,var(--card2) 55%,transparent)}
 .jh button,.cl-bar .cl-b{border-radius:12px!important}
@@ -1331,6 +1334,6 @@ render();
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="cloud.js?v=26"></script>
+<script src="cloud.js?v=27"></script>
 </body>
 </html>

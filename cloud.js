@@ -801,7 +801,7 @@ function myGrades(p, el, bare) {
     }
     var h = (bare ? '' : '<h2>' + e(p === ME ? t("myGr") : t("grades")) + '</h2>') + (gr.length ? '' : '<div class="card" style="margin-bottom:14px"><p>' + e(t("grNone")) + '</p></div>') +
       '<h3 class="gt-h">' + e(t("gwT")) + '</h3><div class="sj-k jh" data-gh="1"><button type="button" data-h="1"' + (H === 1 ? ' class="on"' : '') + '>' + e(t("wk18")) + '</button><button type="button" data-h="2"' + (H === 2 ? ' class="on"' : '') + '>' + e(t("wk916")) + '</button></div><div class="gwb">' + weekTbl() + '</div>' +
-      '<h3 class="gt-h">' + e(t("gtT")) + '</h3><div class="jt"><table class="gt"><tr><th>№</th><th class="nm">' + e(t("subject")) + '</th><th>' + e(t("r1")) + '</th><th>' + e(t("r2")) + '</th><th>' + e(t("attP")) + '</th><th>' + e(t("tchB")) + '</th><th>' + e(t("ex")) + '</th><th>' + e(t("tot")) + '</th><th>' + e(t("markL")) + '</th><th>' + e(t("rx")) + '</th><th>' + e(t("totRx")) + '</th><th>' + e(t("markRx")) + '</th><th>' + e(t("cfShort")) + '</th></tr>' +
+      '<h3 class="gt-h">' + e(t("gtT")) + '</h3><p class="swh">' + e(t("swH")) + '</p><div class="jt"><table class="gt"><tr><th>№</th><th class="nm">' + e(t("subject")) + '</th><th>' + e(t("r1")) + '</th><th>' + e(t("r2")) + '</th><th>' + e(t("attP")) + '</th><th>' + e(t("tchB")) + '</th><th>' + e(t("ex")) + '</th><th>' + e(t("tot")) + '</th><th>' + e(t("markL")) + '</th><th>' + e(t("rx")) + '</th><th>' + e(t("totRx")) + '</th><th>' + e(t("markRx")) + '</th><th>' + e(t("cfShort")) + '</th></tr>' +
       en.map(function (x, i) {
         var sid = x.subject_id, o = { r1: gv(sid, "r1"), r2: gv(sid, "r2"), ex: gv(sid, "ex") }, rx = gv(sid, "rx"), a = AT[sid];
         var r = [o.r1, o.r2].filter(function (v) { return v != null; }), tb = r.length ? r.reduce(function (m, v) { return m + v; }, 0) / 2 * 0.6 : null;
@@ -3045,6 +3045,7 @@ Object.assign(S.ru, {
   sjK: { w: "Неделя", r1: "Рубеж 1", r2: "Рубеж 2", ex: "Экзамен", rx: "Пересдача" },
   sjHint10: "Нажмите цифру под фамилией или напишите балл от 0 до 10 — он сохранится сам.",
   dlcP: "📄 Открыть списком (печать или PDF)",
+  swH: "Таблицу можно двигать пальцем влево и вправо →",
   dlcT: "Логины и пароли всех", dlcS: "ФИО, логин и пароль каждого сотрудника и студента. Excel — для отправки и правки; «Открыть списком» — открывается прямо в браузере, оттуда можно сохранить PDF или распечатать.", dlcB: "⬇ Скачать логины и пароли (Excel)",
   pdfHint: "В окне печати выберите «Сохранить как PDF».", sjVed: "Ведомость в PDF", sjVedS: "Официальная экзаменационная ведомость с подписями — для печати или PDF.",
   puT: "Уведомления на телефон", puS: "Новые баллы, сообщения и объявления будут приходить на телефон, даже когда сайт закрыт.", puOn: "Включить уведомления", puOff: "Выключить",
@@ -3078,6 +3079,7 @@ Object.assign(S.tj, {
   sjK: { w: "Ҳафта", r1: "Рубежи 1", r2: "Рубежи 2", ex: "Имтиҳон", rx: "Азнавсупорӣ" },
   sjHint10: "Рақамро зери ному насаб пахш кунед ё аз 0 то 10 баҳо нависед — худаш сабт мешавад.",
   dlcP: "📄 Открыть рӯйхатро (чоп ё PDF)",
+  swH: "Ҷадвалро бо ангушт ба чапу рост ҳаракат диҳед →",
   dlcT: "Логинҳо ва паролҳои ҳама", dlcS: "Ному насаб, логин ва пароли ҳар корманд ва донишҷӯ. Excel — барои фиристодан; «Рӯйхат» — дар худи браузер кушода мешавад, аз он PDF гирифтан ё чоп кардан мумкин.", dlcB: "⬇ Логинҳо ва паролҳоро гирифтан (Excel)",
   pdfHint: "Дар равзанаи чоп «Ҳамчун PDF нигоҳ доштан»-ро интихоб кунед.", sjVed: "Ведомост дар PDF", sjVedS: "Ведомости расмии имтиҳонӣ бо имзоҳо — барои чоп ё PDF.",
   puT: "Огоҳиномаҳо ба телефон", puS: "Баҳоҳои нав, паёмҳо ва эълонҳо ба телефон меоянд, ҳатто вақте ки сайт пӯшида аст.", puOn: "Огоҳиномаҳоро фаъол кардан", puOff: "Хомӯш кардан",
