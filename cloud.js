@@ -1893,7 +1893,7 @@ function credsDlg(all) {
       '<input class="cl-in" id="crq" placeholder="🔍 ' + e(t("findU")) + '" value="' + e(q) + '">' +
       (miss.length ? '<p class="cl-note">' + e(t("credMiss").replace("%", miss.length)) + ' <button type="button" class="cl-b" data-bulk="1">' + e(t("credBulk")) + '</button></p>' : '') +
       '<p class="cl-msg" id="crm"></p><div class="jt"><table id="crt"><tr><th class="nm">' + e(t("fio")) + '</th><th>' + e(t("grp")) + '</th><th>' + e(t("lg")) + '</th><th>' + e(t("pw")) + '</th><th></th></tr>' + rows() +
-      '</table></div><div class="cl-act"><button type="button" class="cl-b pri" data-csv="1">⬇ ' + e(t("dlCsv")) + '</button><button type="button" class="btn2" style="margin:0" data-x="1">' + e(t("close")) + '</button></div>';
+      '</table></div><div class="cl-act"><button type="button" class="cl-b pri" data-csv="1">' + e(t("dlcB")) + '</button><button type="button" class="btn2" style="margin:0" data-x="1">' + e(t("close")) + '</button></div>';
     $("crq").oninput = function () { q = this.value; var tb = $("crt"); tb.innerHTML = tb.rows[0].outerHTML + rows(); };
   }
   function byId(id) { return people.filter(function (u) { return u.id === id; })[0]; }
@@ -1918,7 +1918,7 @@ function credsDlg(all) {
         setPassword(x, genPw(8)).catch(function () { bad++; }).then(next);
       })();
     }
-    if (d.csv) csvDl([["№", t("fio"), t("roleL"), t("grp"), t("lg"), t("pw"), t("site")]].concat(people.map(function (u, i) { var cr = CREDS[u.id]; return [i + 1, u.full_name || "", t("role")[u.role] || u.role, u.grp || "", u.login, cr ? cr.password : "", location.origin + location.pathname]; })), "loginy-paroli.csv");
+    if (d.csv) credsXlsx(people);
   };
   draw();
 }
@@ -1948,6 +1948,62 @@ function makeLogin(fio, used) {
   for (var k = 0; k < tries.length; k++) if (tries[k].length >= 3 && !used[tries[k]]) { used[tries[k]] = 1; return tries[k]; }
   for (var n = 2; n < 1000; n++) { var c = tries[0] + n; if (c.length >= 3 && !used[c]) { used[c] = 1; return c; } }
   return base + Date.now() % 100000;
+}
+// ---------- настоящий файл Excel (.xlsx) без библиотек ----------
+var CRC_T = null;
+function crc32(b) {
+  if (!CRC_T) { CRC_T = []; for (var n = 0; n < 256; n++) { var c = n; for (var k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; CRC_T[n] = c >>> 0; } }
+  var x = 0xFFFFFFFF; for (var i = 0; i < b.length; i++) x = CRC_T[(x ^ b[i]) & 255] ^ (x >>> 8); return (x ^ 0xFFFFFFFF) >>> 0;
+}
+function zipStore(files) {
+  var enc = new TextEncoder(), parts = [], cd = [], off = 0;
+  function u16(v) { return [v & 255, (v >>> 8) & 255]; }
+  function u32(v) { return [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255]; }
+  files.forEach(function (f) {
+    var nb = enc.encode(f[0]), db = enc.encode(f[1]), c = crc32(db);
+    var lh = [].concat(u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(c), u32(db.length), u32(db.length), u16(nb.length), u16(0));
+    parts.push(new Uint8Array(lh), nb, db);
+    cd.push(new Uint8Array([].concat(u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21), u32(c), u32(db.length), u32(db.length), u16(nb.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(off))), nb);
+    off += lh.length + nb.length + db.length;
+  });
+  var cdl = cd.reduce(function (s, a) { return s + a.length; }, 0);
+  return new Blob(parts.concat(cd, [new Uint8Array([].concat(u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length), u32(cdl), u32(off), u16(0)))]), { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+function xlsxFiles(rows, sheet, widths) {
+  function x(v) { return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, ""); }
+  function col(i) { return String.fromCharCode(65 + i); }
+  var sd = rows.map(function (r, ri) {
+    return '<row r="' + (ri + 1) + '">' + r.map(function (v, ci) {
+      var ref = col(ci) + (ri + 1), st = ri === 0 ? ' s="1"' : '';
+      return typeof v === "number" ? '<c r="' + ref + '"' + st + '><v>' + v + '</v></c>' : '<c r="' + ref + '" t="inlineStr"' + st + '><is><t xml:space="preserve">' + x(v) + '</t></is></c>';
+    }).join("") + '</row>';
+  }).join("");
+  var H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', NS = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
+  var cols = widths ? '<cols>' + widths.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>'; }).join("") + '</cols>' : '';
+  return [
+    ["[Content_Types].xml", H + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+    ["_rels/.rels", H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ["xl/workbook.xml", H + '<workbook ' + NS + ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="' + x(sheet || "Лист1").slice(0, 31) + '" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+    ["xl/_rels/workbook.xml.rels", H + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ["xl/styles.xml", H + '<styleSheet ' + NS + '><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
+    ["xl/worksheets/sheet1.xml", H + '<worksheet ' + NS + '><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' + cols + '<sheetData>' + sd + '</sheetData></worksheet>']
+  ];
+}
+function xlsxDl(rows, name, sheet, widths) {
+  var a = document.createElement("a"); a.href = URL.createObjectURL(zipStore(xlsxFiles(rows, sheet, widths))); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+// все логины и пароли одним файлом: сначала сотрудники, потом студенты по группам, потом родители
+function credsXlsx(all) {
+  var site = location.origin + location.pathname;
+  var ppl = (all || []).filter(function (u) { return live(u) && u.role !== "pending"; }).sort(function (a, b) {
+    var ra = a.role === "student" ? 2 : a.role === "parent" ? 3 : 1, rb = b.role === "student" ? 2 : b.role === "parent" ? 3 : 1;
+    return ra - rb || String(a.grp || "").localeCompare(String(b.grp || ""), "ru", { numeric: true }) || String(a.full_name || "").localeCompare(String(b.full_name || ""), "ru");
+  });
+  var rows = [["№", t("fio"), t("roleL"), t("grp"), t("lg"), t("pw"), t("site")]].concat(ppl.map(function (u, i) {
+    var cr = CREDS[u.id]; return [i + 1, u.full_name || "", t("role")[u.role] || u.role, u.grp || "", u.login, cr ? cr.password : "", site];
+  }));
+  xlsxDl(rows, "loginy-paroli-" + today() + ".xlsx", t("credT"), [5, 38, 16, 10, 22, 16, 44]);
 }
 function csvDl(rows, name) {
   var txt = "﻿" + rows.map(function (r) { return r.map(function (x) { x = String(x == null ? "" : x); return /[";\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(";"); }).join("\r\n");
@@ -2105,14 +2161,14 @@ function adminV() {
     function tOpts(sel) { return '<option value="">—</option>' + staff.map(function (u) { return '<option value="' + u.id + '"' + (u.id === sel ? " selected" : "") + '>' + e(u.full_name || u.login) + '</option>'; }).join(""); }
     function roleSel(u, list) { return '<select data-f="role"' + (u.id === ME.id ? " disabled" : "") + '>' + list.map(function (r) { return '<option value="' + r + '"' + (u.role === r ? " selected" : "") + '>' + e(t("role")[r]) + '</option>'; }).join("") + '</select>'; }
     function acts(u) {
-      return '<td style="white-space:nowrap"><button class="cl-b pri" data-sv="1">' + e(t("save")) + '</button> <button class="cl-b" data-pw="1" title="' + e(t("pwBtn")) + '">🔑</button>' + (u.role === "student" ? ' <button class="cl-b" data-tr="1" title="' + e(t("trBtn")) + '">📘</button>' : '') +
+      return '<td class="u-act" style="white-space:nowrap"><button class="cl-b pri" data-sv="1">' + e(t("save")) + '</button> <button class="cl-b" data-pw="1" title="' + e(t("pwBtn")) + '">🔑</button>' + (u.role === "student" ? ' <button class="cl-b" data-tr="1" title="' + e(t("trBtn")) + '">📘</button>' : '') +
         (u.id === ME.id ? '' : ' <button class="cl-b dng" data-del="1" title="' + e(t("delUser")) + '">🗑 ' + e(t("delUser")) + '</button>') + '</td>';
     }
     function srch(u) { return e(((u.full_name || "") + " " + (u.login || "") + " " + (u.grp || "") + " " + (u.spec || "")).toLowerCase()); }
-    function nm(u) { return '<td class="nm l"><input data-f="full_name" value="' + e(u.full_name || "") + '" maxlength="120" style="width:220px"></td><td>' + e(u.login) + '</td><td>' + (CREDS[u.id] ? '<code>' + e(CREDS[u.id].password) + '</code>' : '<span class="sub">—</span>') + '</td>'; }
-    function dept(u) { return '<td><select data-f="dept"><option value="">—</option>' + deptOpts(u.dept || "") + '</select></td>'; }
-    function grp(u) { return '<td><input data-f="grp" value="' + e(u.grp || "") + '" maxlength="40" style="width:110px"></td>'; }
-    function spc(u) { return '<td><select data-f="spec">' + specOpts(u.spec || "") + '</select></td>'; }
+    function nm(u) { return '<td class="nm l"><input data-f="full_name" value="' + e(u.full_name || "") + '" maxlength="120" style="width:220px" aria-label="' + e(t("fio")) + '"></td><td class="u-lg" data-l="' + e(t("lg")) + '">' + e(u.login) + '</td><td class="u-pw" data-l="' + e(t("pw")) + '">' + (CREDS[u.id] ? '<code>' + e(CREDS[u.id].password) + '</code>' : '<span class="sub">—</span>') + '</td>'; }
+    function dept(u) { return '<td data-l="' + e(t("dept")) + '"><select data-f="dept"><option value="">—</option>' + deptOpts(u.dept || "") + '</select></td>'; }
+    function grp(u) { return '<td data-l="' + e(t("grp")) + '"><input data-f="grp" value="' + e(u.grp || "") + '" maxlength="40" style="width:110px"></td>'; }
+    function spc(u) { return '<td data-l="' + e(t("spec")) + '"><select data-f="spec">' + specOpts(u.spec || "") + '</select></td>'; }
     // группы: из студентов
     var GR = {};
     studs.forEach(function (u) { var g = u.grp || ""; if (!g) return; var o = GR[g] || (GR[g] = { n: 0, spec: "", dept: u.dept || "" }); o.n++; if (!o.spec && u.spec) o.spec = u.spec; });
@@ -2132,18 +2188,19 @@ function adminV() {
     var h = '<div class="cl-tabs" id="atabs">' + ADM_TABS.map(function (x) { return '<button type="button" class="cl-b' + (ADMTAB === x[0] ? " on" : "") + '" data-tab="' + x[0] + '">' + x[1] + ' ' + e(t(x[2])) + '</button>'; }).join("") + '</div>' +
       (bkOld ? '<div class="card cl-warn" style="margin-bottom:12px"><p>' + e(SET.backup && SET.backup.at ? t("bkOld").replace("%", fdate(String(SET.backup.at).slice(0, 10))) : t("bkNever")) + '</p><div class="cl-act"><button type="button" class="cl-b pri" data-bk="1">⬇ ' + e(t("bkBtn")) + '</button></div></div>' : '') +
       '<div class="adm-t" data-tab="people">' + (SET.ok ? '' : '<div class="card cl-warn"><p>' + e(t("needSql")) + '</p></div>') +
+      '<div class="card dlc"><h3>' + e(t("dlcT")) + '</h3><p class="sub">' + e(t("dlcS")) + '</p><button type="button" class="btn2" data-xl="1">' + e(t("dlcB")) + '</button>' +
+      '<div class="cl-bar"><button class="cl-b" data-cr="1">' + e(t("credT")) + '</button><button class="cl-b" data-lc="1">' + e(t("lcT")) + '</button></div></div>' +
       '<div class="card hs"><h3>' + e(t("hsT")) + '</h3><ol>' + t("hsS").map(function (x) { return '<li>' + e(x) + '</li>'; }).join("") + '</ol><p class="sub">' + e(t("hsN")) + '</p><button type="button" class="btn2 hs-b" data-ng="1">' + e(t("hsB")) + '</button></div>' +
-      '<div class="cl-bar"><button class="cl-b" data-cr="1">' + e(t("credT")) + '</button><button class="cl-b" data-lc="1">' + e(t("lcT")) + '</button></div>' +
       '<details class="card jall xm" style="margin-bottom:14px"><summary>' + e(t("moreAct")) + '</summary><div class="cl-bar" style="margin:10px 0 0"><button class="cl-b" data-nu="staff">' + e(t("addStaff")) + '</button><button class="cl-b" data-nu="student">' + e(t("addStud")) + '</button><button class="cl-b" data-ng="1">' + e(t("addGroup")) + '</button><button class="cl-b" data-np2="1">' + e(t("parAdd")) + '</button>' + (SCH() ? '<button class="cl-b" data-nt="1">' + e(t("tchBtn")) + '</button>' : '') + '</div></details>' +
       '<input class="cl-in" id="uq" placeholder="🔍 ' + e(t("findU")) + '" value="' + e(AQ) + '" style="max-width:420px">' +
       grpSection() +
       '<h2>' + e(t("staff")) + ' · ' + staff.length + '</h2>' +
-      (staff.length ? tbl("tst", [t("fio"), t("lg"), t("pw"), t("roleL"), t("dept")], staff.map(function (u) { return '<tr data-u="' + u.id + '" data-q="' + srch(u) + '">' + nm(u) + '<td>' + roleSel(u, ["teacher", "admin"]) + '</td>' + dept(u) + acts(u) + '</tr>'; }).join("")) : '<p class="sub">' + e(t("empty")) + '</p>') +
+      (staff.length ? tbl("tst", [t("fio"), t("lg"), t("pw"), t("roleL"), t("dept")], staff.map(function (u) { return '<tr data-u="' + u.id + '" data-q="' + srch(u) + '">' + nm(u) + '<td data-l="' + e(t("roleL")) + '">' + roleSel(u, ["teacher", "admin"]) + '</td>' + dept(u) + acts(u) + '</tr>'; }).join("")) : '<p class="sub">' + e(t("empty")) + '</p>') +
       '<h2>' + e(t("students")) + ' · ' + studs.length + '</h2>' +
       (studs.length ? tbl("tsd", [t("fio"), t("lg"), t("pw"), t("grp"), t("spec"), t("dept")], studs.map(function (u) { return '<tr data-u="' + u.id + '" data-q="' + srch(u) + '">' + nm(u) + grp(u) + spc(u) + dept(u) + acts(u) + '</tr>'; }).join("")) : '<p class="sub">' + e(t("empty")) + '</p>') +
       '<h2>👪 ' + e(t("parT")) + ' · ' + pars.length + '</h2>' + (pars.length ? tbl("tpa", [t("fio"), t("lg"), t("pw"), t("parKids")], pars.map(function (u) { return '<tr data-u="' + u.id + '" data-q="' + srch(u) + ' ' + e((PK[u.id] || []).map(function (id) { return PB[id] ? (PB[id].full_name || "") + " " + (PB[id].grp || "") : ""; }).join(" ").toLowerCase()) + '">' + nm(u) + '<td class="l">' +
         (PK[u.id] || []).map(function (id) { var k = PB[id]; return '<span class="cl-tag">' + e(k ? (k.full_name || k.login) + (k.grp ? " · " + k.grp : "") : "?") + ' <button type="button" class="cl-b dng" style="padding:0 6px" data-pkx="' + id + '">✕</button></span>'; }).join(" ") + ' <button type="button" class="cl-b" data-pk="1" title="' + e(t("parKidAdd")) + '">➕</button></td>' + acts(u) + '</tr>'; }).join("")) : '<p class="sub">' + e(t("empty")) + '</p>') +
-      (pend.length ? '<h2>' + e(t("pendingL")) + ' · ' + pend.length + '</h2>' + tbl("tpn", [t("fio"), t("lg"), t("pw"), t("roleL"), t("grp"), t("dept")], pend.map(function (u) { return '<tr data-u="' + u.id + '" data-q="' + srch(u) + '" class="warn">' + nm(u) + '<td>' + roleSel(u, ["pending", "student", "teacher", "admin"]) + '</td>' + grp(u) + dept(u) + acts(u) + '</tr>'; }).join("")) : '') +
+      (pend.length ? '<h2>' + e(t("pendingL")) + ' · ' + pend.length + '</h2>' + tbl("tpn", [t("fio"), t("lg"), t("pw"), t("roleL"), t("grp"), t("dept")], pend.map(function (u) { return '<tr data-u="' + u.id + '" data-q="' + srch(u) + '" class="warn">' + nm(u) + '<td data-l="' + e(t("roleL")) + '">' + roleSel(u, ["pending", "student", "teacher", "admin"]) + '</td>' + grp(u) + dept(u) + acts(u) + '</tr>'; }).join("")) : '') +
       (gone.length ? '<details class="card" style="margin-top:18px"><summary style="cursor:pointer;font-weight:700">' + e(t("removed")) + ' · ' + gone.length + '</summary><div class="jt" style="margin-top:8px"><table>' +
         gone.map(function (u) { return '<tr data-u="' + u.id + '" data-q="' + srch(u) + '"><td class="nm l">' + e(u.full_name || "") + '</td><td>' + e(u.login) + '</td><td>' + e(t("role")[u.role] || u.role) + (u.grp ? ' · ' + e(u.grp) : '') + '</td><td><button class="cl-b pri" data-res="1">' + e(t("restore")) + '</button></td></tr>'; }).join("") + '</table></div></details>' : '');
     h += '</div><div class="adm-t" data-tab="settings">';
@@ -2225,6 +2282,7 @@ function adminV() {
       if (d.lc) return lcardsDlg(all);
       if (d.nt) return teachersDlg(all);
       if (d.cr) return credsDlg(all);
+      if (d.xl) return credsXlsx(all);
       if (d.np2) return parentDlg(all);
       var gtr = el.closest("tr[data-g]");
       if (gtr) {
@@ -2965,6 +3023,7 @@ Object.assign(S.ru, {
   cfFiles: "Файлы", cfHint: "PDF, Word, Excel, картинка — до 20 МБ", needSql11: "Запустите в Supabase файл supabase-update-11.sql",
   sjK: { w: "Неделя", r1: "Рубеж 1", r2: "Рубеж 2", ex: "Экзамен", rx: "Пересдача" },
   sjHint10: "Нажмите цифру под фамилией или напишите балл от 0 до 10 — он сохранится сам.",
+  dlcT: "Логины и пароли всех", dlcS: "Один файл Excel: ФИО, логин и пароль каждого сотрудника и студента. Его можно открыть на телефоне, распечатать или отправить.", dlcB: "⬇ Скачать логины и пароли (Excel)",
   pdfHint: "В окне печати выберите «Сохранить как PDF».", sjVed: "Ведомость в PDF", sjVedS: "Официальная экзаменационная ведомость с подписями — для печати или PDF.",
   puT: "Уведомления на телефон", puS: "Новые баллы, сообщения и объявления будут приходить на телефон, даже когда сайт закрыт.", puOn: "Включить уведомления", puOff: "Выключить",
   puOnS: "Включены на этом телефоне: новые баллы, сообщения и объявления.", puDone: "Готово! Уведомления включены.", puDenied: "Разрешите уведомления для сайта в настройках браузера.",
@@ -2996,6 +3055,7 @@ Object.assign(S.tj, {
   cfFiles: "Файлҳо", cfHint: "PDF, Word, Excel, расм — то 20 МБ", needSql11: "Дар Supabase файли supabase-update-11.sql-ро иҷро кунед",
   sjK: { w: "Ҳафта", r1: "Рубежи 1", r2: "Рубежи 2", ex: "Имтиҳон", rx: "Азнавсупорӣ" },
   sjHint10: "Рақамро зери ному насаб пахш кунед ё аз 0 то 10 баҳо нависед — худаш сабт мешавад.",
+  dlcT: "Логинҳо ва паролҳои ҳама", dlcS: "Як файли Excel: ному насаб, логин ва пароли ҳар корманд ва донишҷӯ. Онро дар телефон кушодан, чоп кардан ё фиристодан мумкин.", dlcB: "⬇ Логинҳо ва паролҳоро гирифтан (Excel)",
   pdfHint: "Дар равзанаи чоп «Ҳамчун PDF нигоҳ доштан»-ро интихоб кунед.", sjVed: "Ведомост дар PDF", sjVedS: "Ведомости расмии имтиҳонӣ бо имзоҳо — барои чоп ё PDF.",
   puT: "Огоҳиномаҳо ба телефон", puS: "Баҳоҳои нав, паёмҳо ва эълонҳо ба телефон меоянд, ҳатто вақте ки сайт пӯшида аст.", puOn: "Огоҳиномаҳоро фаъол кардан", puOff: "Хомӯш кардан",
   puOnS: "Дар ҳамин телефон фаъол: баҳоҳои нав, паёмҳо ва эълонҳо.", puDone: "Тайёр! Огоҳиномаҳо фаъол шуданд.", puDenied: "Дар танзимоти браузер ба сайт иҷозати огоҳинома диҳед.",

@@ -502,6 +502,25 @@ h2.wb-t{text-align:center;margin:24px 0 16px!important;padding:0!important;font:
 .hw-t{flex:1;min-width:0}.hw-t b{display:block;font:700 15.5px var(--hf);background:linear-gradient(180deg,#FCECAE,#E2B84E 60%,#B08324);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hw-t small{display:block;color:rgba(255,255,255,.7);font-size:13px;margin-top:1px}
 .hw>svg{flex:none;width:18px;height:18px;fill:none;stroke:#E6BD52;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* админка «Люди»: на телефоне каждый человек — карточка с логином и паролем */
+.dlc{margin-bottom:14px}.dlc h3{margin:0 0 4px;font-size:17px}.dlc .sub{margin:0 0 12px}.dlc .btn2{width:100%;margin:0 0 10px}.dlc .cl-bar{margin:0}
+@media (min-width:761px){.dlc .btn2{width:auto}}
+@media (max-width:760px){
+.adm-t .jt:has(table.cl-ut){overflow:visible;background:none;box-shadow:none;border:0}
+table.cl-ut,table.cl-ut>tbody{display:block;width:100%;background:none}
+table.cl-ut tr:first-child{display:none}
+table.cl-ut tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px;margin:0 0 10px;padding:12px;background:var(--card);border-radius:14px;box-shadow:var(--sh)}
+table.cl-ut tr[style*="none"]{display:none}
+table.cl-ut td{display:block;padding:0!important;border:0!important;min-width:0;text-align:left!important;white-space:normal!important;background:none!important}
+table.cl-ut td[data-l]:before{content:attr(data-l);display:block;font-size:12px;line-height:1.3;color:var(--muted);margin-bottom:3px}
+table.cl-ut td.nm{grid-column:1/-1}
+table.cl-ut td.nm input{width:100%!important;font-weight:600;font-size:16px}
+table.cl-ut td select,table.cl-ut td input{width:100%!important;max-width:none!important}
+table.cl-ut td.u-lg,table.cl-ut td.u-pw{font-size:16px;font-weight:600;overflow-wrap:anywhere;color:var(--text)}
+table.cl-ut td.u-pw code{font:700 16px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--accent);background:none;padding:0}
+table.cl-ut td.u-act,table.cl-ut td:last-child{grid-column:1/-1;display:flex!important;flex-wrap:wrap;gap:6px}
+table.cl-ut td:last-child .cl-b{min-height:40px}
+}
 </style>
 </head>
 <body>
@@ -1311,6 +1330,6 @@ render();
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="cloud.js?v=24"></script>
+<script src="cloud.js?v=25"></script>
 </body>
 </html>
