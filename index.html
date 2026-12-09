@@ -956,7 +956,7 @@ if(r==="journal")return journalView();
 if(r==="depts")return '<main class="v"><h2>'+t.depts+'</h2><p class="sub">'+t.deptsSub+'</p>'+cards()+'</main>';
 if(r==="history")return '<main class="v"><h2>'+t.histT+'</h2><p class="sub">'+t.histSub+'</p><div class="tl">'+t.tl.map(function(e){return '<div><b>'+e[0]+'</b><p>'+e[1]+'</p></div>';}).join("")+'</div><h2>'+t.deans+'</h2><div class="chips">'+DN.map(function(n){return '<span>'+n+'</span>';}).join("")+'</div><h2>'+t.ach+'</h2><div class="grid">'+t.ac.map(function(a){return '<div class="card"><p style="color:var(--text);font-size:15px">'+a+'</p></div>';}).join("")+'</div></main>';
 if(r==="dean")return '<main class="v"><h2>'+t.deanT+'</h2><div class="card row">'+av(DEAN[0],1)+'<div><h3 style="font-size:22px">'+DEAN[0]+'</h3><p>'+t.dRole+'</p><p>🏢 '+t.bld+' · 🌐 hgu.tj</p></div></div><h2>'+t.deps+'</h2><div class="grid">'+DEAN[1].map(function(n,i){return '<div class="card p">'+av(n)+'<div><h3>'+n+'</h3><p>'+t.dr[i]+'</p></div></div>';}).join("")+'</div>'+(DEAN[2]&&DEAN[2].length?'<h2>'+t.dst+'</h2><div class="grid">'+DEAN[2].map(function(p){return '<div class="card p">'+av(p[0])+'<div><h3>'+p[0]+'</h3><p>'+(L==="tj"?p[2]:p[1])+'</p></div></div>';}).join("")+'</div>':'')+'<h2>'+t.addr+'</h2><div class="card"><p>'+t.addrV+'</p></div></main>';
-return hero()+'<main class="v hm"><div id="hm-rem"></div><div id="hm-today"></div><div id="hm-hw"></div><div id="hm-ts"></div><div id="hm-quick"></div><div id="hm-news"></div><div id="hm-wall"></div><div id="hm-push"></div><div id="hm-tg"></div><div id="hm-inst"></div><h2>'+t.depts+'</h2>'+cards()+'<p class="facts">'+[["1932",0],["1700+",1],[String(D.reduce(function(a,d){return a+1+d.p.length;},0)),2],[String(D.length),3]].map(function(s){return '<span><b>'+s[0]+'</b> '+t.st[s[1]]+'</span>';}).join("")+'</p></main>';}
+return hero()+'<main class="v hm"><div id="hm-act"></div><div id="hm-rem"></div><div id="hm-cf"></div><div id="hm-today"></div><div id="hm-hw"></div><div id="hm-ts"></div><div id="hm-quick"></div><div id="hm-news"></div><div id="hm-wall"></div><div id="hm-push"></div><div id="hm-tg"></div><div id="hm-inst"></div><h2>'+t.depts+'</h2>'+cards()+'<p class="facts">'+[["1932",0],["1700+",1],[String(D.reduce(function(a,d){return a+1+d.p.length;},0)),2],[String(D.length),3]].map(function(s){return '<span><b>'+s[0]+'</b> '+t.st[s[1]]+'</span>';}).join("")+'</p></main>';}
 function render(){var r=(location.hash||"#home").slice(1);nav(r);document.getElementById("app").innerHTML=view(r);if(r==="schedule")bindSched();if(r==="rooms")bindRooms();if(r==="wall")bindWall();if(r==="home")homeWall();if(r==="calc")bindCalc();if(r==="journal"&&!document.getElementById("clv"))bindJ();}
 (function(){var b0=JSON.stringify(JD);JD=jmig(JD);if(JSON.stringify(JD)!==b0)jsave();JC=JC.map(jsn).filter(function(v,i,a){return a.indexOf(v)===i;});try{localStorage.setItem("jsub",JSON.stringify(JC));}catch(e){}})();
 window.addEventListener("hashchange",function(){render();window.scrollTo(0,0);});
@@ -1225,6 +1225,22 @@ if(nfOn()){setTimeout(tgCheck,4000);setInterval(function(){if(document.visibilit
 <style>
 .card ol{margin:6px 0 0;padding-left:22px;color:var(--text)}.card ol li{margin:4px 0}
 #foot a{color:var(--accent);text-decoration:none}#foot a:hover{text-decoration:underline}
+
+/* заявки на исправление балла, силлабусы и КТМ, сводка, импорт студентов */
+.sj-fx{flex:1 0 100%;max-width:460px;min-height:40px;margin:-4px 0 0;padding:0 0 0 34px;border:0;background:none;color:var(--accent);font:600 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left;cursor:pointer;box-sizing:border-box}
+.sj-fx.pd{color:var(--warn)}
+.sj-l li.lkd input[readonly]{cursor:pointer}
+.jt input.gl{cursor:pointer}.jt input.gl.rqp{border-color:var(--warn)!important;border-style:solid!important}
+.grq{margin-bottom:10px}.grq p{margin:0 0 6px}.grq-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.grq-v{display:flex;align-items:center;gap:12px;font-size:22px;font-variant-numeric:tabular-nums}.grq-v s{color:var(--muted)}.grq-v span{color:var(--muted);font-size:18px}.grq-v b{color:var(--accent)}
+.tag.grq-new{background:var(--warn)}.tag.grq-ok{background:var(--ok)}.tag.grq-no{background:var(--muted)}
+.grq-c{font-size:20px}
+.cfa td.cfa-y{color:var(--ok);font-weight:700;text-align:center}.cfa td.cfa-n{color:var(--bad);font-weight:700;text-align:center}
+.rem-i b.cfm-w{font-size:13px;font-weight:600;color:var(--bad)!important;text-align:right}
+.dsm-t td,.dsm-g td{font-variant-numeric:tabular-nums}.dsm-t tr.dsm-r td.nm{box-shadow:inset 3px 0 0 var(--bad)}
+.dsm-g .cl-b{font-weight:700}
+.hs .hs-b{margin-right:8px}.hs .b2{background:var(--card)!important;color:var(--accent)!important;box-shadow:inset 0 0 0 1px var(--line)}
+.imp-f{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}.imp-p{margin:12px 0}.imp-p summary{cursor:pointer;font-weight:600;color:var(--accent)}.imp-p textarea{margin:8px 0}
 </style>
 <script>
 (function(){
@@ -1357,6 +1373,6 @@ render();
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="cloud.js?v=31"></script>
+<script src="cloud.js?v=32"></script>
 </body>
 </html>

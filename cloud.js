@@ -487,7 +487,7 @@ function homeFill() {
   if (bh && !bh.querySelector(".hav")) { bh.classList.add("me"); hg.insertAdjacentHTML("beforebegin", '<div class="hav" aria-hidden="true">' + e(ini) + '</div>'); bh.insertAdjacentHTML("beforeend", '<div class="hst" id="hst"></div>'); heroStats($("hst")); }
   if ($("hm-today")) { todayCard($("hm-today")); if (ME.role !== "student") startBtn($("hm-today")); }
   if (ME.role === "student") { if ($("hm-hw")) hwStudent($("hm-hw")); if ($("hm-ts")) myTests($("hm-ts")); }
-  remCard($("hm-rem")); pushCard($("hm-push")); homeTg($("hm-tg"));
+  remCard($("hm-rem")); actCard($("hm-act")); filesCard($("hm-cf")); pushCard($("hm-push")); homeTg($("hm-tg"));
   setTimeout(tour, 400);
   var q = $("hm-quick"); if (!q) return;
   var SUB = t("qkS"), out = [], CH = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
@@ -1005,6 +1005,13 @@ function cfLinks(rows, edit) {
 }
 var CF_MIME = { pdf: "application/pdf", doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", xls: "application/vnd.ms-excel", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", ppt: "application/vnd.ms-powerpoint", pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation", jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif", txt: "text/plain", html: "text/html", htm: "text/html", rtf: "application/rtf", odt: "application/vnd.oasis.opendocument.text", zip: "application/zip" };
 // HTML и текст хранилище отдаёт как «код», поэтому такие файлы показываем сами — в окне на сайте
+// показать страницу в окне просмотра: отдельный адрес (blob), чтобы ссылки внутри файла («к разделу», «к вопросу») работали внутри файла, а не открывали сайт
+function fvShow(box, html, name) {
+  var b = box.querySelector(".fv-b"); if (!b) return;
+  var u = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" })), f = document.createElement("iframe");
+  f.setAttribute("sandbox", "allow-scripts allow-popups allow-forms allow-modals"); f.setAttribute("title", name); f.src = u; b.innerHTML = ""; b.appendChild(f);
+  var rm = box.remove.bind(box); box.remove = function () { URL.revokeObjectURL(u); rm(); };
+}
 function cfView(path, name, ext) {
   var box = document.createElement("div"); box.className = "mdl fv";
   box.innerHTML = '<div class="card fv-c"><div class="fv-h"><b>' + e(name) + '</b><button type="button" class="cl-b" data-x="1">' + e(t("close")) + '</button></div><div class="fv-b"><p class="sub" style="padding:16px">' + e(t("loading")) + '</p></div><div class="cl-act"><a class="cl-b" id="fvdl" download="' + e(name) + '">⬇ ' + e(t("cfDl")) + '</a></div></div>';
@@ -1013,6 +1020,10 @@ function cfView(path, name, ext) {
   sb.storage.from("course").download(path).then(function (r) {
     if (r.error || !r.data) throw r.error || new Error("—");
     var blob = new Blob([r.data], { type: CF_MIME[ext] || "text/plain" }); box.querySelector("#fvdl").href = URL.createObjectURL(blob);
+    // Word (.docx) — превращаем в страницу прямо в браузере
+    if (ext === "docx") return r.data.arrayBuffer().then(function (ab) { return docxHtml(ab, name); }).then(function (html) { fvShow(box, html, name); }, function (err) {
+      var b = box.querySelector(".fv-b"); if (b) b.innerHTML = '<p class="cl-msg bad" style="padding:16px">' + e(t("cfOpenErr")) + '<br><span class="sub">' + e(errText(err)) + '</span></p>';
+    });
     // кодировка: по метке в самом файле (бывает windows-1251), иначе UTF-8
     return r.data.arrayBuffer().then(function (ab) {
       var u8 = new Uint8Array(ab), head = new TextDecoder("latin1").decode(u8.slice(0, 4096)), m = head.match(/charset\s*=\s*["']?([\w-]+)/i), cs = m ? m[1].toLowerCase() : "utf-8";
@@ -1021,10 +1032,7 @@ function cfView(path, name, ext) {
     }).then(function (txt) {
       var b = box.querySelector(".fv-b");
       if (ext === "txt" || !/<[a-z!][\s\S]*>/i.test(txt.slice(0, 20000))) { b.innerHTML = '<pre class="fv-t"></pre>'; b.firstChild.textContent = txt; return; }
-      // отдельный адрес (blob), чтобы ссылки внутри файла («к разделу», «к вопросу») работали внутри файла, а не открывали сайт
-      var u = URL.createObjectURL(new Blob([txt], { type: "text/html;charset=utf-8" })), f = document.createElement("iframe");
-      f.setAttribute("sandbox", "allow-scripts allow-popups allow-forms allow-modals"); f.setAttribute("title", name); f.src = u; b.innerHTML = ""; b.appendChild(f);
-      var rm = box.remove.bind(box); box.remove = function () { URL.revokeObjectURL(u); rm(); };
+      fvShow(box, txt, name);
     });
   }).catch(function (err) { var b = box.querySelector(".fv-b"); if (b) b.innerHTML = '<p class="cl-msg bad" style="padding:16px">' + e(errText(err)) + '</p>'; });
 }
@@ -1032,7 +1040,7 @@ document.addEventListener("click", function (ev) {
   var a = ev.target.closest ? ev.target.closest("[data-cfp]") : null; if (!a || !sb) return;
   ev.preventDefault(); ev.stopPropagation();
   var path = a.dataset.cfp, name = a.dataset.cfn || path.split("/").pop(), ext = (cfExt(path) || cfExt(name)).slice(1);
-  if (/^(html?|txt)$/.test(ext)) return cfView(path, name, ext);
+  if (/^(html?|txt|docx)$/.test(ext)) return cfView(path, name, ext);
   var w = window.open("", "_blank");
   // PDF и картинки открываем в браузере, остальное (Word, Excel…) скачиваем с правильным именем
   sb.storage.from("course").createSignedUrl(path, 3600, /^(pdf|png|jpe?g|webp|gif)$/.test(ext) ? undefined : { download: name }).then(function (r) { var u = r.data && r.data.signedUrl; if (u) { if (w) w.location = u; else location.href = u; } else if (w) w.close(); });
@@ -1110,6 +1118,7 @@ function subjBody(s) {
   var CFE = isAdmin() || mySubj(s);
   cfBox($("cfsyl"), s.id, "syl", null, CFE, t("cfSyl"), t("cfHint"));
   cfBox($("cfktm"), s.id, "ktm", null, CFE, t("cfKtm"), t("cfHint"));
+  if (CF_SCROLL) { CF_SCROLL = false; setTimeout(function () { var cc = document.querySelector(".cfc"); if (cc) cc.scrollIntoView({ behavior: "smooth", block: "start" }); }, 350); }
   var SJDRAW = function () {}, SJDIRTY = false;
   if (JRN) {
     $("sjk").onclick = function (ev) { var bt = ev.target.closest("button"); if (!bt) return; SJK = bt.dataset.k; [].forEach.call(this.children, function (x) { x.classList.toggle("on", x === bt); }); SJDRAW(); };
@@ -1126,8 +1135,10 @@ function subjBody(s) {
       sb.from("enrollments").select("student_id, profiles(id, full_name, login, grp, spec)").eq("subject_id", s.id),
       allRows(function () { return sb.from("grades").select("*").eq("subject_id", s.id).order("student_id").order("kind").order("day"); }),
       allRows(function () { return sb.from("profiles").select("*").eq("role", "student").order("full_name").order("id"); }),
-      allRows(function () { return sb.from("mf_attendance").select("student_id, status").eq("subject_id", s.id).order("student_id").order("day").order("slot"); })
+      allRows(function () { return sb.from("mf_attendance").select("student_id, status").eq("subject_id", s.id).order("student_id").order("day").order("slot"); }),
+      isAdmin() ? Promise.resolve({ data: [] }) : sb.from("mf_grade_req").select("*").eq("subject_id", s.id).order("id").then(function (r) { return r; }, function () { return { data: [] }; })
     ]).then(function (rs) {
+      var RQ = {}; (rs[4].data || []).forEach(function (x) { RQ[x.student_id + "|" + x.kind + "|" + x.day] = x; });
       var AB = {}; (rs[3].data || []).forEach(function (x) { if (x.status === "a") AB[x.student_id] = (AB[x.student_id] || 0) + 1; });
       var en = (rs[0].data || []).map(function (x) { return x.profiles; }).filter(Boolean).sort(function (a, b) { return (a.full_name || "").localeCompare(b.full_name || ""); });
       var gr = rs[1].data || [], studs = (rs[2].data || []).filter(live), inIds = {};
@@ -1142,6 +1153,12 @@ function subjBody(s) {
       $("slst").innerHTML = en.length ? en.map(function (p) { return '<div class="row" style="justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)"><span>' + e(p.full_name || p.login) + (p.grp ? ' <small class="sub">· ' + e(p.grp) + '</small>' : '') + '</span>' + (isAdmin() ? '<button class="cl-b dng" data-un="' + p.id + '">✕</button>' : '') + '</div>'; }).join("") : '<p class="sub">' + e(t("empty")) + '</p>';
       $("slst").onclick = function (ev) { var id = ev.target.dataset && ev.target.dataset.un; if (id && isAdmin() && confirm(t("delQ"))) sb.from("enrollments").delete().eq("subject_id", s.id).eq("student_id", id).then(load); };
       var G = {}, days = {};
+      // заявка администратору на исправление уже поставленного балла
+      function openReq(pid, kind, day, cur) {
+        var p = en.filter(function (x) { return x.id === pid; })[0], key = pid + "|" + kind + "|" + day; if (!p) return;
+        gradeReqDlg(s, p, kind, day, cur, RQ[key], function (rec) { if (rec) RQ[key] = rec; else delete RQ[key]; if (JRN) SJDRAW(); drawTbl(); });
+      }
+      function rqPend(pid, kind, day) { var x = RQ[pid + "|" + kind + "|" + day]; return !!x && x.status === "new"; }
       gr.forEach(function (g) { G[g.student_id + "|" + g.kind + "|" + g.day] = +g.value; if (g.kind === "w") days[g.day] = 1; });
       EXTRA.forEach(function (d) { days[d] = 1; });
       if (JRN) {
@@ -1160,19 +1177,22 @@ function subjBody(s) {
           $("sjb").hidden = k !== "w" || !!lk || !en.length; msg($("sjm"), "");
           if ($("sjgl")) $("sjgl").hidden = isAdmin();
           var GL = !isAdmin();
+          function fxBtn(pid, day) { var pd = rqPend(pid, k, k === "w" ? day : "2000-01-01"); return '<button type="button" class="sj-fx' + (pd ? ' pd' : '') + '" data-fx="1">' + (pd ? '⏳ ' + e(t("grqPendS")) : '✎ ' + e(t("grqBtn"))) + '</button>'; }
           function chips(v) { return k !== "w" || lk || (GL && v != null) ? "" : '<div class="sj-q">' + [5, 6, 7, 8, 9, 10].map(function (n) { return '<button type="button" data-qv="' + n + '"' + (v != null && +v === n ? ' class="on"' : '') + '>' + n + '</button>'; }).join("") + '</div>'; }
           $("sjl").innerHTML = en.length ? en.map(function (p, i) {
             var c = valOf(p.id), nm = p.full_name || p.login;
             var gl = GL && c.v != null;
-            return '<li' + (gl ? ' class="lkd" title="' + e(t("glT")) + '"' : '') + '><span class="sj-n">' + (i + 1) + '</span><span class="sj-nm">' + e(nm) + '</span><input type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" maxlength="5" data-st="' + p.id + '" data-day="' + c.day + '" value="' + (c.v != null ? c.v : "") + '" aria-label="' + e(nm) + '"' + (lk || gl ? " disabled" : "") + '><i class="sj-s" aria-hidden="true"></i>' + chips(c.v) + '</li>';
+            return '<li' + (gl ? ' class="lkd" title="' + e(t("glT")) + '"' : '') + '><span class="sj-n">' + (i + 1) + '</span><span class="sj-nm">' + e(nm) + '</span><input type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" maxlength="5" data-st="' + p.id + '" data-day="' + c.day + '" value="' + (c.v != null ? c.v : "") + '" aria-label="' + e(nm) + '"' + (lk ? " disabled" : gl ? " readonly" : "") + '><i class="sj-s" aria-hidden="true"></i>' + (gl ? fxBtn(p.id, c.day) : '') + chips(c.v) + '</li>';
           }).join("") : '<li class="sub">' + e(t("empty")) + '</li>';
           var L0 = $("sjl");
-          L0.onkeydown = function (ev) { if (ev.key !== "Enter" || !ev.target.dataset.st) return; ev.preventDefault(); var all = [].slice.call(L0.querySelectorAll("input:not(:disabled)")), i = all.indexOf(ev.target); if (all[i + 1]) all[i + 1].focus(); else ev.target.blur(); };
-          function lockLi(li) { var inp = li.querySelector("input[data-st]"), q = li.querySelector(".sj-q"); if (inp) inp.disabled = true; if (q) q.remove(); li.classList.add("lkd"); li.title = t("glT"); }
+          L0.onkeydown = function (ev) { if (ev.key !== "Enter" || !ev.target.dataset.st) return; ev.preventDefault(); var all = [].slice.call(L0.querySelectorAll("input:not(:disabled):not([readonly])")), i = all.indexOf(ev.target); if (all[i + 1]) all[i + 1].focus(); else ev.target.blur(); };
+          function lockLi(li) { var inp = li.querySelector("input[data-st]"), q = li.querySelector(".sj-q"); if (inp) { inp.readOnly = true; if (!li.querySelector(".sj-fx")) inp.nextElementSibling.insertAdjacentHTML("afterend", fxBtn(inp.dataset.st, inp.dataset.day)); } if (q) q.remove(); li.classList.add("lkd"); li.title = t("glT"); }
           function markQ(li, v) { var q = li.querySelector(".sj-q"); if (q) [].forEach.call(q.children, function (b) { b.classList.toggle("on", v != null && +b.dataset.qv === v); }); }
           L0.onclick = function (ev) {
+            var fx = ev.target.closest ? ev.target.closest("li.lkd") : null;
+            if (fx && (ev.target.closest("[data-fx]") || ev.target.matches("input[readonly]"))) { var fi = fx.querySelector("input[data-st]"); return openReq(fi.dataset.st, SJK, SJK === "w" ? fi.dataset.day : "2000-01-01", fi.value); }
             var b = ev.target.closest ? ev.target.closest("[data-qv]") : null; if (!b) return;
-            var inp = b.closest("li").querySelector("input[data-st]"); if (!inp || inp.disabled) return;
+            var inp = b.closest("li").querySelector("input[data-st]"); if (!inp || inp.disabled || inp.readOnly) return;
             inp.value = b.dataset.qv; saveEl(inp);
           };
           // «Всем 10» и «Как на прошлой неделе» — только пустые клетки, одним запросом
@@ -1180,7 +1200,7 @@ function subjBody(s) {
             var b = ev.target.closest("button"); if (!b) return;
             var prev = !!b.dataset.qp, pw = weekNo(SJM) - 1, rows = [], els = [], empty = 0;
             [].forEach.call(L0.querySelectorAll("input[data-st]"), function (el) {
-              if (el.disabled || el.value.trim() !== "") return;
+              if (el.disabled || el.readOnly || el.value.trim() !== "") return;
               empty++;
               var v = prev ? wkPick(G, el.dataset.st, pw).v : 10; if (v == null) return;
               var day = el.dataset.day || SJM; rows.push({ subject_id: s.id, student_id: el.dataset.st, kind: "w", day: day, value: v }); els.push([el, v, day]);
@@ -1217,7 +1237,7 @@ function subjBody(s) {
       function cell(sid, kind, day, max) {
         var k = sid + "|" + kind + "|" + day, v = G[k], lk = isAdmin() ? null : opensOf(kind), gl = !isAdmin() && v != null;
         return '<td><input type="number" min="0" max="' + max + '" step="0.5" inputmode="decimal" data-g="' + k + '" value="' + (v != null ? v : "") + '"' +
-          (lk ? ' disabled class="lk" title="' + e(t("opensOn").replace("%", fdate(lk))) + '"' : gl ? ' disabled class="gl" title="' + e(t("glT")) + '"' : '') + '></td>';
+          (lk ? ' disabled class="lk" title="' + e(t("opensOn").replace("%", fdate(lk))) + '"' : gl ? ' readonly class="gl' + (rqPend(sid, kind, day) ? ' rqp' : '') + '" title="' + e(rqPend(sid, kind, day) ? t("grqPendS") + " ⏳" : t("glT")) + '"' : '') + '></td>';
       }
       function wks(h) { var r = []; for (var n = h === 2 ? 9 : 1; n <= (h === 2 ? 16 : 8); n++) r.push(n); return r; }
       function drawTbl() {
@@ -1246,6 +1266,7 @@ function subjBody(s) {
       $("bvp").onclick = function () { vedPrint(s, en, G); };
       if ($("sjved")) $("sjved").onclick = function () { vedPrint(s, en, G); };
       drawTbl();
+      $("gtbl").onclick = function (ev) { var el = ev.target; if (!el.classList || !el.classList.contains("gl") || !el.dataset.g) return; var a = el.dataset.g.split("|"); openReq(a[0], a[1], a[2], el.value); };
       $("gtbl").onchange = function (ev) {
         var el = ev.target, k = el.dataset && el.dataset.g; if (!k) return;
         var a = k.split("|"), raw = el.value.trim(), val = raw === "" ? null : +raw, max = a[1] === "w" ? 10 : 100;
@@ -1256,7 +1277,7 @@ function subjBody(s) {
         p.then(function (r) {
           if (r.error) { el.className = "er"; el.title = r.error.message; return; }
           el.className = "sv"; if (val == null) delete G[k]; else G[k] = val;
-          if (val != null && !isAdmin()) { el.disabled = true; el.className = "gl"; el.title = t("glT"); }
+          if (val != null && !isAdmin()) { el.readOnly = true; el.className = "gl"; el.title = t("glT"); }
           var td = document.querySelector('[data-tot="' + a[0] + '"]'), tm = document.querySelector('[data-mk="' + a[0] + '"]'), oo = { r1: G[a[0] + "|r1|2000-01-01"], r2: G[a[0] + "|r2|2000-01-01"], ex: G[a[0] + "|ex|2000-01-01"], rx: G[a[0] + "|rx|2000-01-01"] };
           if (td) td.textContent = total(oo);
           if (tm) tm.textContent = mark(oo);
@@ -2247,7 +2268,7 @@ function adminV() {
       '<div class="adm-t" data-tab="people">' + (SET.ok ? '' : '<div class="card cl-warn"><p>' + e(t("needSql")) + '</p></div>') +
       '<div class="card dlc"><h3>' + e(t("dlcT")) + '</h3><p class="sub">' + e(t("dlcS")) + '</p><button type="button" class="btn2" data-xl="1">' + e(t("dlcB")) + '</button><button type="button" class="btn2 b2" data-xp="1">' + e(t("dlcP")) + '</button>' +
       '<div class="cl-bar"><button class="cl-b" data-cr="1">' + e(t("credT")) + '</button><button class="cl-b" data-lc="1">' + e(t("lcT")) + '</button></div></div>' +
-      '<div class="card hs"><h3>' + e(t("hsT")) + '</h3><ol>' + t("hsS").map(function (x) { return '<li>' + e(x) + '</li>'; }).join("") + '</ol><p class="sub">' + e(t("hsN")) + '</p><button type="button" class="btn2 hs-b" data-ng="1">' + e(t("hsB")) + '</button></div>' +
+      '<div class="card hs"><h3>' + e(t("hsT")) + '</h3><ol>' + t("hsS").map(function (x) { return '<li>' + e(x) + '</li>'; }).join("") + '</ol><p class="sub">' + e(t("hsN")) + '</p><button type="button" class="btn2 hs-b" data-ng="1">' + e(t("hsB")) + '</button><button type="button" class="btn2 b2 hs-b" data-imp="1">' + e(t("impBtn")) + '</button></div>' +
       '<details class="card jall xm" style="margin-bottom:14px"><summary>' + e(t("moreAct")) + '</summary><div class="cl-bar" style="margin:10px 0 0"><button class="cl-b" data-nu="staff">' + e(t("addStaff")) + '</button><button class="cl-b" data-nu="student">' + e(t("addStud")) + '</button><button class="cl-b" data-ng="1">' + e(t("addGroup")) + '</button><button class="cl-b" data-np2="1">' + e(t("parAdd")) + '</button>' + (SCH() ? '<button class="cl-b" data-nt="1">' + e(t("tchBtn")) + '</button>' : '') + '</div></details>' +
       '<input class="cl-in" id="uq" placeholder="🔍 ' + e(t("findU")) + '" value="' + e(AQ) + '" style="max-width:420px">' +
       grpSection() +
@@ -2336,6 +2357,7 @@ function adminV() {
       var d = el.dataset, tr = el.closest("tr"), id = tr && tr.dataset.u, u = id && all.filter(function (x) { return x.id === id; })[0];
       if (d.nu) return userDlg(d.nu);
       if (d.ng) return groupAddDlg(all);
+      if (d.imp) return importDlg(all);
       if (d.lc) return lcardsDlg(all);
       if (d.nt) return teachersDlg(all);
       if (d.cr) return credsDlg(all);
@@ -3816,10 +3838,7 @@ ADM_TABS.splice(1, 0, ["req", "📨", "tabReq"]);
 ADM_EXTRA.push(function () { return '<div class="adm-t" data-tab="req" hidden><h2>📨 ' + e(t("tabReq")) + '</h2><div id="reqa"></div></div>'; });
 ADM_BIND.push(function (tb, all) {
   var btn = document.querySelector('#atabs [data-tab="req"]');
-  if (btn && !btn.dataset.cnt) {
-    btn.dataset.cnt = "1";
-    sb.from("mf_requests").select("id").eq("status", "new").then(function (r) { var n = (r.data || []).length; if (n) btn.insertAdjacentHTML("beforeend", ' <span class="tag" style="background:var(--bad)">' + n + '</span>'); });
-  }
+  if (btn && !btn.dataset.cnt) { btn.dataset.cnt = "1"; reqBadge(); }
   if (tb === "req") reqAdmin($("reqa"), all);
 });
 function reqAdmin(el, all) {
@@ -4022,6 +4041,613 @@ if (typeof baseRender === "function") window.render = function () {
   unlock();
   baseRender();
 };
+/* ---------- Word (.docx) и Excel (.xlsx) прямо в браузере, без библиотек ---------- */
+// zip-архив: таблица файлов в конце, сжатые файлы распаковывает сам браузер
+function unzip(ab) {
+  var u8 = new Uint8Array(ab), dv = new DataView(ab), i = u8.length - 22, F = {}, td = new TextDecoder();
+  while (i >= 0 && dv.getUint32(i, true) !== 0x06054b50) i--;
+  if (i < 0) throw new Error(t("zipBad"));
+  var n = dv.getUint16(i + 10, true), p = dv.getUint32(i + 16, true);
+  for (var k = 0; k < n && p + 46 <= u8.length && dv.getUint32(p, true) === 0x02014b50; k++) {
+    var nl = dv.getUint16(p + 28, true);
+    F[td.decode(u8.subarray(p + 46, p + 46 + nl)).replace(/\\/g, "/")] = { m: dv.getUint16(p + 10, true), s: dv.getUint32(p + 20, true), o: dv.getUint32(p + 42, true) };
+    p += 46 + nl + dv.getUint16(p + 30, true) + dv.getUint16(p + 32, true);
+  }
+  function bytes(nm) {
+    var f = F[nm]; if (!f) return Promise.resolve(null);
+    var st = f.o + 30 + dv.getUint16(f.o + 26, true) + dv.getUint16(f.o + 28, true), raw = u8.slice(st, st + f.s);
+    if (f.m === 0) return Promise.resolve(raw);
+    if (f.m !== 8 || typeof DecompressionStream === "undefined") return Promise.reject(new Error(t("zipOld")));
+    return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer().then(function (x) { return new Uint8Array(x); });
+  }
+  return { names: Object.keys(F), bytes: bytes, text: function (nm) { return bytes(nm).then(function (b) { return b ? td.decode(b) : null; }); } };
+}
+function xkids(el, ln) { var r = []; for (var c = el && el.firstChild; c; c = c.nextSibling) if (c.nodeType === 1 && (!ln || c.localName === ln)) r.push(c); return r; }
+function xkid(el, ln) { return xkids(el, ln)[0] || null; }
+function xat(el, ln) { if (!el || !el.attributes) return null; for (var i = 0; i < el.attributes.length; i++) if (el.attributes[i].localName === ln) return el.attributes[i].value; return null; }
+function xall(el, ln) { return el ? [].slice.call(el.getElementsByTagNameNS("*", ln)) : []; }
+function zpath(base, tg) {
+  if (!tg) return ""; if (tg.charAt(0) === "/") return tg.slice(1);
+  var out = base.split("/"); tg.split("/").forEach(function (x) { if (x === "..") out.pop(); else if (x && x !== ".") out.push(x); }); return out.join("/");
+}
+function b64url(bytes, type) { return new Promise(function (ok) { var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = function () { ok(null); }; r.readAsDataURL(new Blob([bytes], { type: type })); }); }
+var DOCX_CSS = 'body{margin:0;padding:16px 18px 32px;font:16px/1.55 Arial,"Segoe UI",sans-serif;color:#1d2433;background:#fff;overflow-wrap:break-word}' +
+  'h1,h2,h3,h4,h5,h6{line-height:1.25;margin:18px 0 8px}h1{font-size:24px}h2{font-size:20px}h3{font-size:18px}h4,h5,h6{font-size:16px}p{margin:0 0 8px}p.e{height:.35em;margin:0}' +
+  '.li{padding-left:1.7em;text-indent:-1.7em}.li .ln{display:inline-block;min-width:1.7em;text-indent:0}.tw{overflow-x:auto;margin:10px 0;-webkit-overflow-scrolling:touch}' +
+  'table{border-collapse:collapse;min-width:100%;font-size:14px}td{border:1px solid #c5ccd8;padding:6px 8px;vertical-align:top}td p{margin:0 0 4px}td.vm{border-top-color:transparent}' +
+  'img{max-width:100%;height:auto}.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.9em;margin:0 2px}.fr>span+span{border-top:1px solid currentColor}' +
+  '.mth{font-family:"Cambria Math","Times New Roman",serif}.nr{font-size:1.3em}.miss{color:#8a94a6;font-size:14px}a{color:#1554b8}mark{background:#fff3a3}';
+function docxHtml(ab, title) {
+  var z = unzip(ab);
+  return Promise.all(["word/document.xml", "word/_rels/document.xml.rels", "word/styles.xml", "word/numbering.xml"].map(z.text)).then(function (T) {
+    if (!T[0]) throw new Error(t("docBad"));
+    var P = new DOMParser(), X = function (s) { return s ? P.parseFromString(s, "application/xml") : null; };
+    var doc = X(T[0]), REL = {}, STY = {}, SNUM = {}, NUM = {}, IMG = {}, CNT = {};
+    if (T[1]) [].forEach.call(X(T[1]).getElementsByTagName("Relationship"), function (x) { REL[x.getAttribute("Id")] = { t: x.getAttribute("Target") || "", ext: x.getAttribute("TargetMode") === "External" }; });
+    // стили: название (заголовок?) и нумерация списка, если она задана в самом стиле («Список нумерованный»)
+    if (T[2]) xall(X(T[2]), "style").forEach(function (s) { var id = xat(s, "styleId"), sn = xkid(xkid(s, "pPr"), "numPr"); STY[id] = String(xat(xkid(s, "name"), "val") || "").toLowerCase(); if (sn) SNUM[id] = sn; });
+    if (T[3]) {
+      var nd = X(T[3]), AB = {};
+      xall(nd, "abstractNum").forEach(function (a) { var L = {}; xkids(a, "lvl").forEach(function (l) { L[xat(l, "ilvl")] = xat(xkid(l, "numFmt"), "val") || "decimal"; }); AB[xat(a, "abstractNumId")] = L; });
+      xall(nd, "num").forEach(function (n) { NUM[xat(n, "numId")] = AB[xat(xkid(n, "abstractNumId"), "val")] || {}; });
+    }
+    var ids = {};
+    xall(doc, "blip").forEach(function (b) { var id = xat(b, "embed"); if (id) ids[id] = 1; });
+    xall(doc, "imagedata").forEach(function (b) { var id = xat(b, "id"); if (id) ids[id] = 1; });
+    var MT = { png: "image/png", gif: "image/gif", jpg: "image/jpeg", jpeg: "image/jpeg", bmp: "image/bmp", webp: "image/webp" };
+    return Promise.all(Object.keys(ids).map(function (id) {
+      var r = REL[id]; if (!r || r.ext) return null;
+      var path = zpath("word", r.t), mt = MT[path.split(".").pop().toLowerCase()]; if (!mt) return null;
+      return z.bytes(path).then(function (b) { return b && b64url(b, mt); }).then(function (u) { if (u) IMG[id] = u; }, function () {});
+    })).then(function () {
+      function pics(el) {
+        var h = xall(el, "blip").map(function (b) { var u = IMG[xat(b, "embed")]; return u ? '<img src="' + u + '" alt="">' : ""; }).join("");
+        if (!h) h = xall(el, "imagedata").map(function (b) { var u = IMG[xat(b, "id")]; return u ? '<img src="' + u + '" alt="">' : ""; }).join("");
+        xall(el, "txbxContent").forEach(function (tb) { h += blocks(tb); });
+        return h || (el.localName === "object" ? '<span class="miss">[' + e(t("docFormula")) + ']</span>' : "");
+      }
+      function alt(c) { var ch = xkid(c, "Choice"), fb = xkid(c, "Fallback"), h = ch ? pics(ch) : ""; return h || (fb ? pics(fb) : ""); }
+      function run(r) {
+        var pr = xkid(r, "rPr"), h = "";
+        xkids(r).forEach(function (c) {
+          var ln = c.localName;
+          if (ln === "t") h += e(c.textContent);
+          else if (ln === "tab" || ln === "ptab") h += "&emsp;";
+          else if (ln === "br" || ln === "cr") h += "<br>";
+          else if (ln === "noBreakHyphen") h += "‑";
+          else if (ln === "drawing" || ln === "pict" || ln === "object") h += pics(c);
+          else if (ln === "AlternateContent") h += alt(c);
+          else if (ln === "oMath") h += '<span class="mth">' + omml(c) + '</span>';
+        });
+        if (!h || !pr) return h;
+        function on(nm) { var x = xkid(pr, nm); return !!x && !/^(0|false|none|off)$/i.test(xat(x, "val") || ""); }
+        var va = xat(xkid(pr, "vertAlign"), "val"), col = xat(xkid(pr, "color"), "val"), hl = xat(xkid(pr, "highlight"), "val");
+        if (va === "superscript") h = "<sup>" + h + "</sup>"; else if (va === "subscript") h = "<sub>" + h + "</sub>";
+        if (on("b")) h = "<b>" + h + "</b>";
+        if (on("i")) h = "<i>" + h + "</i>";
+        if (on("u")) h = "<u>" + h + "</u>";
+        if (on("strike") || on("dstrike")) h = "<s>" + h + "</s>";
+        if (hl && hl !== "none") h = "<mark>" + h + "</mark>";
+        if (col && /^[0-9a-f]{6}$/i.test(col) && !/^0{6}$/.test(col)) h = '<span style="color:#' + col + '">' + h + "</span>";
+        return h;
+      }
+      function runs(el) {
+        var h = "";
+        xkids(el).forEach(function (c) {
+          var ln = c.localName;
+          if (ln === "r") h += run(c);
+          else if (ln === "hyperlink") { var r = REL[xat(c, "id")], inner = runs(c); h += r && r.ext && /^(https?:|mailto:)/i.test(r.t) ? '<a href="' + e(r.t) + '" target="_blank" rel="noopener">' + inner + "</a>" : inner; }
+          else if (ln === "oMath" || ln === "oMathPara") h += '<span class="mth">' + omml(c) + "</span>";
+          else if (ln === "AlternateContent") h += alt(c);
+          else if (/^(pPr|del|moveFrom|proofErr|bookmarkStart|bookmarkEnd|commentRangeStart|commentRangeEnd|permStart|permEnd)$/.test(ln)) return;
+          else h += runs(c);
+        });
+        return h;
+      }
+      function omml(el) {
+        var h = "";
+        xkids(el).forEach(function (c) {
+          var ln = c.localName; function k(nm) { var x = xkid(c, nm); return x ? omml(x) : ""; }
+          if (ln === "r") h += e(xkids(c, "t").map(function (x) { return x.textContent; }).join(""));
+          else if (ln === "f") h += '<span class="fr"><span>' + k("num") + "</span><span>" + k("den") + "</span></span>";
+          else if (ln === "sSup") h += k("e") + "<sup>" + k("sup") + "</sup>";
+          else if (ln === "sSub") h += k("e") + "<sub>" + k("sub") + "</sub>";
+          else if (ln === "sSubSup") h += k("e") + "<sub>" + k("sub") + "</sub><sup>" + k("sup") + "</sup>";
+          else if (ln === "sPre") h += "<sub>" + k("sub") + "</sub><sup>" + k("sup") + "</sup>" + k("e");
+          else if (ln === "rad") { var dg = k("deg"); h += (dg ? "<sup>" + dg + "</sup>" : "") + "√(" + k("e") + ")"; }
+          else if (ln === "d") { var dp = xkid(c, "dPr"), bc = xat(xkid(dp, "begChr"), "val"), ec = xat(xkid(dp, "endChr"), "val"), sc = xat(xkid(dp, "sepChr"), "val"); h += e(bc == null ? "(" : bc) + xkids(c, "e").map(omml).join(e(sc == null ? "|" : sc)) + e(ec == null ? ")" : ec); }
+          else if (ln === "nary") { var ch = xat(xkid(xkid(c, "naryPr"), "chr"), "val"); h += '<span class="nr">' + e(ch == null ? "∫" : ch) + "</span><sub>" + k("sub") + "</sub><sup>" + k("sup") + "</sup>" + k("e"); }
+          else if (ln === "limLow") h += k("e") + "<sub>" + k("lim") + "</sub>";
+          else if (ln === "limUpp") h += k("e") + "<sup>" + k("lim") + "</sup>";
+          else if (ln === "func") h += k("fName") + " " + k("e");
+          else if (ln === "bar" || ln === "acc") h += '<span style="text-decoration:overline">' + k("e") + "</span>";
+          else if (ln === "m") h += "[" + xkids(c, "mr").map(function (r) { return xkids(r, "e").map(omml).join(", "); }).join("; ") + "]";
+          else if (!/Pr$/.test(ln)) h += omml(c);
+        });
+        return h;
+      }
+      function roman(n) { var r = ""; [[1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]].forEach(function (x) { while (n >= x[0]) { r += x[1]; n -= x[0]; } }); return r; }
+      function para(p) {
+        var pr = xkid(p, "pPr"), sid = xat(xkid(pr, "pStyle"), "val"), sn = STY[sid] || String(sid || "").toLowerCase(), m = /heading\s*(\d)|заголовок\s*(\d)/.exec(sn);
+        var tag = sn === "title" ? "h1" : sn === "subtitle" ? "h2" : m ? "h" + Math.min(+(m[1] || m[2]) + 1, 6) : "p";
+        var jc = xat(xkid(pr, "jc"), "val"), al = jc === "center" ? "text-align:center" : jc === "right" || jc === "end" ? "text-align:right" : jc === "both" || jc === "distribute" ? "text-align:justify" : "";
+        var ind = xkid(pr, "ind"), left = ind ? +(xat(ind, "left") || xat(ind, "start") || 0) || 0 : 0, body = runs(p), np = xkid(pr, "numPr"), snp = SNUM[sid];
+        var nid = xat(xkid(np, "numId"), "val") || xat(xkid(snp, "numId"), "val");
+        if (nid && nid !== "0" && body) {
+          var lv = +(xat(xkid(np, "ilvl"), "val") || xat(xkid(snp, "ilvl"), "val") || 0), fmt = (NUM[nid] || {})[lv] || "bullet", c = CNT[nid] = CNT[nid] || [];
+          c[lv] = (c[lv] || 0) + 1; c.length = lv + 1;
+          var pre = fmt === "bullet" ? "•" : fmt === "none" ? "" : fmt === "lowerLetter" ? String.fromCharCode(96 + (c[lv] - 1) % 26 + 1) + ")" : fmt === "upperLetter" ? String.fromCharCode(64 + (c[lv] - 1) % 26 + 1) + "." :
+            fmt === "lowerRoman" ? roman(c[lv]).toLowerCase() + "." : fmt === "upperRoman" ? roman(c[lv]) + "." : c.map(function (x) { return x || 1; }).join(".") + ".";
+          return '<p class="li" style="margin-left:' + Math.min(Math.max(left / 15 - 24, lv * 18), 100).toFixed(0) + "px" + (al ? ";" + al : "") + '"><span class="ln">' + e(pre) + "</span>" + body + "</p>";
+        }
+        if (!body) return tag === "p" ? '<p class="e"></p>' : "";
+        var st = (al ? al + ";" : "") + (left > 0 && tag === "p" ? "margin-left:" + Math.min(left / 15, 100).toFixed(0) + "px" : "");
+        return "<" + tag + (st ? ' style="' + st + '"' : "") + ">" + body + "</" + tag + ">";
+      }
+      function table(tb) {
+        return '<div class="tw"><table>' + xkids(tb, "tr").map(function (tr) {
+          return "<tr>" + xkids(tr, "tc").map(function (tc) {
+            var pr = xkid(tc, "tcPr"), span = +(xat(xkid(pr, "gridSpan"), "val") || 1), vm = xkid(pr, "vMerge"), cont = !!vm && xat(vm, "val") !== "restart";
+            return "<td" + (span > 1 ? ' colspan="' + span + '"' : "") + (cont ? ' class="vm"' : "") + ">" + (cont ? "" : blocks(tc)) + "</td>";
+          }).join("") + "</tr>";
+        }).join("") + "</table></div>";
+      }
+      function blocks(el) {
+        var h = "";
+        xkids(el).forEach(function (c) {
+          var ln = c.localName;
+          if (ln === "p") h += para(c);
+          else if (ln === "tbl") h += table(c);
+          else if (ln === "sdt") h += blocks(xkid(c, "sdtContent") || c);
+          else if (ln === "sdtContent" || ln === "customXml" || ln === "ins") h += blocks(c);
+          else if (ln === "AlternateContent") h += blocks(xkid(c, "Choice") || xkid(c, "Fallback") || c);
+        });
+        return h;
+      }
+      var html = blocks(xkid(doc.documentElement, "body") || doc.documentElement);
+      return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + e(title || "") + "</title><style>" + DOCX_CSS + "</style></head><body>" + (html || '<p class="miss">' + e(t("docEmpty")) + "</p>") + "</body></html>";
+    });
+  });
+}
+function colIdx(ref) { var m = /^([A-Z]+)/i.exec(ref || ""), n = 0; if (!m) return 0; m[1].toUpperCase().split("").forEach(function (ch) { n = n * 26 + ch.charCodeAt(0) - 64; }); return n - 1; }
+// все листы книги: [{ name, rows: [[текст ячеек]] }]
+function xlsxSheets(ab) {
+  var z = unzip(ab);
+  return Promise.all(["xl/workbook.xml", "xl/_rels/workbook.xml.rels", "xl/sharedStrings.xml"].map(z.text)).then(function (T) {
+    if (!T[0]) throw new Error(t("xlBad"));
+    var P = new DOMParser(), REL = {}, SS = [];
+    if (T[1]) [].forEach.call(P.parseFromString(T[1], "application/xml").getElementsByTagName("Relationship"), function (x) { REL[x.getAttribute("Id")] = x.getAttribute("Target"); });
+    if (T[2]) xall(P.parseFromString(T[2], "application/xml"), "si").forEach(function (si) { SS.push(xall(si, "t").filter(function (x) { return x.parentNode.localName !== "rPh"; }).map(function (x) { return x.textContent; }).join("")); });
+    var sheets = xall(P.parseFromString(T[0], "application/xml"), "sheet").map(function (s) { return { name: s.getAttribute("name") || "", path: zpath("xl", REL[xat(s, "id")]) }; });
+    return Promise.all(sheets.map(function (s) {
+      return z.text(s.path).then(function (x) {
+        var rows = [];
+        if (x) xall(P.parseFromString(x, "application/xml"), "row").forEach(function (r) {
+          var ri = (+r.getAttribute("r") || rows.length + 1) - 1, row = [];
+          xkids(r, "c").forEach(function (c, j) {
+            var ref = c.getAttribute("r"), ci = ref ? colIdx(ref) : j, tp = c.getAttribute("t"), v = xkid(c, "v"), val;
+            if (tp === "s") val = SS[+(v && v.textContent)];
+            else if (tp === "inlineStr") val = xall(c, "t").map(function (y) { return y.textContent; }).join("");
+            else val = v ? v.textContent : "";
+            row[ci] = val == null ? "" : String(val);
+          });
+          for (var q = 0; q < row.length; q++) if (row[q] == null) row[q] = "";
+          rows[ri] = row;
+        });
+        for (var i = 0; i < rows.length; i++) if (!rows[i]) rows[i] = [];
+        return { name: s.name, rows: rows };
+      });
+    }));
+  });
+}
+
+/* ---------- заявки на исправление балла ---------- */
+function fmtN(v) { return v == null || v === "" ? "—" : String(+v); }
+function kindLabel(k, day) { return k === "w" ? t("sjK").w + " " + weekNo(day) + " (" + fdate(day) + ")" : (t("sjK")[k] || k); }
+// окно преподавателя: правильный балл и причина → заявка администратору
+function gradeReqDlg(s, p, kind, day, cur, prev, done) {
+  var max = kind === "w" ? 10 : 100, pend = prev && prev.status === "new";
+  var box = modal('<div id="grd"></div>', 460), c = box.querySelector("#grd");
+  c.innerHTML = '<h3>✏️ ' + e(t("grqT")) + '</h3><p><b>' + e(p.full_name || p.login) + '</b><br><span class="sub">' + e(s.name + (s.grp ? " · " + s.grp : "")) + " · " + e(kindLabel(kind, day)) + '</span></p>' +
+    '<p>' + e(t("grqCur")) + ': <b class="grq-c">' + e(fmtN(cur)) + '</b></p>' +
+    (pend ? '<p class="cl-note">⏳ ' + e(t("grqWait").replace("%1", ftime(prev.created_at)).replace("%2", prev.new_value == null ? t("graDel") : fmtN(prev.new_value))) + '</p><p class="sub">' + e(t("graWhy")) + ": " + e(prev.reason) + '</p>' +
+        '<div class="cl-act"><button type="button" class="cl-b dng" id="grqc">' + e(t("grqCancel")) + '</button><button type="button" class="cl-b" data-x="1">' + e(t("close")) + '</button></div>'
+      : (prev ? '<p class="cl-note">' + e((prev.status === "ok" ? "✅ " + t("grqWasOk") : "❌ " + t("grqWasNo")) + (prev.answer ? ": " + prev.answer : "")) + '</p>' : '') +
+        '<label>' + e(t("grqNew").replace("%", max)) + '<input class="cl-in" id="grqv" type="text" inputmode="decimal" maxlength="5" autocomplete="off"></label><p class="cl-note">' + e(t("grqEmpty")) + '</p>' +
+        '<label>' + e(t("grqWhy")) + '<textarea class="cl-in" id="grqr" maxlength="500" style="min-height:90px" placeholder="' + e(t("grqWhyPh")) + '"></textarea></label>' +
+        '<div class="cl-act"><button type="button" class="btn2" style="margin:0" id="grqs">' + e(t("grqSend")) + '</button><button type="button" class="cl-b" data-x="1">' + e(t("close")) + '</button></div>') +
+    '<p class="cl-msg" id="grqm"></p>';
+  if ($("grqv")) $("grqv").focus();
+  if ($("grqs")) $("grqs").onclick = function () {
+    var raw = $("grqv").value.trim().replace(",", "."), v = raw === "" ? null : +raw, why = $("grqr").value.trim(), m = $("grqm"), btn = this;
+    if (v != null && (isNaN(v) || v < 0 || v > max)) return msg(m, t("sjRange").replace("%", max), true);
+    if (v != null && v === +cur) return msg(m, t("grqSame"), true);
+    if (!why) { $("grqr").focus(); return msg(m, t("grqNeedWhy"), true); }
+    if (v == null && !confirm(t("grqDelQ"))) return;
+    btn.disabled = true; msg(m, t("loading"));
+    sb.from("mf_grade_req").insert({ subject_id: s.id, student_id: p.id, kind: kind, day: day, new_value: v, reason: why }).select().then(function (r) {
+      if (r.error) { btn.disabled = false; return msg(m, needSql(r.error) ? t("needSql14") : errText(r.error), true); }
+      done((r.data || [])[0] || { subject_id: s.id, student_id: p.id, kind: kind, day: day, new_value: v, reason: why, status: "new", created_at: new Date().toISOString() });
+      c.innerHTML = '<h3>✓ ' + e(t("grqSent")) + '</h3><p>' + e(t("grqSentS")) + '</p><div class="cl-act"><button type="button" class="btn2" style="margin:0" data-x="1">' + e(t("close")) + '</button></div>';
+    }, function (err) { btn.disabled = false; msg(m, errText(err), true); });
+  };
+  if ($("grqc")) $("grqc").onclick = function () {
+    if (!confirm(t("grqCancelQ"))) return;
+    sb.from("mf_grade_req").delete().eq("id", prev.id).then(function (r) { if (r.error) return msg($("grqm"), errText(r.error), true); done(null); box.remove(); });
+  };
+}
+// администратор: новые заявки — «Исправить» или «Отклонить»
+var GRA_ALL = false;
+function graAdmin(el, all, ss) {
+  var P = {}, SB = {}; all.forEach(function (u) { P[u.id] = u; }); ss.forEach(function (s) { SB[s.id] = s; });
+  var q = sb.from("mf_grade_req").select("*").order("id", { ascending: false }).limit(200);
+  if (!GRA_ALL) q = q.eq("status", "new");
+  q.then(function (r) {
+    if (r.error) { el.innerHTML = '<p class="sub">' + e(needSql(r.error) ? t("needSql14") : errText(r.error)) + '</p>'; return; }
+    var R = r.data || [], ST = t("graSt");
+    el.innerHTML = '<p class="sub">' + e(t("graHint")) + '</p><div class="cl-act" style="margin:0 0 10px"><button type="button" class="cl-b' + (GRA_ALL ? '' : ' pri') + '" data-f="0">' + e(t("rqNewOnly")) + '</button><button type="button" class="cl-b' + (GRA_ALL ? ' pri' : '') + '" data-f="1">' + e(t("rqAllL")) + '</button></div><p class="cl-msg" id="mgra"></p>' +
+      (R.length ? R.map(function (x) {
+        var s = SB[x.subject_id], st = P[x.student_id], tc = P[x.requested_by];
+        return '<div class="card grq" data-q="' + x.id + '"><p class="grq-h"><b>' + e(st ? st.full_name || st.login : "?") + '</b> <span class="tag grq-' + e(x.status) + '">' + e(ST[x.status] || x.status) + '</span></p>' +
+          '<p class="sub">' + e(s ? s.name + (s.grp ? " · " + s.grp : "") : "—") + " · " + e(kindLabel(x.kind, x.day)) + '</p>' +
+          '<p class="grq-v"><s>' + e(fmtN(x.old_value)) + '</s><span aria-hidden="true">→</span><b>' + e(x.new_value == null ? t("graDel") : fmtN(x.new_value)) + '</b></p>' +
+          '<p>' + e(t("graWhy")) + ": " + e(x.reason) + '</p><p class="sub">' + e(t("graFrom")) + " " + e(tc ? tc.full_name || tc.login : "—") + " · " + e(ftime(x.created_at)) + '</p>' +
+          (x.answer ? '<p class="cl-note">↳ ' + e(x.answer) + '</p>' : '') +
+          (x.status === "new" ? '<div class="cl-act"><button type="button" class="cl-b pri" data-ok="1">✓ ' + e(t("graOk")) + '</button><button type="button" class="cl-b dng" data-no="1">✕ ' + e(t("graNo")) + '</button></div>' : '') + '</div>';
+      }).join("") : '<p class="sub">' + e(GRA_ALL ? t("empty") : t("graEmpty")) + '</p>');
+    el.onclick = function (ev) {
+      var b = ev.target.closest ? ev.target.closest("button") : null; if (!b) return;
+      if (b.dataset.f != null) { GRA_ALL = b.dataset.f === "1"; return graAdmin(el, all, ss); }
+      var card = b.closest("[data-q]"); if (!card || b.disabled) return;
+      var ok = !!b.dataset.ok, why = null;
+      if (!ok) { why = prompt(t("graNoQ"), ""); if (why == null) return; }
+      [].forEach.call(card.querySelectorAll("button"), function (x) { x.disabled = true; });
+      rpc("mf_grade_req_answer", { p_id: +card.dataset.q, p_ok: ok, p_answer: why }).then(function () {
+        graAdmin(el, all, ss); setTimeout(function () { msg($("mgra"), ok ? t("graDone") : t("graRej")); }, 50); reqBadge();
+      }, function (err) { [].forEach.call(card.querySelectorAll("button"), function (x) { x.disabled = false; }); msg($("mgra"), errText(err), true); });
+    };
+  });
+}
+// красная цифра на вкладке «Заявки»: справки, пароли и исправления баллов вместе
+function reqBadge() {
+  var btn = document.querySelector('#atabs [data-tab="req"]'); if (!btn) return;
+  Promise.all([sb.from("mf_requests").select("id").eq("status", "new"), sb.from("mf_grade_req").select("id").eq("status", "new")].map(function (p) { return p.then(function (r) { return r; }, function () { return {}; }); })).then(function (rs) {
+    var n = ((rs[0].data || []).length) + ((rs[1].data || []).length), tg = btn.querySelector(".tag");
+    if (tg) tg.remove();
+    if (n) btn.insertAdjacentHTML("beforeend", ' <span class="tag" style="background:var(--bad)">' + n + '</span>');
+  });
+}
+// вкладку «Заявки» показываем первой строкой нашим разделом
+function admMoveFirst(id, tab) {
+  var w = $(id); if (!w || w.dataset.mv) return w; w.dataset.mv = "1";
+  var first = document.querySelector('.adm-t[data-tab="' + tab + '"]'); if (first && first !== w) first.parentNode.insertBefore(w, first);
+  return w;
+}
+ADM_EXTRA.push(function () { return '<div class="adm-t" data-tab="req" hidden id="gra-w"><h2>✏️ ' + e(t("graT")) + '</h2><div id="gra"></div></div>'; });
+ADM_BIND.push(function (tb, all, ss) {
+  var w = admMoveFirst("gra-w", "req"); if (!w) return;
+  if (!w.dataset.bg) { w.dataset.bg = "1"; setTimeout(reqBadge, 0); }
+  if (tb === "req") graAdmin($("gra"), all, ss);
+});
+
+/* ---------- силлабусы и КТМ: кто загрузил, кому напомнить ---------- */
+var CFA_ALL = false;
+ADM_EXTRA.push(function () { return '<div class="adm-t" data-tab="study" hidden id="cfa-w"><h2>📎 ' + e(t("cfaT")) + '</h2><div id="cfa"><p class="sub">' + e(t("loading")) + '</p></div></div>'; });
+ADM_BIND.push(function (tb, all, ss) {
+  var w = admMoveFirst("cfa-w", "study"); if (!w) return;
+  if (tb === "study" && !w.dataset.done) { w.dataset.done = "1"; cfAdmin($("cfa"), all, ss); }
+});
+function cfAdmin(el, all, ss) {
+  var P = {}; all.forEach(function (u) { P[u.id] = u; });
+  var act = ss.filter(function (s) { return !s.archived; });
+  Promise.all([
+    allRows(function () { return sb.from("mf_files").select("subject_id, kind").in("kind", ["syl", "ktm"]).order("id"); }),
+    sb.from("mf_settings").select("value").eq("key", "cf_remind").then(function (r) { return r; }, function () { return {}; })
+  ]).then(function (rs) {
+    if (rs[0].error) { el.innerHTML = '<p class="sub">' + e(needSql(rs[0].error) ? t("needSql11") : errText(rs[0].error)) + '</p>'; return; }
+    var H = {}, REM = ((rs[1].data || [])[0] || {}).value || {};
+    (rs[0].data || []).forEach(function (f) { (H[f.subject_id] = H[f.subject_id] || {})[f.kind] = 1; });
+    function tids(s) { var a = (s.teacher_ids || []).slice(); if (s.teacher_id && a.indexOf(s.teacher_id) < 0) a.push(s.teacher_id); return a.filter(function (id) { return P[id] && !P[id].blocked; }); }
+    function miss(s) { var h = H[s.id] || {}; return !h.syl || !h.ktm; }
+    var nS = act.filter(function (s) { return (H[s.id] || {}).syl; }).length, nK = act.filter(function (s) { return (H[s.id] || {}).ktm; }).length;
+    var todo = act.filter(miss), canR = todo.filter(function (s) { return tids(s).length; });
+    var list = (CFA_ALL ? act : todo).slice().sort(function (a, b) { return (a.grp || "").localeCompare(b.grp || "", "ru", { numeric: true }) || a.name.localeCompare(b.name, "ru"); });
+    el.innerHTML = '<p class="sub">' + e(t("cfaSum").replace("%1", nS).replace("%2", nK).replace(/%3/g, act.length)) + '</p>' +
+      '<div class="cl-act" style="margin:0 0 10px"><button type="button" class="cl-b' + (CFA_ALL ? '' : ' pri') + '" data-f="0">' + e(t("cfaMiss")) + ' · ' + todo.length + '</button><button type="button" class="cl-b' + (CFA_ALL ? ' pri' : '') + '" data-f="1">' + e(t("cfaAll")) + ' · ' + act.length + '</button></div>' +
+      (canR.length ? '<button type="button" class="btn2" data-ra="1" style="margin:0 0 6px">🔔 ' + e(t("cfaRemAll").replace("%", canR.length)) + '</button>' : '') + '<p class="cl-msg" id="mcfa"></p>' +
+      (list.length ? '<div class="jt"><table class="cfa"><tr><th class="nm">' + e(t("subject")) + '</th><th>' + e(t("teacher")) + '</th><th>' + e(t("cfSyl")) + '</th><th>' + e(t("cfKtm")) + '</th><th></th></tr>' +
+        list.map(function (s) {
+          var h = H[s.id] || {}, ids = tids(s), r = REM[s.id];
+          var who = ids.length ? ids.map(function (id) { return P[id].full_name || P[id].login; }).join(", ") : e((s.teachers || []).join(", ") || "—") + ' <span class="sub">(' + e(t("cfaNoAcc")) + ')</span>';
+          return '<tr data-s="' + s.id + '"><td class="nm l"><b>' + e(s.name) + '</b>' + (s.grp ? '<br><span class="sub">' + e(s.grp) + '</span>' : '') + '</td><td class="l">' + (ids.length ? e(who) : who) + '</td>' +
+            '<td class="' + (h.syl ? 'cfa-y">✓' : 'cfa-n">—') + '</td><td class="' + (h.ktm ? 'cfa-y">✓' : 'cfa-n">—') + '</td>' +
+            '<td style="white-space:nowrap">' + (miss(s) && ids.length ? '<button type="button" class="cl-b" data-rm="1">🔔 ' + e(t("cfaRem")) + '</button>' : '') + (r ? '<br><span class="sub">' + e(t("cfaWas").replace("%", fdate(String(r).slice(0, 10)))) + '</span>' : '') + '</td></tr>';
+        }).join("") + '</table></div>' : '<p class="sub">✓ ' + e(t("cfaNone")) + '</p>');
+    el.onclick = function (ev) {
+      var b = ev.target.closest ? ev.target.closest("button") : null; if (!b || b.disabled) return;
+      if (b.dataset.f != null) { CFA_ALL = b.dataset.f === "1"; return cfAdmin(el, all, ss); }
+      var ids = b.dataset.ra ? canR.map(function (s) { return s.id; }) : b.dataset.rm ? [+b.closest("tr").dataset.s] : null;
+      if (!ids || !ids.length) return;
+      b.disabled = true; msg($("mcfa"), t("loading"));
+      rpc("mf_remind_files", { p_subjects: ids }).then(function (r) {
+        var d = r.data || {};
+        cfAdmin(el, all, ss);
+        setTimeout(function () { msg($("mcfa"), t("cfaSent").replace("%", d.sent || 0) + " " + t("cfaHome")); }, 60);
+      }, function (err) { b.disabled = false; msg($("mcfa"), needSql(err) ? t("needSql14") : errText(err), true); });
+    };
+  });
+}
+// на главной у преподавателя: каким его предметам не хватает силлабуса или КТМ
+var CF_SCROLL = false;
+function filesCard(el) {
+  if (!el || !ME || ME.role === "student" || isParent()) return;
+  subjCache().then(function (all) {
+    var my = (all || []).filter(function (s) { return !s.archived && mySubj(s); }); if (!my.length) return;
+    return sb.from("mf_files").select("subject_id, kind").in("subject_id", my.map(function (s) { return s.id; })).in("kind", ["syl", "ktm"]).then(function (r) {
+      if (r.error || !$("hm-cf")) return;
+      var H = {}; (r.data || []).forEach(function (f) { (H[f.subject_id] = H[f.subject_id] || {})[f.kind] = 1; });
+      var todo = my.filter(function (s) { var h = H[s.id] || {}; return !h.syl || !h.ktm; });
+      if (!todo.length) { el.innerHTML = ""; return; }
+      el.innerHTML = '<section class="rem card"><h3>📎 ' + e(t("cfmT")) + '</h3><p class="sub">' + e(t("cfmS")) + '</p>' +
+        todo.map(function (s) { var h = H[s.id] || {}, w = [!h.syl ? t("cfSyl").toLowerCase() : "", !h.ktm ? t("cfKtm") : ""].filter(Boolean).join(", "); return '<button type="button" class="rem-i" data-cs="' + s.id + '"><span>' + e(s.name) + (s.grp ? ' · ' + e(s.grp) : '') + '</span><b class="cfm-w">' + e(t("cfmNo")) + ' ' + e(w) + '</b></button>'; }).join("") + '</section>';
+      el.onclick = function (ev) { var b = ev.target.closest("[data-cs]"); if (!b) return; SUBJ = +b.dataset.cs; CF_SCROLL = true; location.hash = "journal"; };
+    });
+  }).catch(function () {});
+}
+// на главной у администратора: заявки на исправление баллов ждут решения
+function actCard(el) {
+  if (!el || !isAdmin()) return;
+  sb.from("mf_grade_req").select("id").eq("status", "new").then(function (r) {
+    var n = (r.data || []).length; if (r.error || !n || !$("hm-act")) { el.innerHTML = ""; return; }
+    el.innerHTML = '<section class="rem card"><h3>✏️ ' + e(t("graT")) + '</h3><p class="sub">' + e(t("graHome")) + '</p><button type="button" class="rem-i" data-gq="1"><span>' + e(t("graWait")) + '</span><b>' + n + '</b></button></section>';
+    el.onclick = function (ev) { if (ev.target.closest("[data-gq]")) { ADMTAB = "req"; location.hash = "admin"; } };
+  }, function () {});
+}
+
+/* ---------- студенты из файла Excel: группы, логины, пароли ---------- */
+function impGuess(sheets) {
+  var OUT = [];
+  sheets.forEach(function (sh) {
+    var R = sh.rows || [], hi = -1, cF = -1, cG = -1, cS = -1, top = "";
+    for (var i = 0; i < Math.min(R.length, 15); i++) {
+      var f = -1, g = -1, s = -1;
+      (R[i] || []).forEach(function (c, j) {
+        var x = String(c || "").toLowerCase().replace(/\s+/g, " ").trim();
+        if (f < 0 && /ф\.?\s?и\.?\s?о|фамилия|ному насаб|^насаб|^студент|^донишҷӯ|full ?name|^name$|^имя/.test(x)) f = j;
+        else if (g < 0 && /^групп|^гурӯҳ|^group/.test(x)) g = j;
+        else if (s < 0 && /специальн|ихтисос/.test(x)) s = j;
+        var m = /(?:групп[аы]?|гурӯҳи?|group)\s*[:№#]?\s*([0-9][0-9а-яӣӯa-z\-]{0,8})/i.exec(String(c || ""));
+        if (m && !top) top = m[1];
+      });
+      if (f > -1) { hi = i; cF = f; cG = g; cS = s; break; }
+    }
+    if (hi < 0) {
+      // без заголовка: ФИО — столбец, где чаще всего 2–4 слова из букв; группа — где повторяются коды вроде «403а»
+      var sc = {}, gs = {}, gv = {};
+      R.slice(0, 80).forEach(function (r) {
+        (r || []).forEach(function (c, j) {
+          var x = String(c || "").trim();
+          if (/^[^\d\s,;:]{2,}(\s+[^\d\s,;:]{1,}){1,3}$/.test(x)) sc[j] = (sc[j] || 0) + 1;
+          if (/^\d{3}\s*[а-яӣӯa-z]{0,2}$/i.test(x)) { gs[j] = (gs[j] || 0) + 1; (gv[j] = gv[j] || {})[x] = 1; }
+        });
+      });
+      cF = +Object.keys(sc).sort(function (a, b) { return sc[b] - sc[a]; })[0];
+      if (isNaN(cF)) return;
+      var gk = Object.keys(gs).filter(function (j) { return +j !== cF && Object.keys(gv[j]).length * 2 <= gs[j]; }).sort(function (a, b) { return gs[b] - gs[a]; })[0];
+      cG = gk == null ? -1 : +gk;
+    }
+    var sheetGrp = /^(лист|sheet|варақ)\s*\d*$/i.test(sh.name.trim()) || !/\d/.test(sh.name) ? "" : sh.name.trim();
+    R.slice(hi + 1).forEach(function (r) {
+      var fio = String(r[cF] || "").replace(/^[\s\d.)\-–—№]+/, "").replace(/\s+/g, " ").trim();
+      if (!fio || fio.split(" ").length < 2 || /\d/.test(fio) || fio.length > 120) return;
+      if (/^(ф\.?\s?и\.?\s?о|фамилия|ному насаб|итого|ҳамагӣ)/i.test(fio)) return;
+      var grp = String((cG > -1 ? r[cG] : "") || top || sheetGrp || "").replace(/\s+/g, " ").trim().slice(0, 40);
+      OUT.push({ fio: fio, grp: grp, spec: cS > -1 ? String(r[cS] || "").trim() : "" });
+    });
+  });
+  return OUT;
+}
+function importDlg(existing) {
+  var box = modal('<div id="imp"></div>', 640), c = box.querySelector("#imp"), ROWS = [], busy = false, FILE = "", G = {};
+  var used = {}, have = {};
+  existing.forEach(function (u) { if (u.login) used[String(u.login).toLowerCase()] = 1; if (u.role === "student" && !u.blocked) have[nkey(u.full_name)] = u; });
+  box.addEventListener("click", function (ev) { if (busy) ev.stopImmediatePropagation(); }, true);
+  function step1(err) {
+    c.innerHTML = '<h3>📥 ' + e(t("impT")) + '</h3><p class="cl-note">' + e(t("impHint")) + '</p>' +
+      '<label class="btn2 imp-f" style="margin:0">' + e(t("impPick")) + '<input type="file" id="impf" accept=".xlsx,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden></label>' +
+      '<details class="imp-p"><summary>' + e(t("impPaste")) + '</summary><textarea class="cl-in" id="impt" style="min-height:140px" placeholder="' + e(t("impPastePh")) + '"></textarea><button type="button" class="cl-b pri" id="impg">' + e(t("prep")) + '</button></details>' +
+      '<p class="cl-msg' + (err ? ' bad' : '') + '" id="impm">' + e(err || "") + '</p><div class="cl-act"><button type="button" class="cl-b" data-x="1">' + e(t("close")) + '</button></div>';
+    $("impf").onchange = function () {
+      var f = this.files && this.files[0]; if (!f) return;
+      FILE = f.name; msg($("impm"), t("loading"));
+      var ext = (f.name.split(".").pop() || "").toLowerCase();
+      if (ext === "xls") return step1(t("impXls"));
+      (ext === "xlsx" ? f.arrayBuffer().then(xlsxSheets) : f.text().then(function (tx) { return [{ name: f.name.replace(/\.\w+$/, ""), rows: parseTsvCsv(tx) }]; }))
+        .then(function (sh) { prepare(impGuess(sh)); }, function (er) { step1(errText(er)); });
+    };
+    $("impg").onclick = function () { FILE = t("impPasted"); prepare(impGuess([{ name: "", rows: parseTsvCsv($("impt").value) }])); };
+  }
+  function parseTsvCsv(tx) { return /\t/.test(tx) ? tx.split(/\r?\n/).map(function (l) { return l.split("\t"); }) : parseCsv(tx); }
+  function prepare(list) {
+    if (!list.length) return step1(t("impNone"));
+    var u2 = Object.assign({}, used), seen = {};
+    ROWS = list.filter(function (x) { var k = nkey(x.fio) + "|" + x.grp; if (seen[k]) return false; seen[k] = 1; return true; }).map(function (x) {
+      var old = have[nkey(x.fio)], sg = x.grp && schedGroup(x.grp);
+      return { fio: x.fio.slice(0, 120), grp: x.grp, spec: x.spec || (sg ? specFor(sg.spec) : "") || "", old: old || null, login: old ? old.login : makeLogin(x.fio, u2), pw: old ? "" : genPw(8), st: old ? "old" : "" };
+    });
+    draw();
+  }
+  function groups() {
+    var g = {}; ROWS.forEach(function (r) { var k = r.grp || ""; var o = g[k] || (g[k] = { n: 0, nw: 0, ok: 0 }); o.n++; if (!r.old) o.nw++; if (r.st === "ok") o.ok++; }); return g;
+  }
+  function draw(fin) {
+    var GR = groups(), keys = Object.keys(GR).sort(function (a, b) { return a.localeCompare(b, "ru", { numeric: true }); }), nw = ROWS.filter(function (r) { return !r.old; }), noG = GR[""] ? GR[""].nw : 0;
+    var okN = ROWS.filter(function (r) { return r.st === "ok"; }).length, bad = ROWS.filter(function (r) { return r.st && r.st !== "ok" && r.st !== "old"; });
+    c.innerHTML = '<h3>📥 ' + e(t("impT")) + '</h3><p class="sub">' + e(FILE) + ' · ' + e(t("impFound").replace("%1", ROWS.length).replace("%2", keys.filter(Boolean).length)) + '</p>' +
+      '<div class="jt"><table class="imp-g"><tr><th class="nm">' + e(t("grp")) + '</th><th>' + e(t("impNew")) + '</th><th>' + e(t("impOld")) + '</th>' + (fin ? '<th>' + e(t("impMade")) + '</th>' : '<th>' + e(t("impSch")) + '</th>') + '</tr>' +
+      keys.map(function (k) { var o = GR[k], sg = k && schedGroup(k); return '<tr><td class="nm l"><b>' + (k ? e(k) : '<span class="bad">' + e(t("impNoGrp")) + '</span>') + '</b></td><td>' + o.nw + '</td><td>' + (o.n - o.nw) + '</td><td>' + (fin ? o.ok : (sg ? '✓ ' + groupSubjects(sg.id).length : '<span class="sub">' + e(t("impNoSch")) + '</span>')) + '</td></tr>'; }).join("") + '</table></div>' +
+      (noG && !fin ? '<label>' + e(t("impGrpFor").replace("%", noG)) + '<input class="cl-in" id="impng" maxlength="40" list="mf-grps2" autocomplete="off" placeholder="403а"></label><datalist id="mf-grps2">' + (SCH() ? SCH().groups.map(function (g) { return '<option value="' + e(g.id) + '">'; }).join("") : '') + '</datalist>' : '') +
+      '<details class="imp-p"><summary>' + e(t("impList")) + ' · ' + ROWS.length + '</summary><div class="jt"><table><tr><th>№</th><th class="nm">' + e(t("fio")) + '</th><th>' + e(t("grp")) + '</th><th>' + e(t("lg")) + '</th><th>' + e(t("pw")) + '</th><th></th></tr>' +
+      ROWS.map(function (r, i) { return '<tr><td>' + (i + 1) + '</td><td class="nm l">' + e(r.fio) + '</td><td>' + e(r.grp || "—") + '</td><td>' + e(r.login) + '</td><td>' + (r.pw ? '<code>' + e(r.pw) + '</code>' : '<span class="sub">' + e(t("impOldS")) + '</span>') + '</td><td>' + (r.st === "ok" ? "✓" : r.st === "old" ? "" : r.st ? '<span class="bad">⚠ ' + e(r.st) + '</span>' : "") + '</td></tr>'; }).join("") + '</table></div></details>' +
+      '<p class="cl-msg' + (fin && bad.length ? ' bad' : fin ? ' ok' : '') + '" id="impm">' + (fin ? e(t("made").replace("%1", okN).replace("%2", nw.length)) + (G.sync ? '<br>' + e(G.sync) : '') : '') + '</p>' +
+      '<div class="cl-act">' + (fin ? (okN ? '<button type="button" class="cl-b pri" data-ix="1">⬇ ' + e(t("impXl")) + '</button><button type="button" class="cl-b" data-ip="1">🖨 ' + e(t("impPr")) + '</button>' : '') + (bad.length ? '<button type="button" class="cl-b" data-go="1">' + e(t("retry")) + '</button>' : '') + '<button type="button" class="btn2" style="margin:0" data-x="1">' + e(t("done")) + '</button>'
+        : (nw.length ? '<button type="button" class="btn2" style="margin:0" data-go="1">' + e(t("createN").replace("%", nw.length)) + '</button>' : '<span class="sub">' + e(t("impAllOld")) + '</span>') + '<button type="button" class="cl-b" data-bk="1">' + e(t("back")) + '</button><button type="button" class="cl-b" data-x="1">' + e(t("close")) + '</button>') + '</div>';
+  }
+  function run() {
+    var ng = $("impng") && $("impng").value.trim();
+    if (ROWS.some(function (r) { return !r.old && !r.grp; })) { if (!ng) { msg($("impm"), t("grpNeed"), true); return $("impng").focus(); } ROWS.forEach(function (r) { if (!r.grp) { r.grp = ng; var sg = schedGroup(ng); if (!r.spec && sg) r.spec = specFor(sg.spec) || ""; } }); }
+    var todo = ROWS.filter(function (r) { return !r.old && r.st !== "ok"; }), i = 0, done = 0;
+    if (!todo.length) return;
+    if (ROWS.some(function (r) { return r.spec; }) && !SPEC_OK) return specReady().then(function (ok) { if (ok) run(); else ROWS.forEach(function (r) { r.spec = ""; }), run(); });
+    busy = true; [].forEach.call(c.querySelectorAll("button"), function (b) { b.disabled = true; });
+    function one() {
+      if (i >= todo.length) return Promise.resolve();
+      var r = todo[i++];
+      return createUser({ login: r.login, pw: r.pw, fio: r.fio, role: "student", dept: null, grp: r.grp, spec: r.spec })
+        .then(function () { r.st = "ok"; }, function (err) { r.st = (err && err.message) || String(err); })
+        .then(function () { done++; msg($("impm"), t("made").replace("%1", done).replace("%2", todo.length) + "…"); return one(); });
+    }
+    Promise.all([one(), one(), one()]).then(function () {
+      var gl = {}; ROWS.forEach(function (r) { if (r.st === "ok" && r.grp) gl[r.grp] = 1; });
+      var keys = Object.keys(gl), made = 0, en = 0;
+      msg($("impm"), t("syncing"));
+      return seq(keys, function (g) { return syncGroup(g, null).then(function (x) { made += x.created || 0; en += x.enrolled || 0; }, function () {}); }).then(function () {
+        G.sync = keys.length ? t("impSynced").replace("%1", keys.length).replace("%2", made).replace("%3", en) : "";
+      });
+    }).then(function () { busy = false; box.dataset.ok = "1"; SUBJ_CACHE = null; draw(true); });
+  }
+  function made() { return ROWS.filter(function (r) { return r.st === "ok"; }).sort(function (a, b) { return a.grp.localeCompare(b.grp, "ru", { numeric: true }) || a.fio.localeCompare(b.fio, "ru"); }); }
+  c.onclick = function (ev) {
+    var b = ev.target.closest ? ev.target.closest("button") : null, d = b ? b.dataset : {}; if (!b || b.disabled) return;
+    if (d.bk) step1();
+    if (d.go) run();
+    if (d.ix) xlsxDl([["№", t("fio"), t("grp"), t("lg"), t("pw"), t("site")]].concat(made().map(function (r, i) { return [i + 1, r.fio, r.grp, r.login, r.pw, location.origin + location.pathname]; })), "studenty-" + fileSafe(FILE.replace(/\.\w+$/, "")) + ".xlsx", t("students"), [5, 36, 10, 18, 14, 44]);
+    if (d.ip) {
+      var by = {}; made().forEach(function (r) { (by[r.grp] = by[r.grp] || []).push(r); });
+      printDoc(t("impT"), Object.keys(by).map(function (g, k) { return '<div style="' + (k ? 'page-break-before:always' : '') + '">' + uniHead() + '<h1>' + e(t("grp")) + ' ' + e(g) + '</h1><p class="c">' + e(location.origin + location.pathname) + '</p><table><tr><th>№</th><th class="l">' + e(t("fio")) + '</th><th>' + e(t("lg")) + '</th><th>' + e(t("pw")) + '</th></tr>' + by[g].map(function (r, i) { return '<tr><td>' + (i + 1) + '</td><td class="l">' + e(r.fio) + '</td><td>' + e(r.login) + '</td><td>' + e(r.pw) + '</td></tr>'; }).join("") + '</table></div>'; }).join(""));
+    }
+  };
+  box.addEventListener("click", function (ev) { if ((ev.target === box || (ev.target.dataset && ev.target.dataset.x)) && box.dataset.ok) setTimeout(adminV, 0); });
+  step1();
+}
+
+/* ---------- сводка для деканата: средний балл, долги, пропуски, задания ---------- */
+function deanData(grp) {
+  return groupData(grp).then(function (D) {
+    var ids = D.ss.map(function (s) { return s.id; }), now = new Date().toISOString();
+    return (ids.length ? allRows(function () { return sb.from("mf_hw").select("id, subject_id, title, due_at").in("subject_id", ids).lt("due_at", now).order("id"); }) : Promise.resolve({ data: [] })).then(function (r) {
+      var HW = (r.data || []).filter(function (h) { return h.due_at; }), hids = HW.map(function (h) { return h.id; });
+      return (hids.length ? allRows(function () { return sb.from("mf_hw_sub").select("hw_id, student_id").in("hw_id", hids).order("id"); }) : Promise.resolve({ data: [] })).then(function (r2) {
+        var SUB = {}; (r2.data || []).forEach(function (x) { SUB[x.hw_id + "|" + x.student_id] = 1; });
+        var rows = D.st.map(function (p) {
+          var tot = [], debt = [];
+          D.ss.forEach(function (s) { var x = D.cell(s, p); if (x.tt !== "—") tot.push(+x.tt); if (x.mk === "Fx" || x.mk === "F") debt.push(s.name + " (" + x.mk + ")"); });
+          var hw = HW.filter(function (h) { return !SUB[h.id + "|" + p.id]; }).length;
+          return { p: p, avg: tot.length ? Math.round(tot.reduce(function (a, b) { return a + b; }, 0) / tot.length * 10) / 10 : null, debt: debt, ab: D.AB[p.id] || 0, hw: hw };
+        });
+        var av = rows.filter(function (x) { return x.avg != null; });
+        return { grp: grp, spec: D.spec, subj: D.ss.length, hwN: HW.length, rows: rows,
+          avg: av.length ? Math.round(av.reduce(function (a, x) { return a + x.avg; }, 0) / av.length * 10) / 10 : null,
+          debtN: rows.filter(function (x) { return x.debt.length; }).length, ab: rows.reduce(function (a, x) { return a + x.ab; }, 0), hw: rows.reduce(function (a, x) { return a + x.hw; }, 0) };
+      });
+    });
+  });
+}
+var DS_G = "";
+ADM_EXTRA.push(function (all) {
+  var gl = {}; all.forEach(function (u) { if (live(u) && u.role === "student" && u.grp) gl[u.grp] = 1; });
+  var keys = Object.keys(gl).sort(function (a, b) { return a.localeCompare(b, "ru", { numeric: true }); });
+  return '<div class="adm-t" data-tab="stats" hidden id="dsm-w"><h2>🎓 ' + e(t("dsT")) + '</h2><div class="card cl-f" id="dsm"><p class="cl-note">' + e(t("dsHint")) + '</p>' +
+    '<div class="row" style="gap:8px"><select class="cl-in" id="dsg" style="flex:1 1 180px"><option value="">' + e(t("dsAll")) + ' · ' + keys.length + '</option>' + keys.map(function (g) { return '<option value="' + e(g) + '"' + (g === DS_G ? ' selected' : '') + '>' + e(g) + '</option>'; }).join("") + '</select>' +
+    '<button type="button" class="cl-b pri" id="dss">' + e(t("dsShow")) + '</button></div><div class="cl-act" style="margin:0"><button type="button" class="cl-b" id="dsx">⬇ ' + e(t("dsXl")) + '</button><button type="button" class="cl-b" id="dsp">🖨 ' + e(t("prBtn")) + '</button></div><p class="cl-msg" id="mds"></p><div id="dsb"></div></div></div>';
+});
+ADM_BIND.push(function (tb, all) {
+  var w = admMoveFirst("dsm-w", "stats"); if (!w || w.dataset.b) return; w.dataset.b = "1";
+  var CACHE = {};
+  function groupsSel() { var g = $("dsg").value; DS_G = g; return g ? [g] : [].slice.call($("dsg").options).map(function (o) { return o.value; }).filter(Boolean); }
+  function load() {
+    var gs = groupsSel(), m = $("mds"); if (!gs.length) { msg(m, t("noGroups"), true); return Promise.reject(new Error(t("noGroups"))); }
+    msg(m, t("loading"));
+    return seq(gs, function (g) { if (CACHE[g]) return Promise.resolve(); msg(m, g + "…"); return deanData(g).then(function (d) { CACHE[g] = d; }); }).then(function () { msg(m, ""); return gs.map(function (g) { return CACHE[g]; }); }, function (err) { msg(m, errText(err), true); throw err; });
+  }
+  function stud(d) {
+    return '<div class="jt"><table class="dsm-t"><tr><th>№</th><th class="nm">' + e(t("fio")) + '</th><th>' + e(t("curAvg")) + '</th><th>' + e(t("curDebt")) + '</th><th>' + e(t("curAbs")) + '</th><th>' + e(t("dsHw")) + '</th></tr>' +
+      d.rows.map(function (x, i) {
+        return '<tr' + (x.debt.length || x.hw >= 3 || x.ab >= 4 ? ' class="dsm-r"' : '') + '><td>' + (i + 1) + '</td><td class="nm l">' + e(x.p.full_name || x.p.login) + (x.debt.length ? '<br><span class="sub bad">' + e(x.debt.join(", ")) + '</span>' : '') + '</td><td>' + (x.avg == null ? "—" : x.avg) + '</td><td>' + (x.debt.length ? '<b class="bad">' + x.debt.length + '</b>' : 0) + '</td><td>' + (x.ab >= 4 ? '<b class="bad">' + x.ab + '</b>' : x.ab) + '</td><td>' + (x.hw ? '<b' + (x.hw >= 3 ? ' class="bad"' : '') + '>' + x.hw + '</b>' : 0) + '</td></tr>';
+      }).join("") + '</table></div>';
+  }
+  function head(d) { return '<p class="sub">' + e((d.spec ? d.spec + " · " : "") + t("dsLine").replace("%1", d.rows.length).replace("%2", d.subj).replace("%3", d.hwN)) + '</p>'; }
+  function show(D) {
+    var b = $("dsb");
+    if (DS_G) { b.innerHTML = '<h3>' + e(t("grp")) + ' ' + e(D[0].grp) + '</h3>' + head(D[0]) + stud(D[0]); return; }
+    b.innerHTML = '<div class="jt"><table class="dsm-g"><tr><th class="nm">' + e(t("grp")) + '</th><th>' + e(t("studsN")) + '</th><th>' + e(t("curAvg")) + '</th><th>' + e(t("dsDebtN")) + '</th><th>' + e(t("curAbs")) + '</th><th>' + e(t("dsHw")) + '</th></tr>' +
+      D.map(function (d) { return '<tr data-dg="' + e(d.grp) + '"><td class="nm l"><button type="button" class="cl-b" data-dg="' + e(d.grp) + '">' + e(d.grp) + ' ›</button></td><td>' + d.rows.length + '</td><td>' + (d.avg == null ? "—" : d.avg) + '</td><td>' + (d.debtN ? '<b class="bad">' + d.debtN + '</b>' : 0) + '</td><td>' + d.ab + '</td><td>' + d.hw + '</td></tr>'; }).join("") + '</table></div><div id="dsd"></div>';
+    b.onclick = function (ev) { var x = ev.target.closest ? ev.target.closest("button[data-dg]") : null; if (!x) return; var d = CACHE[x.dataset.dg]; $("dsd").innerHTML = '<h3>' + e(t("grp")) + ' ' + e(d.grp) + '</h3>' + head(d) + stud(d); $("dsd").scrollIntoView({ behavior: "smooth", block: "start" }); };
+  }
+  $("dss").onclick = function () { load().then(show, function () {}); };
+  $("dsg").onchange = function () { DS_G = this.value; };
+  $("dsx").onclick = function () {
+    load().then(function (D) {
+      var rows = [[t("dsT")], [t("dateL"), fdate(today())], []];
+      D.forEach(function (d) {
+        rows.push([t("grp") + " " + d.grp, d.spec || ""], ["№", t("fio"), t("curAvg"), t("curDebt"), t("dsDebtL"), t("curAbs"), t("dsHw")]);
+        d.rows.forEach(function (x, i) { rows.push([i + 1, x.p.full_name || x.p.login, x.avg == null ? "" : x.avg, x.debt.length, x.debt.join(", "), x.ab, x.hw]); });
+        rows.push([]);
+      });
+      xlsxDl(rows, "svodka-" + (D.length === 1 ? fileSafe(D[0].grp) : "vse-gruppy") + ".xlsx", t("dsSheet"), [6, 36, 12, 10, 40, 10, 14]);
+    }, function () {});
+  };
+  $("dsp").onclick = function () {
+    load().then(function (D) {
+      printDoc(t("dsT"), D.map(function (d, k) {
+        return '<div style="' + (k ? 'page-break-before:always' : '') + '">' + uniHead() + '<h1>' + e(t("dsT")) + '</h1><table class="kv"><tr><td>' + e(t("grp")) + ':</td><td><b>' + e(d.grp) + '</b></td></tr>' + (d.spec ? '<tr><td>' + e(t("spec")) + ':</td><td>' + e(d.spec) + '</td></tr>' : '') + '<tr><td>' + e(t("dateL")) + ':</td><td>' + fdate(today()) + '</td></tr></table>' +
+          '<table><tr><th>№</th><th class="l">' + e(t("fio")) + '</th><th>' + e(t("curAvg")) + '</th><th>' + e(t("curDebt")) + '</th><th class="l">' + e(t("dsDebtL")) + '</th><th>' + e(t("curAbs")) + '</th><th>' + e(t("dsHw")) + '</th></tr>' +
+          d.rows.map(function (x, i) { return '<tr><td>' + (i + 1) + '</td><td class="l">' + e(x.p.full_name || x.p.login) + '</td><td>' + (x.avg == null ? "" : x.avg) + '</td><td>' + x.debt.length + '</td><td class="l">' + e(x.debt.join(", ")) + '</td><td>' + x.ab + '</td><td>' + x.hw + '</td></tr>'; }).join("") +
+          '</table><p>' + e(t("dsSumL").replace("%1", d.avg == null ? "—" : d.avg).replace("%2", d.debtN).replace("%3", d.ab).replace("%4", d.hw)) + '</p><div class="sig">' + e(t("sgDean")) + ' ______________________</div></div>';
+      }).join(""));
+    }, function () {});
+  };
+});
+
+Object.assign(S.ru, {
+  zipBad: "Файл повреждён или это не документ Word/Excel.", zipOld: "Этот телефон не умеет открывать такой файл на сайте. Нажмите «Скачать».", docBad: "Это не документ Word (.docx).", docEmpty: "В документе нет текста.", docFormula: "формула", xlBad: "Это не файл Excel (.xlsx).", cfOpenErr: "Не получилось показать файл на сайте. Нажмите «Скачать» — он откроется в Word или другой программе.",
+  glT: "Балл поставлен. Нажмите, чтобы попросить администратора исправить.", glN: "Поставленный балл исправляет администратор. Нажмите «Исправить» рядом с баллом и напишите причину — администратор получит заявку.",
+  grqBtn: "Исправить", grqPendS: "Заявка", grqT: "Исправить балл", grqCur: "Сейчас стоит", grqNew: "Правильный балл (0–%)", grqEmpty: "Оставьте пустым, если балл нужно удалить.", grqWhy: "Причина", grqWhyPh: "Например: опечатка, студент пересдал, перепутал студентов", grqSend: "Отправить администратору",
+  grqSame: "Это тот же балл, что уже стоит.", grqNeedWhy: "Напишите причину — без неё администратор не сможет решить.", grqDelQ: "Попросить удалить этот балл?", grqSent: "Заявка отправлена", grqSentS: "Администратор получит уведомление. Когда он исправит балл, вы увидите его в журнале и получите уведомление.",
+  grqWait: "Заявка отправлена %1: исправить на %2. Ждёт решения администратора.", grqCancel: "Отменить заявку", grqCancelQ: "Отменить заявку на исправление?", grqWasOk: "Прошлая заявка: балл исправлен", grqWasNo: "Прошлая заявка отклонена",
+  graT: "Исправление баллов", graHint: "Преподаватели просят исправить уже поставленный балл. «Исправить» — балл сразу поменяется и попадёт в журнал изменений; преподаватель получит уведомление.", graSt: { "new": "ждёт", ok: "исправлено", no: "отклонено" },
+  graDel: "удалить", graWhy: "Причина", graFrom: "От", graOk: "Исправить", graNo: "Отклонить", graNoQ: "Почему отклоняете? Преподаватель увидит ответ.", graDone: "Балл исправлен.", graRej: "Заявка отклонена.", graEmpty: "Новых заявок нет.", graHome: "Преподаватели просят исправить поставленные баллы.", graWait: "Ждут решения",
+  needSql14: "Нужно обновление базы 14 (файл supabase-update-14.sql).",
+  cfaT: "Силлабусы и КТМ", cfaSum: "Силлабус загружен у %1 из %3 предметов, КТМ — у %2 из %3.", cfaMiss: "Без файлов", cfaAll: "Все предметы", cfaRemAll: "Напомнить всем, у кого нет файлов: %", cfaRem: "Напомнить", cfaNoAcc: "нет аккаунта", cfaWas: "напомнили %", cfaNone: "У всех предметов есть силлабус и КТМ.",
+  cfaSent: "Напоминание отправлено преподавателям: %.", cfaHome: "На телефон оно придёт тем, кто включил уведомления. Остальные увидят его на главной странице сайта.",
+  cfmT: "Загрузите силлабус и КТМ", cfmS: "Студенты не видят файлы курса по этим предметам. Нажмите на предмет — откроется журнал с кнопкой «Загрузить файл».", cfmNo: "нет:",
+  impBtn: "📥 Студенты из Excel", impT: "Студенты из файла Excel", impHint: "Нужен файл со столбцами «ФИО» и «Группа» (можно ещё «Специальность»). Если каждая группа на своём листе, группой станет название листа. Логины и пароли сайт придумает сам.",
+  impPick: "Выбрать файл Excel", impPaste: "или вставить таблицу", impPastePh: "Скопируйте столбцы ФИО и Группа из Excel и вставьте сюда", impPasted: "Вставленная таблица", impXls: "Это старый формат Excel (.xls). Откройте файл в Excel и сохраните как «Книга Excel (.xlsx)», потом выберите снова.",
+  impNone: "В файле не нашлось ФИО. Проверьте, что есть столбец «ФИО» — по одному человеку в строке.", impFound: "Найдено: %1 человек, групп: %2", impNew: "Новых", impOld: "Уже есть", impOldS: "уже есть", impSch: "Предметы", impMade: "Создано", impNoGrp: "без группы", impNoSch: "нет в расписании",
+  impGrpFor: "Группа для %, у кого она не указана", impList: "Весь список", impAllOld: "Все уже есть на сайте.", impXl: "Логины и пароли (Excel)", impPr: "Распечатать по группам", impSynced: "Группы: %1, добавлено предметов: %2, записей на предметы: %3.",
+  dsT: "Сводка по успеваемости", dsHint: "Для деканата: средний балл, долги (оценки Fx и F), пропуски и задания, которые студент не сдал в срок.", dsAll: "Все группы", dsShow: "Показать", dsXl: "Excel", dsHw: "Не сдано заданий", dsDebtN: "С долгами", dsDebtL: "Долги по предметам", dsSheet: "Сводка",
+  dsLine: "студентов: %1, предметов: %2, заданий со сроком: %3", dsSumL: "Средний балл группы: %1. С долгами: %2. Пропусков: %3. Не сдано заданий: %4."
+});
+Object.assign(S.tj, {
+  zipBad: "Файл вайрон аст ё ҳуҷҷати Word/Excel нест.", zipOld: "Ин телефон чунин файлро дар сайт кушода наметавонад. «Зеркашӣ»-ро пахш кунед.", docBad: "Ин ҳуҷҷати Word (.docx) нест.", docEmpty: "Дар ҳуҷҷат матн нест.", docFormula: "формула", xlBad: "Ин файли Excel (.xlsx) нест.", cfOpenErr: "Файлро дар сайт нишон додан нашуд. «Зеркашӣ»-ро пахш кунед — он дар Word ё барномаи дигар кушода мешавад.",
+  glT: "Баҳо гузошта шудааст. Пахш кунед, то аз маъмур ислоҳ хоҳед.", glN: "Баҳои гузоштаро маъмур ислоҳ мекунад. Дар паҳлӯи баҳо «Ислоҳ»-ро пахш карда сабабро нависед — маъмур дархост мегирад.",
+  grqBtn: "Ислоҳ", grqPendS: "Дархост", grqT: "Ислоҳи баҳо", grqCur: "Ҳозир", grqNew: "Баҳои дуруст (0–%)", grqEmpty: "Агар баҳоро нест кардан лозим бошад, холӣ гузоред.", grqWhy: "Сабаб", grqWhyPh: "Масалан: хатои чопӣ, донишҷӯ аз нав супорид", grqSend: "Ба маъмур фиристодан",
+  grqSame: "Ин ҳамон баҳоест, ки гузошта шудааст.", grqNeedWhy: "Сабабро нависед — бе он маъмур қарор карда наметавонад.", grqDelQ: "Нест кардани ин баҳоро хоҳиш кунем?", grqSent: "Дархост фиристода шуд", grqSentS: "Маъмур огоҳинома мегирад. Вақте ки ӯ баҳоро ислоҳ кунад, шумо онро дар журнал мебинед ва огоҳинома мегиред.",
+  grqWait: "Дархост %1 фиристода шуд: ислоҳ ба %2. Қарори маъмурро интизор аст.", grqCancel: "Бекор кардани дархост", grqCancelQ: "Дархости ислоҳро бекор кунем?", grqWasOk: "Дархости гузашта: баҳо ислоҳ шуд", grqWasNo: "Дархости гузашта рад шуд",
+  graT: "Ислоҳи баҳоҳо", graHint: "Омӯзгорон ислоҳи баҳои гузоштаро хоҳиш мекунанд. «Ислоҳ» — баҳо дарҳол иваз шуда ба журнали тағйирот медарояд; омӯзгор огоҳинома мегирад.", graSt: { "new": "интизор", ok: "ислоҳ шуд", no: "рад шуд" },
+  graDel: "нест кардан", graWhy: "Сабаб", graFrom: "Аз", graOk: "Ислоҳ кардан", graNo: "Рад кардан", graNoQ: "Чаро рад мекунед? Омӯзгор ҷавобро мебинад.", graDone: "Баҳо ислоҳ шуд.", graRej: "Дархост рад шуд.", graEmpty: "Дархости нав нест.", graHome: "Омӯзгорон ислоҳи баҳоҳоро хоҳиш мекунанд.", graWait: "Қарорро интизоранд",
+  needSql14: "Навсозии пойгоҳи 14 лозим аст (файли supabase-update-14.sql).",
+  cfaT: "Силлабус ва КТМ", cfaSum: "Силлабус дар %1 аз %3 фан, КТМ — дар %2 аз %3 бор шудааст.", cfaMiss: "Бе файл", cfaAll: "Ҳамаи фанҳо", cfaRemAll: "Ба ҳамаи онҳое, ки файл надоранд, хотиррасон кардан: %", cfaRem: "Хотиррасон", cfaNoAcc: "ҳисоб надорад", cfaWas: "хотиррасон шуд %", cfaNone: "Ҳамаи фанҳо силлабус ва КТМ доранд.",
+  cfaSent: "Хотиррасонӣ ба омӯзгорон фиристода шуд: %.", cfaHome: "Ба телефон ба онҳое мерасад, ки огоҳиномаро фаъол кардаанд. Дигарон онро дар саҳифаи асосии сайт мебинанд.",
+  cfmT: "Силлабус ва КТМ-ро бор кунед", cfmS: "Донишҷӯён файлҳои курси ин фанҳоро намебинанд. Фанро пахш кунед — журнал бо тугмаи «Бор кардани файл» кушода мешавад.", cfmNo: "нест:",
+  impBtn: "📥 Донишҷӯён аз Excel", impT: "Донишҷӯён аз файли Excel", impHint: "Файл бо сутунҳои «Ному насаб» ва «Гурӯҳ» лозим аст (метавонад «Ихтисос» ҳам бошад). Агар ҳар гурӯҳ дар варақи худ бошад, номи варақ гурӯҳ мешавад. Логин ва паролро сайт худаш месозад.",
+  impPick: "Интихоби файли Excel", impPaste: "ё ҷадвалро гузоштан", impPastePh: "Сутунҳои Ному насаб ва Гурӯҳро аз Excel нусха карда ин ҷо гузоред", impPasted: "Ҷадвали гузошташуда", impXls: "Ин формати кӯҳнаи Excel (.xls) аст. Файлро дар Excel кушода ҳамчун «Книга Excel (.xlsx)» нигоҳ доред ва аз нав интихоб кунед.",
+  impNone: "Дар файл ному насаб ёфт нашуд. Санҷед, ки сутуни «Ному насаб» ҳаст — дар ҳар сатр як нафар.", impFound: "Ёфт шуд: %1 нафар, гурӯҳҳо: %2", impNew: "Нав", impOld: "Аллакай ҳаст", impOldS: "аллакай ҳаст", impSch: "Фанҳо", impMade: "Сохта шуд", impNoGrp: "бе гурӯҳ", impNoSch: "дар ҷадвал нест",
+  impGrpFor: "Гурӯҳ барои % нафаре, ки гурӯҳашон нишон дода нашудааст", impList: "Тамоми рӯйхат", impAllOld: "Ҳама аллакай дар сайт ҳастанд.", impXl: "Логин ва паролҳо (Excel)", impPr: "Чоп аз рӯи гурӯҳҳо", impSynced: "Гурӯҳҳо: %1, фанҳо илова шуд: %2, сабт ба фанҳо: %3.",
+  dsT: "Ҷамъбасти пешрафт", dsHint: "Барои деканат: баҳои миёна, қарзҳо (баҳоҳои Fx ва F), ғоибҳо ва супоришҳое, ки донишҷӯ сари вақт насупоридааст.", dsAll: "Ҳамаи гурӯҳҳо", dsShow: "Нишон додан", dsXl: "Excel", dsHw: "Супоришҳои насупорида", dsDebtN: "Бо қарз", dsDebtL: "Қарзҳо аз рӯи фанҳо", dsSheet: "Ҷамъбаст",
+  dsLine: "донишҷӯён: %1, фанҳо: %2, супоришҳо бо мӯҳлат: %3", dsSumL: "Баҳои миёнаи гурӯҳ: %1. Бо қарз: %2. Ғоибҳо: %3. Супоришҳои насупорида: %4."
+});
+
 try { var cs0 = JSON.parse(localStorage.getItem("mf_sched") || "null"); if (cs0 && cs0.v) applySchedule(cs0.v); } catch (x) {}
 if (READY) {
   sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true } });
