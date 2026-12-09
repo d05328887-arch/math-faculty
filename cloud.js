@@ -1021,7 +1021,10 @@ function cfView(path, name, ext) {
     }).then(function (txt) {
       var b = box.querySelector(".fv-b");
       if (ext === "txt" || !/<[a-z!][\s\S]*>/i.test(txt.slice(0, 20000))) { b.innerHTML = '<pre class="fv-t"></pre>'; b.firstChild.textContent = txt; return; }
-      var f = document.createElement("iframe"); f.setAttribute("sandbox", "allow-scripts allow-popups"); f.setAttribute("title", name); f.srcdoc = txt; b.innerHTML = ""; b.appendChild(f);
+      // отдельный адрес (blob), чтобы ссылки внутри файла («к разделу», «к вопросу») работали внутри файла, а не открывали сайт
+      var u = URL.createObjectURL(new Blob([txt], { type: "text/html;charset=utf-8" })), f = document.createElement("iframe");
+      f.setAttribute("sandbox", "allow-scripts allow-popups allow-forms allow-modals"); f.setAttribute("title", name); f.src = u; b.innerHTML = ""; b.appendChild(f);
+      var rm = box.remove.bind(box); box.remove = function () { URL.revokeObjectURL(u); rm(); };
     });
   }).catch(function (err) { var b = box.querySelector(".fv-b"); if (b) b.innerHTML = '<p class="cl-msg bad" style="padding:16px">' + e(errText(err)) + '</p>'; });
 }
