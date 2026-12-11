@@ -490,7 +490,7 @@ function homeFill() {
   if (bh && !bh.querySelector(".hav")) { bh.classList.add("me"); hg.insertAdjacentHTML("beforebegin", '<div class="hav" aria-hidden="true">' + e(ini) + '</div>'); bh.insertAdjacentHTML("beforeend", '<div class="hst" id="hst"></div>'); heroStats($("hst")); }
   if ($("hm-today")) { todayCard($("hm-today")); if (ME.role !== "student") startBtn($("hm-today")); }
   if (ME.role === "student") { if ($("hm-hw")) hwStudent($("hm-hw")); if ($("hm-ts")) myTests($("hm-ts")); }
-  remCard($("hm-rem")); actCard($("hm-act")); examCard($("hm-ex")); filesCard($("hm-cf")); pushCard($("hm-push")); homeTg($("hm-tg"));
+  remCard($("hm-rem")); actCard($("hm-act")); examCard($("hm-ex")); filesCard($("hm-cf")); homeDash($("hm-dash")); pushCard($("hm-push")); homeTg($("hm-tg"));
   setTimeout(tour, 400);
   var q = $("hm-quick"); if (!q) return;
   var SUB = t("qkS"), out = [], CH = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
@@ -539,7 +539,11 @@ function heroStats(el) {
   if (!el || !ME) return;
   var H = t("hst"), dow = new Date().getDay() - 1, n = 0;
   try { n = SCH() && dow >= 0 ? myLessons(dow).length : 0; } catch (x) {}
-  function cell(v, l) { return '<div><b>' + e(String(v)) + '</b><span>' + e(l) + '</span></div>'; }
+  var KI = { avg: '<path d="M5 20v-7M12 20V6M19 20v-10"/>', att: '<circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.8-5"/>', today: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    staff: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.3"/><path d="M15.8 14.2c2.4.1 4.1 1.8 4.7 4.8"/>',
+    stud: '<path d="m2.5 9 9.5-4.5L21.5 9 12 13.5z"/><path d="M6.5 11v4.5c1.5 1.3 3.4 2 5.5 2s4-.7 5.5-2V11"/>', subj: '<path d="M4 5.5h6a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2H4zM20 5.5h-6a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2h6z"/>' };
+  function key(l) { for (var k in H) if (H[k] === l) return k; return "today"; }
+  function cell(v, l) { return '<div><i class="ki" aria-hidden="true"><svg viewBox="0 0 24 24">' + (KI[key(l)] || KI.today) + '</svg></i><b>' + e(String(v)) + '</b><span>' + e(l) + '</span></div>'; }
   function draw(a, b) { if ($("hst") === el) el.innerHTML = cell(a[0], a[1]) + cell(b[0], b[1]) + cell(n, H.today); }
   if (ME.role === "student") {
     draw(["…", H.avg], ["…", H.att]);
@@ -4721,6 +4725,111 @@ Object.assign(S.tj, {
   deanRole: "деканат", deanT: "Кормандони деканат", deanHint: "Ин кормандон санаҳои имтиҳон ва аз нав супориданро гузошта, иваз ва нест карда метавонанд (ҷадвали имтиҳонот). Тугма дар саҳифаи асосии онҳо пайдо мешавад. Дигар ҳуқуқҳояшон — мисли омӯзгори оддӣ.",
   deanPh: "Ному насабро нависед", deanAdd: "Илова кардан", deanNone: "Ҳоло касе нест. Кормандони деканатро илова кунед.", deanNotFound: "Чунин корманд нест. Аз пешниҳодҳои зери майдон интихоб кунед.", deanAlready: "Ӯ аллакай дар рӯйхат аст.", deanAdded: "%: акнун санаҳои имтиҳонро гузошта метавонад.", deanDelQ: "%-ро аз деканат хориҷ кунем? Ӯ дигар ҷадвали имтиҳонотро иваз карда наметавонад.",
   exHomeS: "Шумо дар деканат ҳастед: санаҳои имтиҳон ва аз нав супориданро гузоред. Донишҷӯён ва омӯзгорон онро дар кабинети худ мебинанд.", exOpen: "Кушодани ҷадвали имтиҳонот", exHomeN: "дар пеш: %"
+});
+
+
+/* ---------- обзор на главной: кольцо и столбики (по образцу панелей «Analytics» и «Sales Tracker») ---------- */
+// цвета в CSS: --c1 хорошо, --c2 синий, --c3 песочный, --c4 плохо (проверены на различимость, в обеих темах); у каждого сегмента есть подпись
+function donutSvg(segs, big, small) {
+  var tot = segs.reduce(function (a, x) { return a + x.v; }, 0), R0 = 46, C = 2 * Math.PI * R0, off = 0, gap = segs.filter(function (x) { return x.v > 0; }).length > 1 ? 2 : 0;
+  var arcs = tot ? segs.map(function (x) {
+    if (!x.v) return "";
+    var len = Math.max(x.v / tot * C - gap, 0.6), a = '<circle cx="60" cy="60" r="' + R0 + '" fill="none" stroke-width="13" style="stroke:var(' + x.c + ')" stroke-dasharray="' + len.toFixed(2) + " " + (C - len).toFixed(2) + '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 60 60)"><title>' + e(x.l + ": " + x.v + " (" + Math.round(x.v * 100 / tot) + "%)") + '</title></circle>';
+    off += x.v / tot * C; return a;
+  }).join("") : "";
+  return '<svg viewBox="0 0 120 120" role="img" aria-label="' + e(small + ": " + big) + '"><circle cx="60" cy="60" r="' + R0 + '" fill="none" stroke-width="13" style="stroke:var(--card2)"/>' + arcs +
+    '<text x="60" y="61" text-anchor="middle" class="dn-b">' + e(big) + '</text><text x="60" y="78" text-anchor="middle" class="dn-s">' + e(small) + '</text></svg>';
+}
+function donutCard(title, sub, segs, big, small) {
+  var tot = segs.reduce(function (a, x) { return a + x.v; }, 0);
+  return '<div class="card dsh-c"><div class="dsh-h"><h3>' + e(title) + '</h3><span class="sub">' + e(sub) + '</span></div>' + (tot ? '<div class="dn">' + donutSvg(segs, big, small) +
+    '<ul class="lgd">' + segs.map(function (x) { return '<li><i style="background:var(' + x.c + ')"></i><span>' + e(x.l) + '</span><b>' + Math.round(x.v * 100 / tot) + '%</b></li>'; }).join("") + '</ul></div>' : '<p class="sub dsh-e">' + e(t("dshNo")) + '</p>') + '</div>';
+}
+// столбики по неделям: одна величина, один цвет; подписано последнее значение
+function weekBars(vals, max, title, sub) {
+  var W = 320, H = 150, L = 24, B = 20, n = vals.length, slot = (W - L) / Math.max(n, 1), bw = Math.min(slot * 0.56, 16), h = H - B - 10, last = -1;
+  vals.forEach(function (x, i) { if (x.v != null) last = i; });
+  if (last < 0) return '<div class="card dsh-c"><div class="dsh-h"><h3>' + e(title) + '</h3><span class="sub">' + e(sub) + '</span></div><p class="sub dsh-e">' + e(t("dshNo")) + '</p></div>';
+  var g = [0, max / 2, max].map(function (v) { var y = 10 + h - v / max * h; return '<line class="gl" x1="' + L + '" x2="' + W + '" y1="' + y + '" y2="' + y + '"/><text x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + v + '</text>'; }).join("");
+  var bars = vals.map(function (x, i) {
+    var cx = L + slot * i + slot / 2, out = '<text x="' + cx + '" y="' + (H - 4) + '" text-anchor="middle">' + e(x.k) + '</text>';
+    if (x.v == null) return out;
+    var bh = Math.max(x.v / max * h, 2), y = 10 + h - bh, r = Math.min(3, bw / 2), x0 = cx - bw / 2;
+    out += '<path class="br" d="M' + x0 + ' ' + (10 + h) + 'V' + (y + r) + 'Q' + x0 + ' ' + y + ' ' + (x0 + r) + ' ' + y + 'H' + (x0 + bw - r) + 'Q' + (x0 + bw) + ' ' + y + ' ' + (x0 + bw) + ' ' + (y + r) + 'V' + (10 + h) + 'Z"><title>' + e(x.t + ": " + String(x.v).replace(".", ",")) + '</title></path>';
+    if (i === last) out += '<text class="bv" x="' + cx + '" y="' + (y - 5) + '" text-anchor="middle">' + e(String(x.v).replace(".", ",")) + '</text>';
+    return out;
+  }).join("");
+  return '<div class="card dsh-c"><div class="dsh-h"><h3>' + e(title) + '</h3><span class="sub">' + e(sub) + '</span></div><div class="cb"><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + e(title) + '">' + g + bars + '</svg></div></div>';
+}
+// полоски «как в списке лучших сделок»: название, значение, полоса
+function hbarsCard(title, sub, rows, max, fmt) {
+  return '<div class="card dsh-c"><div class="dsh-h"><h3>' + e(title) + '</h3><span class="sub">' + e(sub) + '</span></div>' + (rows.length ? rows.map(function (x) {
+    return '<div class="hb"><span class="hb-l">' + e(x.l) + '</span><b class="hb-v">' + e(fmt ? fmt(x.v) : String(x.v)) + '</b><i style="--w:' + Math.max(2, Math.min(100, x.v / max * 100)).toFixed(1) + '%"></i></div>';
+  }).join("") : '<p class="sub dsh-e">' + e(t("dshNo")) + '</p>') + '</div>';
+}
+function attSegs(rows) {
+  var c = { p: 0, e: 0, l: 0, a: 0 }, A = t("dshAt"); rows.forEach(function (x) { if (c[x.status] != null) c[x.status]++; });
+  return [{ v: c.p, l: A.p, c: "--c1" }, { v: c.e, l: A.e, c: "--c2" }, { v: c.l, l: A.l, c: "--c3" }, { v: c.a, l: A.a, c: "--c4" }];
+}
+function attPct(rows) { if (!rows.length) return "—"; var ok = rows.filter(function (x) { return x.status === "p" || x.status === "l"; }).length; return Math.round(ok * 100 / rows.length) + "%"; }
+function n1(v) { return (Math.round(v * 10) / 10).toFixed(1).replace(".", ","); }
+function homeDash(el) {
+  if (!el || !ME || isParent()) return;
+  var D = t("dsh");
+  function put(a, b) { if ($("hm-dash") === el) el.innerHTML = '<section class="dash" aria-label="' + e(D.t) + '">' + a + b + '</section>'; }
+  if (ME.role === "student") {
+    Promise.all([sb.from("grades").select("value, day").eq("student_id", ME.id).eq("kind", "w"), sb.from("mf_attendance").select("status").eq("student_id", ME.id)]).then(function (rs) {
+      var W = {}, cur = Math.min(Math.max(weekNo(monOf(today())), 1), 16), vals = [];
+      (rs[0].data || []).forEach(function (g) { var w = weekNo(g.day); if (w >= 1 && w <= 16 && !isNaN(+g.value)) (W[w] = W[w] || []).push(+g.value); });
+      for (var w = 1; w <= cur; w++) vals.push({ k: String(w), t: D.wk + " " + w, v: W[w] ? Math.round(W[w].reduce(function (a, b) { return a + b; }, 0) / W[w].length * 10) / 10 : null });
+      var at = rs[1].data || [];
+      put(donutCard(D.att, D.attS, attSegs(at), attPct(at), D.attC), weekBars(vals, 10, D.wkT, D.of10));
+    }, function () {});
+  } else if (isAdmin()) {
+    Promise.all([fetchAll(function () { return sb.rpc("mf_totals").order("subject_id").order("student_id"); }), subjCache()]).then(function (rs) {
+      var T = rs[0] || [], S = {}; (rs[1] || []).forEach(function (s) { S[s.id] = s; });
+      var M = T.filter(function (x) { return x.mark; }), seg, big, ttl, sub;
+      if (M.length) {
+        var c = { "5": 0, "4": 0, "3": 0, f: 0 }; M.forEach(function (x) { if (x.mark === "Fx" || x.mark === "F") c.f++; else c[x.mark]++; });
+        seg = [{ v: c["5"], l: "5", c: "--c1" }, { v: c["4"], l: "4", c: "--c2" }, { v: c["3"], l: "3", c: "--c3" }, { v: c.f, l: "Fx / F", c: "--c4" }]; big = String(M.length); ttl = D.marks; sub = D.marksS;
+      } else {
+        var k = T.some(function (x) { return x.r2 != null; }) ? "r2" : "r1", V = T.filter(function (x) { return x[k] != null; }).map(function (x) { return +x[k]; }), b4 = [0, 0, 0, 0];
+        V.forEach(function (v) { b4[v >= 91 ? 0 : v >= 76 ? 1 : v >= 51 ? 2 : 3]++; });
+        seg = [{ v: b4[0], l: "91–100", c: "--c1" }, { v: b4[1], l: "76–90", c: "--c2" }, { v: b4[2], l: "51–75", c: "--c3" }, { v: b4[3], l: "0–50", c: "--c4" }]; big = String(V.length); ttl = D.band.replace("%", k === "r2" ? "2" : "1"); sub = D.bandS;
+      }
+      var G = {}; T.forEach(function (x) { var s = S[x.subject_id], g = (s && s.grp) || "—", o = G[g] || (G[g] = { a: 0, r: [] }); o.a += +x.absences || 0; ["r1", "r2"].forEach(function (k2) { if (x[k2] != null) o.r.push(+x[k2]); }); });
+      var keys = Object.keys(G).filter(function (g) { return g !== "—"; }), anyR = keys.some(function (g) { return G[g].r.length; }), rows;
+      if (anyR) rows = keys.filter(function (g) { return G[g].r.length; }).map(function (g) { return { l: g, v: G[g].r.reduce(function (a, b) { return a + b; }, 0) / G[g].r.length }; }).sort(function (a, b) { return b.v - a.v; });
+      else rows = keys.map(function (g) { return { l: g, v: G[g].a }; }).filter(function (x) { return x.v; }).sort(function (a, b) { return b.v - a.v; });
+      rows = rows.slice(0, 6);
+      put(donutCard(ttl, sub, seg, big, M.length ? D.cnt : D.cntB), anyR ? hbarsCard(D.grpR, D.of100, rows, 100, n1) : hbarsCard(D.grpA, D.top6, rows, Math.max.apply(null, rows.map(function (x) { return x.v; }).concat([1]))));
+    }, function () {});
+  } else {
+    subjCache().then(function (all) {
+      var my = (all || []).filter(function (s) { return !s.archived && mySubj(s); }), ids = my.map(function (s) { return s.id; });
+      if (!ids.length) return;
+      return Promise.all([allRows(function () { return sb.from("grades").select("subject_id, value").in("subject_id", ids).eq("kind", "w").order("subject_id"); }), allRows(function () { return sb.from("mf_attendance").select("status").in("subject_id", ids).order("subject_id"); })]).then(function (rs) {
+        var A = {}; (rs[0].data || []).forEach(function (g) { if (!isNaN(+g.value)) (A[g.subject_id] = A[g.subject_id] || []).push(+g.value); });
+        var rows = my.filter(function (s) { return A[s.id]; }).map(function (s) { return { l: s.name + (s.grp ? " · " + s.grp : ""), v: A[s.id].reduce(function (a, b) { return a + b; }, 0) / A[s.id].length }; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 6);
+        var at = rs[1].data || [];
+        put(donutCard(D.attT, D.attTS, attSegs(at), attPct(at), D.attC), hbarsCard(D.subT, D.of10, rows, 10, n1));
+      });
+    }).catch(function () {});
+  }
+}
+Object.assign(S.ru, {
+  dshNo: "Пока нет данных",
+  dshAt: { p: "Был", e: "Уважительная", l: "Опоздал", a: "Не был" },
+  dsh: { t: "Обзор", att: "Посещаемость", attS: "все занятия", attC: "посещаемость", wk: "Неделя", wkT: "Средний балл по неделям", of10: "из 10", of100: "из 100",
+    attT: "Посещаемость студентов", attTS: "ваши предметы", subT: "Средний балл по предметам", marks: "Итоговые оценки", marksS: "по всем предметам", band: "Рубеж %", bandS: "баллы студентов", cntB: "результатов",
+    cnt: "оценок", grpR: "Средний рубеж по группам", grpA: "Пропуски по группам", top6: "больше всего" }
+});
+Object.assign(S.tj, {
+  dshNo: "Ҳоло маълумот нест",
+  dshAt: { p: "Ҳозир", e: "Узрнок", l: "Дер омад", a: "Ғоиб" },
+  dsh: { t: "Шарҳ", att: "Давомот", attS: "ҳамаи дарсҳо", attC: "давомот", wk: "Ҳафта", wkT: "Баҳои миёна аз рӯи ҳафтаҳо", of10: "аз 10", of100: "аз 100",
+    attT: "Давомоти донишҷӯён", attTS: "фанҳои шумо", subT: "Баҳои миёна аз рӯи фанҳо", marks: "Баҳоҳои ниҳоӣ", marksS: "аз рӯи ҳамаи фанҳо", band: "Рубежи %", bandS: "холҳои донишҷӯён", cntB: "натиҷа",
+    cnt: "баҳо", grpR: "Рубежи миёна аз рӯи гурӯҳҳо", grpA: "Ғоибҳо аз рӯи гурӯҳҳо", top6: "аз ҳама зиёд" }
 });
 
 try { var cs0 = JSON.parse(localStorage.getItem("mf_sched") || "null"); if (cs0 && cs0.v) applySchedule(cs0.v); } catch (x) {}
