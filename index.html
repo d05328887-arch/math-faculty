@@ -1249,7 +1249,8 @@ if(nfOn()){setTimeout(tgCheck,4000);setInterval(function(){if(document.visibilit
 <style id="ocean">
 /* ===== Тема «Море»: ночное море, корабль, бумажные волны, стеклянные карточки ===== */
 :root[data-theme="dark"] body{background:radial-gradient(130% 70% at 78% 0%,#0B3642 0%,#061A21 58%) fixed!important}
-:root[data-theme="dark"] header{background:rgba(4,21,27,.9)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)!important}
+/* без размытия: размытие у шапки ломает открытое меню на телефоне (меню сжимается до высоты шапки) */
+:root[data-theme="dark"] header{background:#04151B!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-bottom:1px solid var(--line)!important}
 :root[data-theme="dark"] nav .brand img{box-shadow:0 0 0 2px rgba(53,201,195,.35)}
 :root[data-theme="dark"] #nav.open{background:#061A21!important}
 /* заголовки — антиква, как в образце; под заголовком страницы короткая бирюзовая линия */
@@ -1515,6 +1516,6 @@ render();
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="cloud.js?v=35"></script>
+<script src="cloud.js?v=36"></script>
 </body>
 </html>
