@@ -1,6 +1,6 @@
 // Сайт работает и без интернета: страницы и данные берутся из сохранённой копии.
 // Личные данные (ответы сервера) лежат отдельно в 'mf-api' и стираются при выходе.
-var STATIC = 'mf5', API = 'mf-api';
+var STATIC = 'mf6', API = 'mf-api';
 self.addEventListener('install', function () { self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {

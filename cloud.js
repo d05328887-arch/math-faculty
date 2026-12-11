@@ -355,6 +355,8 @@ function role() { return ME ? ME.role : null; }
 function isMember() { return !!ME && !ME.blocked && ME.role !== "pending" && !MFA_NEED; }
 function isAdmin() { return isMember() && ME.role === "admin"; }
 function isTeacher() { return isMember() && ME.role === "teacher"; }
+// сотрудник деканата: администратор внёс его в список (Админ → Настройки)
+function isDean() { return isMember() && (ME.role === "teacher" || ME.role === "admin") && (SET.deanat || []).indexOf(ME.id) > -1; }
 function live(p) { return p && !p.blocked; }
 function needSql(err) { var m = String((err && (err.message || err.code)) || err || ""); return /does not exist|schema cache|PGRST20[25]|42P01|42883|Bucket not found/i.test(m); }
 function errText(err) { return needSql(err) ? t("needSql") : t("err") + ": " + ((err && err.message) || err); }
@@ -377,12 +379,13 @@ function fetchAll(mk, size) {
 function allRows(mk) { return fetchAll(mk).then(function (d) { return { data: d, error: null }; }, function (err) { return { data: null, error: err }; }); }
 function loadSettings() {
   return sb.from("mf_settings").select("*").neq("key", "schedule").then(function (r) {
-    SET.ok = !r.error; SET.perms = null; SET.sem = null; SET.specs = null;
+    SET.ok = !r.error; SET.perms = null; SET.sem = null; SET.specs = null; SET.deanat = [];
     (r.data || []).forEach(function (x) {
       if (x.key === "perms") SET.perms = x.value;
       if (x.key === "semester") SET.sem = x.value && x.value.start || null;
       if (x.key === "specs" && x.value && Array.isArray(x.value.list)) SET.specs = x.value.list;
       if (x.key === "backup") SET.backup = x.value;
+      if (x.key === "deanat" && Array.isArray(x.value)) SET.deanat = x.value;
     });
   }, function () { SET.ok = false; });
 }
@@ -483,11 +486,11 @@ function homeFill() {
   var w = String(ME.full_name || "").trim().split(/\s+/), nm = w.slice(0, 2).join(" ") || ME.login || "";
   var ini = ((w[0] || ME.login || "?").charAt(0) + (w[1] || "").charAt(0)).toUpperCase(), bh = hg.closest(".bh");
   hg.innerHTML = '<small>' + e(gr) + '</small>' + e(nm);
-  hs.textContent = ME.role === "student" && ME.grp ? t("grp") + " " + ME.grp : (t("role")[ME.role] || "");
+  hs.textContent = ME.role === "student" && ME.grp ? t("grp") + " " + ME.grp : (t("role")[ME.role] || "") + (isDean() ? " · " + t("deanRole") : "");
   if (bh && !bh.querySelector(".hav")) { bh.classList.add("me"); hg.insertAdjacentHTML("beforebegin", '<div class="hav" aria-hidden="true">' + e(ini) + '</div>'); bh.insertAdjacentHTML("beforeend", '<div class="hst" id="hst"></div>'); heroStats($("hst")); }
   if ($("hm-today")) { todayCard($("hm-today")); if (ME.role !== "student") startBtn($("hm-today")); }
   if (ME.role === "student") { if ($("hm-hw")) hwStudent($("hm-hw")); if ($("hm-ts")) myTests($("hm-ts")); }
-  remCard($("hm-rem")); actCard($("hm-act")); filesCard($("hm-cf")); pushCard($("hm-push")); homeTg($("hm-tg"));
+  remCard($("hm-rem")); actCard($("hm-act")); examCard($("hm-ex")); filesCard($("hm-cf")); pushCard($("hm-push")); homeTg($("hm-tg"));
   setTimeout(tour, 400);
   var q = $("hm-quick"); if (!q) return;
   var SUB = t("qkS"), out = [], CH = '<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
@@ -4646,6 +4649,78 @@ Object.assign(S.tj, {
   impGrpFor: "Гурӯҳ барои % нафаре, ки гурӯҳашон нишон дода нашудааст", impList: "Тамоми рӯйхат", impAllOld: "Ҳама аллакай дар сайт ҳастанд.", impXl: "Логин ва паролҳо (Excel)", impPr: "Чоп аз рӯи гурӯҳҳо", impSynced: "Гурӯҳҳо: %1, фанҳо илова шуд: %2, сабт ба фанҳо: %3.",
   dsT: "Ҷамъбасти пешрафт", dsHint: "Барои деканат: баҳои миёна, қарзҳо (баҳоҳои Fx ва F), ғоибҳо ва супоришҳое, ки донишҷӯ сари вақт насупоридааст.", dsAll: "Ҳамаи гурӯҳҳо", dsShow: "Нишон додан", dsXl: "Excel", dsHw: "Супоришҳои насупорида", dsDebtN: "Бо қарз", dsDebtL: "Қарзҳо аз рӯи фанҳо", dsSheet: "Ҷамъбаст",
   dsLine: "донишҷӯён: %1, фанҳо: %2, супоришҳо бо мӯҳлат: %3", dsSumL: "Баҳои миёнаи гурӯҳ: %1. Бо қарз: %2. Ғоибҳо: %3. Супоришҳои насупорида: %4."
+});
+
+
+/* ---------- деканат: расписание сессии (даты экзаменов и пересдач) ---------- */
+// на главной у сотрудника деканата: ближайшие экзамены и кнопка открыть расписание сессии
+function examCard(el) {
+  if (!el || !isDean() || isAdmin()) { if (el) el.innerHTML = ""; return; }
+  sb.from("mf_exams").select("id, at").gte("at", new Date().toISOString()).order("at").then(function (r) {
+    if (!$("hm-ex")) return;
+    var n = (r.data || []).length;
+    el.innerHTML = '<section class="rem card"><h3>📝 ' + e(t("exT")) + '</h3><p class="sub">' + e(t("exHomeS")) + '</p><button type="button" class="rem-i" data-exo="1"><span>' + e(t("exOpen")) + '</span><b>' + e(t("exHomeN").replace("%", n)) + '</b></button></section>';
+    el.onclick = function (ev) { if (ev.target.closest("[data-exo]")) examDlg(); };
+  }, function () {});
+}
+function examDlg() {
+  var box = modal('<div class="cl-act" style="justify-content:flex-end;margin:0"><button type="button" class="cl-b" data-x="1">' + e(t("close")) + '</button></div><div id="exw"><p class="sub">' + e(t("loading")) + '</p></div>', 760);
+  Promise.all([
+    allRows(function () { return sb.from("profiles").select("id, role, grp, blocked").eq("role", "student").order("id"); }),
+    subjCache()
+  ]).then(function (rs) {
+    var w = box.querySelector("#exw"); if (!w) return;
+    w.innerHTML = examsSection(); bindExams(rs[0].data || [], (rs[1] || []).filter(function (s) { return !s.archived; }));
+  }, function (err) { var w = box.querySelector("#exw"); if (w) w.innerHTML = '<p class="cl-msg bad">' + e(errText(err)) + '</p>'; });
+}
+// администратор: кто в деканате
+ADM_EXTRA.push(function (all) {
+  var staff = all.filter(function (u) { return (u.role === "teacher" || u.role === "admin") && !u.blocked; }).sort(function (a, b) { return String(a.full_name || a.login).localeCompare(String(b.full_name || b.login), "ru"); });
+  return '<div class="adm-t" data-tab="settings" hidden id="dean-w"><h2>🏛 ' + e(t("deanT")) + '</h2><div class="card cl-f"><p class="cl-note">' + e(t("deanHint")) + '</p><div id="deanl"></div>' +
+    '<div class="row" style="gap:8px"><input class="cl-in" id="deani" list="dean-dl" placeholder="' + e(t("deanPh")) + '" autocomplete="off" style="flex:1 1 220px"><button type="button" class="cl-b pri" id="deana">' + e(t("deanAdd")) + '</button></div>' +
+    '<datalist id="dean-dl">' + staff.map(function (u) { return '<option value="' + e((u.full_name || u.login) + " (" + u.login + ")") + '">'; }).join("") + '</datalist><p class="cl-msg" id="mdean"></p></div></div>';
+});
+ADM_BIND.push(function (tb, all) {
+  var w = $("dean-w"); if (!w || w.dataset.b) return; w.dataset.b = "1";
+  var P = {}; all.forEach(function (u) { P[u.id] = u; });
+  function draw() {
+    var L = (SET.deanat || []).filter(function (id) { return P[id]; });
+    $("deanl").innerHTML = L.length ? L.map(function (id) { var u = P[id]; return '<div class="row dean-r" data-id="' + e(id) + '"><span><b>' + e(u.full_name || u.login) + '</b> <span class="sub">' + e(u.login) + (u.blocked ? " · 🔒" : "") + '</span></span><button type="button" class="cl-b dng" data-dr="1" aria-label="' + e(t("del")) + '">✕</button></div>'; }).join("") : '<p class="sub">' + e(t("deanNone")) + '</p>';
+  }
+  function save(list, okMsg) {
+    var m = $("mdean"); msg(m, t("loading"));
+    sb.from("mf_settings").upsert({ key: "deanat", value: list }).then(function (r) {
+      if (r.error) return msg(m, errText(r.error), true);
+      SET.deanat = list; draw(); msg(m, okMsg);
+    });
+  }
+  $("deana").onclick = function () {
+    var v = $("deani").value.trim(), mm = /\(([^()]+)\)\s*$/.exec(v), lg = mm ? mm[1].toLowerCase() : "", k = nkey(v);
+    var u = all.filter(function (x) { return (x.role === "teacher" || x.role === "admin") && !x.blocked && ((lg && String(x.login).toLowerCase() === lg) || (!lg && nkey(x.full_name) === k)); })[0];
+    if (!u) return msg($("mdean"), t("deanNotFound"), true);
+    var list = (SET.deanat || []).filter(function (id) { return P[id]; });
+    if (list.indexOf(u.id) > -1) return msg($("mdean"), t("deanAlready"));
+    $("deani").value = "";
+    save(list.concat([u.id]), t("deanAdded").replace("%", u.full_name || u.login));
+  };
+  $("deani").onkeydown = function (ev) { if (ev.key === "Enter") { ev.preventDefault(); $("deana").click(); } };
+  $("deanl").onclick = function (ev) {
+    var b = ev.target.closest ? ev.target.closest("[data-dr]") : null; if (!b) return;
+    var id = b.closest("[data-id]").dataset.id, u = P[id];
+    if (!confirm(t("deanDelQ").replace("%", u ? u.full_name || u.login : ""))) return;
+    save((SET.deanat || []).filter(function (x) { return x !== id && P[x]; }), t("saved"));
+  };
+  draw();
+});
+Object.assign(S.ru, {
+  deanRole: "деканат", deanT: "Сотрудники деканата", deanHint: "Эти сотрудники могут ставить, менять и удалять даты экзаменов и пересдач (расписание сессии). Кнопка появится у них на главной. Остальное у них — как у обычного преподавателя.",
+  deanPh: "Начните вводить ФИО", deanAdd: "Добавить", deanNone: "Пока никого. Добавьте сотрудников деканата.", deanNotFound: "Такого сотрудника нет. Выберите из подсказок под полем.", deanAlready: "Он уже в списке.", deanAdded: "%: теперь может ставить даты экзаменов.", deanDelQ: "Убрать % из деканата? Он больше не сможет менять расписание сессии.",
+  exHomeS: "Вы в деканате: ставьте даты экзаменов и пересдач. Студенты и преподаватели увидят их у себя в кабинете.", exOpen: "Открыть расписание сессии", exHomeN: "впереди: %"
+});
+Object.assign(S.tj, {
+  deanRole: "деканат", deanT: "Кормандони деканат", deanHint: "Ин кормандон санаҳои имтиҳон ва аз нав супориданро гузошта, иваз ва нест карда метавонанд (ҷадвали имтиҳонот). Тугма дар саҳифаи асосии онҳо пайдо мешавад. Дигар ҳуқуқҳояшон — мисли омӯзгори оддӣ.",
+  deanPh: "Ному насабро нависед", deanAdd: "Илова кардан", deanNone: "Ҳоло касе нест. Кормандони деканатро илова кунед.", deanNotFound: "Чунин корманд нест. Аз пешниҳодҳои зери майдон интихоб кунед.", deanAlready: "Ӯ аллакай дар рӯйхат аст.", deanAdded: "%: акнун санаҳои имтиҳонро гузошта метавонад.", deanDelQ: "%-ро аз деканат хориҷ кунем? Ӯ дигар ҷадвали имтиҳонотро иваз карда наметавонад.",
+  exHomeS: "Шумо дар деканат ҳастед: санаҳои имтиҳон ва аз нав супориданро гузоред. Донишҷӯён ва омӯзгорон онро дар кабинети худ мебинанд.", exOpen: "Кушодани ҷадвали имтиҳонот", exHomeN: "дар пеш: %"
 });
 
 try { var cs0 = JSON.parse(localStorage.getItem("mf_sched") || "null"); if (cs0 && cs0.v) applySchedule(cs0.v); } catch (x) {}
