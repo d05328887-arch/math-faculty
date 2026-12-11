@@ -355,6 +355,10 @@ function role() { return ME ? ME.role : null; }
 function isMember() { return !!ME && !ME.blocked && ME.role !== "pending" && !MFA_NEED; }
 function isAdmin() { return isMember() && ME.role === "admin"; }
 function isTeacher() { return isMember() && ME.role === "teacher"; }
+// главный администратор — один; остальные администраторы — заместители (всё, кроме изменений главного и назначения администраторов)
+function isOwner() { return isAdmin() && !!SET.owner && SET.owner === ME.id; }
+function isDeputy() { return isAdmin() && !!SET.owner && SET.owner !== ME.id; }
+function adminKind(u) { return u && u.role === "admin" && SET.owner ? (u.id === SET.owner ? "owner" : "deputy") : ""; }
 // сотрудник деканата: администратор внёс его в список (Админ → Настройки)
 function isDean() { return isMember() && (ME.role === "teacher" || ME.role === "admin") && (SET.deanat || []).indexOf(ME.id) > -1; }
 function live(p) { return p && !p.blocked; }
@@ -378,14 +382,16 @@ function fetchAll(mk, size) {
 // то же, но в виде { data, error }, как обычный ответ Supabase
 function allRows(mk) { return fetchAll(mk).then(function (d) { return { data: d, error: null }; }, function (err) { return { data: null, error: err }; }); }
 function loadSettings() {
-  return sb.from("mf_settings").select("*").neq("key", "schedule").then(function (r) {
-    SET.ok = !r.error; SET.perms = null; SET.sem = null; SET.specs = null; SET.deanat = [];
+  var ow = sb.from("mf_owner").select("user_id").then(function (r) { SET.owner = (r.data && r.data[0] || {}).user_id || null; }, function () { SET.owner = null; });
+  return Promise.all([ow, sb.from("mf_settings").select("*").neq("key", "schedule")]).then(function (rr) { var r = rr[1];
+    SET.ok = !r.error; SET.perms = null; SET.sem = null; SET.specs = null; SET.deanat = []; SET.promote = {};
     (r.data || []).forEach(function (x) {
       if (x.key === "perms") SET.perms = x.value;
       if (x.key === "semester") SET.sem = x.value && x.value.start || null;
       if (x.key === "specs" && x.value && Array.isArray(x.value.list)) SET.specs = x.value.list;
       if (x.key === "backup") SET.backup = x.value;
       if (x.key === "deanat" && Array.isArray(x.value)) SET.deanat = x.value;
+      if (x.key === "promote" && x.value) SET.promote = x.value;
     });
   }, function () { SET.ok = false; });
 }
@@ -486,7 +492,7 @@ function homeFill() {
   var w = String(ME.full_name || "").trim().split(/\s+/), nm = w.slice(0, 2).join(" ") || ME.login || "";
   var ini = ((w[0] || ME.login || "?").charAt(0) + (w[1] || "").charAt(0)).toUpperCase(), bh = hg.closest(".bh");
   hg.innerHTML = '<small>' + e(gr) + '</small>' + e(nm);
-  hs.textContent = ME.role === "student" && ME.grp ? t("grp") + " " + ME.grp : (t("role")[ME.role] || "") + (isDean() ? " · " + t("deanRole") : "");
+  hs.textContent = ME.role === "student" && ME.grp ? t("grp") + " " + ME.grp : (adminKind(ME) ? t(adminKind(ME) === "owner" ? "ownerL" : "deputyL") : (t("role")[ME.role] || "")) + (isDean() ? " · " + t("deanRole") : "");
   if (bh && !bh.querySelector(".hav")) { bh.classList.add("me"); hg.insertAdjacentHTML("beforebegin", '<div class="hav" aria-hidden="true">' + e(ini) + '</div>'); bh.insertAdjacentHTML("beforeend", '<div class="hst" id="hst"></div>'); heroStats($("hst")); }
   if ($("hm-today")) { todayCard($("hm-today")); if (ME.role !== "student") startBtn($("hm-today")); }
   if (ME.role === "student") { if ($("hm-hw")) hwStudent($("hm-hw")); if ($("hm-ts")) myTests($("hm-ts")); }
@@ -2244,13 +2250,15 @@ function adminV() {
     (rs[5].data || []).forEach(function (x) { (PK[x.parent_id] = PK[x.parent_id] || []).push(x.student_id); });
     var CUR_OK = !rs[4].error;
     function tOpts(sel) { return '<option value="">—</option>' + staff.map(function (u) { return '<option value="' + u.id + '"' + (u.id === sel ? " selected" : "") + '>' + e(u.full_name || u.login) + '</option>'; }).join(""); }
-    function roleSel(u, list) { return '<select data-f="role"' + (u.id === ME.id ? " disabled" : "") + '>' + list.map(function (r) { return '<option value="' + r + '"' + (u.role === r ? " selected" : "") + '>' + e(t("role")[r]) + '</option>'; }).join("") + '</select>'; }
+    function roleSel(u, list) { var dep = isDeputy(); if (dep && u.role !== "admin") list = list.filter(function (r) { return r !== "admin"; }); return '<select data-f="role"' + (u.id === ME.id || (dep && u.role === "admin") ? " disabled" : "") + '>' + list.map(function (r) { return '<option value="' + r + '"' + (u.role === r ? " selected" : "") + '>' + e(t("role")[r]) + '</option>'; }).join("") + '</select>'; }
     function acts(u) {
+      if (lockedFor(u)) return '<td class="u-act"><span class="sub">👑 ' + e(t("ownerOnly")) + '</span></td>';
       return '<td class="u-act" style="white-space:nowrap"><button class="cl-b pri" data-sv="1">' + e(t("save")) + '</button> <button class="cl-b" data-pw="1" title="' + e(t("pwBtn")) + '">🔑</button>' + (u.role === "student" ? ' <button class="cl-b" data-tr="1" title="' + e(t("trBtn")) + '">📘</button>' : '') +
-        (u.id === ME.id ? '' : ' <button class="cl-b dng" data-del="1" title="' + e(t("delUser")) + '">🗑 ' + e(t("delUser")) + '</button>') + '</td>';
+        (u.id === ME.id || (isDeputy() && u.role === "admin") ? '' : ' <button class="cl-b dng" data-del="1" title="' + e(t("delUser")) + '">🗑 ' + e(t("delUser")) + '</button>') + '</td>';
     }
     function srch(u) { return e(((u.full_name || "") + " " + (u.login || "") + " " + (u.grp || "") + " " + (u.spec || "")).toLowerCase()); }
-    function nm(u) { return '<td class="nm l"><input data-f="full_name" value="' + e(u.full_name || "") + '" maxlength="120" style="width:220px" aria-label="' + e(t("fio")) + '"></td><td class="u-lg" data-l="' + e(t("lg")) + '">' + e(u.login) + '</td><td class="u-pw" data-l="' + e(t("pw")) + '">' + (CREDS[u.id] ? '<code>' + e(CREDS[u.id].password) + '</code>' : '<span class="sub">—</span>') + '</td>'; }
+    function lockedFor(u) { return isDeputy() && u.id === SET.owner; }
+    function nm(u) { var k = adminKind(u); return '<td class="nm l"><input data-f="full_name" value="' + e(u.full_name || "") + '" maxlength="120" style="width:220px" aria-label="' + e(t("fio")) + '"' + (lockedFor(u) ? ' disabled' : '') + '>' + (k ? ' <span class="tag adm-' + k + '">' + e(t(k === "owner" ? "ownerTag" : "deputyTag")) + '</span>' : '') + '</td><td class="u-lg" data-l="' + e(t("lg")) + '">' + e(u.login) + '</td><td class="u-pw" data-l="' + e(t("pw")) + '">' + (CREDS[u.id] ? '<code>' + e(CREDS[u.id].password) + '</code>' : '<span class="sub">—</span>') + '</td>'; }
     function dept(u) { return '<td data-l="' + e(t("dept")) + '"><select data-f="dept"><option value="">—</option>' + deptOpts(u.dept || "") + '</select></td>'; }
     function grp(u) { return '<td data-l="' + e(t("grp")) + '"><input data-f="grp" value="' + e(u.grp || "") + '" maxlength="40" style="width:110px"></td>'; }
     function spc(u) { return '<td data-l="' + e(t("spec")) + '"><select data-f="spec">' + specOpts(u.spec || "") + '</select></td>'; }
@@ -3210,8 +3218,8 @@ Object.assign(S.ru, {
   crFor: "Справка выдана для предъявления: %", crPlace: "по месту требования",
   smT: "Переход на новый семестр", smHint: "Порядок: 1) сохраните копию; 2) отправьте предметы текущего семестра в архив (баллы сохранятся и будут в зачётке); 3) в конце учебного года переведите студентов на следующий курс; 4) загрузите новое расписание во вкладке «Расписание»; 5) создайте предметы нового семестра; 6) укажите дату начала семестра выше.",
   smLabel: "Название семестра для архива", smArch: "Отправить в архив предметов: %", smArchQ: "Отправить %1 предметов в архив «%2»? Изменить баллы в них сможет только администратор.",
-  smArchOk: "В архив отправлено предметов: %", smProm: "Перевод на следующий курс", smPromHint: "Делается один раз в год, в конце учебного года. Номер группы увеличится: 101а → 201а. Кураторы переходят вместе с группами.",
-  smGrad: "Выпускникам (4 курс) закрыть вход (оценки сохранятся)", smPromBtn: "Перевести студентов", smPromQ: "Перевести на следующий курс студентов: %? Это действие делается один раз в год.",
+  smArchOk: "В архив отправлено предметов: %", smProm: "Перевод на следующий курс", smPromHint: "Сайт сам переводит всех студентов на курс выше 1 сентября в 00:05: 403а → 503а. Последний — 5 курс: они становятся выпускниками. Кураторы переходят вместе с группами, предметы прошлого года уходят в архив (баллы остаются в зачётке). Отменить перевод можно в течение 30 дней.",
+  smGrad: "Выпускникам (% курс) закрыть вход (оценки сохранятся)", smPromBtn: "Перевести студентов", smPromQ: "Перевести на следующий курс студентов: %? Это действие делается один раз в год.",
   smPromOk: "Переведено студентов: %1, выпускников: %2", smSync: "Создать предметы нового семестра для всех групп (по расписанию)", smSyncOk: "Готово: групп %1, новых предметов %2",
   smGradL: "выпуск", showArch: "Показать архив", archS: "архив",
   chMarks: "Итоговые оценки", chGroups: "Средний итог по группам", chWeek: "Средний дневной балл по неделям (из 10)", chAtt: "Посещаемость по неделям, %", chAll: "Весь факультет", chNo: "Пока нет данных для графика.", chWk: "неделя с"
@@ -3258,8 +3266,8 @@ Object.assign(S.tj, {
   crFor: "Маълумотнома барои пешниҳод дода шуд: %", crPlace: "ба ҷои талаб",
   smT: "Гузариш ба семестри нав", smHint: "Тартиб: 1) нусха нигоҳ доред; 2) фанҳои семестри ҷориро ба бойгонӣ фиристед (баҳоҳо нигоҳ дошта мешаванд ва дар дафтарча мемонанд); 3) дар охири соли таҳсил донишҷӯёнро ба курси навбатӣ гузаронед; 4) ҷадвали навро дар ҷадвалчаи «Ҷадвал» бор кунед; 5) фанҳои семестри навро созед; 6) санаи оғози семестрро дар боло нишон диҳед.",
   smLabel: "Номи семестр барои бойгонӣ", smArch: "Ба бойгонӣ фиристодани фанҳо: %", smArchQ: "%1 фанро ба бойгонии «%2» фиристем? Баҳоҳоро дар онҳо танҳо маъмур иваз карда метавонад.",
-  smArchOk: "Ба бойгонӣ фиристода шуд: %", smProm: "Гузариш ба курси навбатӣ", smPromHint: "Як бор дар сол, дар охири соли таҳсил. Рақами гурӯҳ зиёд мешавад: 101а → 201а. Кураторҳо бо гурӯҳҳо мегузаранд.",
-  smGrad: "Ба хатмкунандагон (курси 4) воридшавиро пӯшидан (баҳоҳо мемонанд)", smPromBtn: "Гузаронидани донишҷӯён", smPromQ: "Донишҷӯёнро ба курси навбатӣ гузаронем: %? Ин як бор дар сол иҷро мешавад.",
+  smArchOk: "Ба бойгонӣ фиристода шуд: %", smProm: "Гузариш ба курси навбатӣ", smPromHint: "Сайт худаш ҳамаи донишҷӯёнро 1 сентябр соати 00:05 ба курси болотар мегузаронад: 403а → 503а. Охирин — курси 5: онҳо хатмкунанда мешаванд. Кураторҳо бо гурӯҳҳо мегузаранд, фанҳои соли гузашта ба бойгонӣ мераванд (холҳо дар дафтарча мемонанд). Гузаришро дар давоми 30 рӯз бекор кардан мумкин аст.",
+  smGrad: "Ба хатмкунандагон (курси %) воридшавиро пӯшидан (баҳоҳо мемонанд)", smPromBtn: "Гузаронидани донишҷӯён", smPromQ: "Донишҷӯёнро ба курси навбатӣ гузаронем: %? Ин як бор дар сол иҷро мешавад.",
   smPromOk: "Гузаронида шуд: %1, хатмкунандагон: %2", smSync: "Сохтани фанҳои семестри нав барои ҳамаи гурӯҳҳо (аз рӯи ҷадвал)", smSyncOk: "Тайёр: гурӯҳҳо %1, фанҳои нав %2",
   smGradL: "хатм", showArch: "Нишон додани бойгонӣ", archS: "бойгонӣ",
   chMarks: "Баҳоҳои ниҳоӣ", chGroups: "Ҷамъбасти миёна аз рӯи гурӯҳҳо", chWeek: "Баҳои миёнаи рӯзона аз рӯи ҳафтаҳо (аз 10)", chAtt: "Иштирок аз рӯи ҳафтаҳо, %", chAll: "Тамоми факулта", chNo: "Ҳоло барои график маълумот нест.", chWk: "ҳафта аз"
@@ -3277,6 +3285,7 @@ function modal(html, wide) {
   box.addEventListener("click", function (ev) { var d = ev.target.dataset || {}; if (ev.target === box || d.x) box.remove(); });
   return box;
 }
+function promMax() { return (SET.promote && +SET.promote.max) || 5; }
 function courseOf(g) { var m = /^\s*(\d)/.exec(g || ""); return m ? +m[1] : null; }
 function nextGroup(g) { return String(g).replace(/^(\s*)(\d)/, function (m, sp, d) { return sp + (+d + 1); }); }
 function mkWord(mk) { return mk === "5" ? t("mk5") : mk === "4" ? t("mk4") : mk === "3" ? t("mk3") : mk ? t("mkF") : ""; }
@@ -3790,10 +3799,11 @@ ADM_EXTRA.push(function (all, ss) {
     '<div class="cl-act" style="margin:0"><button type="button" class="cl-b" data-bk="1">⬇ 1. ' + e(t("bkBtn")) + '</button></div>' +
     '<label>' + e(t("smLabel")) + '<input class="cl-in" id="sml" maxlength="60" value="' + e(curSemLabel()) + '"></label>' +
     '<div class="cl-act" style="margin:0"><button type="button" class="cl-b pri" id="bsma"' + (cur ? '' : ' disabled') + '>📦 2. ' + e(t("smArch").replace("%", cur)) + '</button></div>' +
-    '<details><summary style="cursor:pointer;font-weight:600">⬆ 3. ' + e(t("smProm")) + '</summary><p class="cl-note" style="margin-top:6px">' + e(t("smPromHint")) + '</p>' +
-    '<div class="jt"><table><tr><th class="nm">' + e(t("grp")) + '</th><th>→</th><th>' + e(t("studsN")) + '</th></tr>' + gl.map(function (g) { var c = courseOf(g); return '<tr><td class="nm l">' + e(g) + '</td><td>' + (c == null ? '—' : c >= 4 ? '🎓 ' + e(t("smGradL")) : e(nextGroup(g))) + '</td><td>' + G[g] + '</td></tr>'; }).join("") + '</table></div>' +
-    '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="smg" style="width:22px;height:22px"> ' + e(t("smGrad")) + '</label>' +
-    '<div class="cl-act"><button type="button" class="cl-b pri" id="bsmp"' + (gl.length ? '' : ' disabled') + '>⬆ ' + e(t("smPromBtn")) + '</button></div></details>' +
+    '<details open><summary style="cursor:pointer;font-weight:600">⬆ 3. ' + e(t("smProm")) + '</summary><p class="cl-note" style="margin-top:6px">' + e(t("smPromHint")) + '</p>' +
+    '<div class="jt"><table><tr><th class="nm">' + e(t("grp")) + '</th><th>→</th><th>' + e(t("studsN")) + '</th></tr>' + gl.map(function (g) { var c = courseOf(g); return '<tr><td class="nm l">' + e(g) + '</td><td>' + (c == null ? '—' : c >= promMax() ? '🎓 ' + e(t("smGradL")) : e(nextGroup(g))) + '</td><td>' + G[g] + '</td></tr>'; }).join("") + '</table></div>' +
+    '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="sma" style="width:22px;height:22px"' + (SET.promote.auto === false ? '' : ' checked') + '> ' + e(t("smAuto")) + '</label>' +
+    '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="smg" style="width:22px;height:22px"' + (SET.promote.grad_block === false ? '' : ' checked') + '> ' + e(t("smGrad").replace("%", promMax())) + '</label>' +
+    '<div id="smlast"></div><div class="cl-act"><button type="button" class="cl-b pri" id="bsmp"' + (gl.length ? '' : ' disabled') + '>⬆ ' + e(t("smPromNow")) + '</button></div></details>' +
     '<div class="cl-act" style="margin:0"><button type="button" class="cl-b pri" id="bsms"' + (SCH() ? '' : ' disabled') + '>🔄 5. ' + e(t("smSync")) + '</button></div><p class="cl-msg" id="msm"></p></div></div>';
 });
 ADM_BIND.push(function (tb, all, ss) {
@@ -3809,26 +3819,37 @@ ADM_BIND.push(function (tb, all, ss) {
       SUBJ_CACHE = null; msg(m, t("smArchOk").replace("%", (r.data || []).length || n)); reAdmin(1500);
     });
   };
+  // настройки перевода (автоматически 1 сентября, выпускникам закрыть вход)
+  function savePromote(patch) {
+    var v = Object.assign({}, SET.promote || {}, patch);
+    return sb.from("mf_settings").upsert({ key: "promote", value: v }).then(function (r) { if (r.error) return msg(m, errText(r.error), true); SET.promote = v; msg(m, t("saved")); });
+  }
+  $("sma").onchange = function () { savePromote({ auto: this.checked }); };
+  $("smg").onchange = function () { savePromote({ grad_block: this.checked }); };
+  // последний перевод и отмена в течение 30 дней
+  function drawLast() {
+    sb.from("mf_promotions").select("id, at, year, summary, undone_at").order("id", { ascending: false }).limit(1).then(function (r) {
+      var x = (r.data || [])[0], el = $("smlast"); if (!el) return;
+      if (!x) { el.innerHTML = '<p class="cl-note">' + e(t("smNone")) + '</p>'; return; }
+      var sm = x.summary || {}, can = !x.undone_at && Date.now() - new Date(x.at).getTime() < 30 * 864e5;
+      el.innerHTML = '<p class="cl-note">' + e(t("smLast").replace("%1", ftime(x.at)).replace("%2", sm.moved || 0).replace("%3", sm.graduated || 0)) + (x.undone_at ? ' · ' + e(t("smUndone")) : '') + '</p>' +
+        (can ? '<div class="cl-act" style="margin:0"><button type="button" class="cl-b dng" id="bsmu" data-id="' + x.id + '">↩ ' + e(t("smUndo")) + '</button></div>' : '');
+      if ($("bsmu")) $("bsmu").onclick = function () {
+        if (!confirm(t("smUndoQ"))) return;
+        this.disabled = true; msg(m, t("loading"));
+        rpc("mf_promote_undo", { p_id: +this.dataset.id }).then(function (r2) { msg(m, t("smUndoOk").replace("%", (r2.data || {}).restored || 0)); reAdmin(2000); }, function (err) { msg(m, errText(err), true); drawLast(); });
+      };
+    }, function () {});
+  }
+  drawLast();
   $("bsmp").onclick = function () {
-    var studs = all.filter(function (u) { return live(u) && u.role === "student" && u.grp && courseOf(u.grp) != null; }), grad = $("smg").checked;
-    if (!studs.length || !confirm(t("smPromQ").replace("%", studs.length))) return;
-    var btn = this; btn.disabled = true;
-    var BY = {}; studs.forEach(function (u) { (BY[u.grp] = BY[u.grp] || []).push(u.id); });
-    var moved = 0, gone = 0;
-    // сначала запоминаем, кто в какой группе, потом переименовываем — чтобы 101→201 и 201→301 не смешались
-    seq(Object.keys(BY), function (g) {
-      var ids = BY[g], c = courseOf(g);
-      msg(m, g + "…");
-      if (c >= 4) return grad ? seq(ids, function (id) { return rpc("mf_admin_set_blocked", { p_id: id, p_blocked: true }).then(function () { gone++; }); }) : Promise.resolve();
-      return seq(chunks(ids, 100), function (part) { return sb.from("profiles").update({ grp: nextGroup(g) }).in("id", part).then(must).then(function () { moved += part.length; }); });
-    }).then(function () {
-      // кураторы переходят вместе с группами
-      return sb.from("mf_curators").select("*").then(function (r) {
-        if (r.error || !(r.data || []).length) return;
-        var rows = r.data.filter(function (x) { return courseOf(x.grp) != null && courseOf(x.grp) < 4; }).map(function (x) { return { grp: nextGroup(x.grp), teacher_id: x.teacher_id }; });
-        return sb.from("mf_curators").delete().in("grp", r.data.map(function (x) { return x.grp; })).then(function () { return rows.length ? sb.from("mf_curators").insert(rows) : null; });
-      });
-    }).then(function () { msg(m, t("smPromOk").replace("%1", moved).replace("%2", gone)); reAdmin(2000); }, function (err) { btn.disabled = false; msg(m, errText(err), true); });
+    var studs = all.filter(function (u) { return live(u) && u.role === "student" && u.grp && courseOf(u.grp) != null; });
+    var done = SET.promote && +SET.promote.last_year === new Date().getFullYear();
+    if (!studs.length || !confirm((done ? t("smAgainQ") + "\n\n" : "") + t("smPromQ").replace("%", studs.length))) return;
+    var btn = this; btn.disabled = true; msg(m, t("loading"));
+    rpc("mf_promote_year", { p_force: true }).then(function (r) {
+      var d = r.data || {}; msg(m, t("smPromOk").replace("%1", d.moved || 0).replace("%2", d.graduated || 0)); reAdmin(2000);
+    }, function (err) { btn.disabled = false; msg(m, needSql(err) ? t("needSql17") : errText(err), true); });
   };
   $("bsms").onclick = function () {
     var gl = {}; all.forEach(function (u) { if (live(u) && u.role === "student" && u.grp) gl[u.grp] = u.dept || null; });
@@ -4402,12 +4423,19 @@ function filesCard(el) {
   }).catch(function () {});
 }
 // на главной у администратора: заявки на исправление баллов ждут решения
+function promWarn() {
+  var d = new Date(), m = d.getMonth(), day = d.getDate(), p = SET.promote || {};
+  if (!isAdmin() || p.auto === false || m !== 7 || day < 25 || +p.last_year === d.getFullYear()) return "";
+  return '<section class="rem card"><h3>🎓 ' + e(t("smWarnT")) + '</h3><p class="sub">' + e(t("smWarnS").replace("%", promMax())) + '</p><button type="button" class="rem-i" data-pw2="1"><span>' + e(t("smWarnB")) + '</span><b>›</b></button></section>';
+}
 function actCard(el) {
   if (!el || !isAdmin()) return;
+  var warn = promWarn();
+  if (warn) { el.innerHTML = warn; el.onclick = function (ev) { if (ev.target.closest("[data-pw2]")) { ADMTAB = "study"; location.hash = "admin"; } }; }
   sb.from("mf_grade_req").select("id").eq("status", "new").then(function (r) {
-    var n = (r.data || []).length; if (r.error || !n || !$("hm-act")) { el.innerHTML = ""; return; }
-    el.innerHTML = '<section class="rem card"><h3>✏️ ' + e(t("graT")) + '</h3><p class="sub">' + e(t("graHome")) + '</p><button type="button" class="rem-i" data-gq="1"><span>' + e(t("graWait")) + '</span><b>' + n + '</b></button></section>';
-    el.onclick = function (ev) { if (ev.target.closest("[data-gq]")) { ADMTAB = "req"; location.hash = "admin"; } };
+    var n = (r.data || []).length; if (r.error || !n || !$("hm-act")) { el.innerHTML = warn; return; }
+    el.innerHTML = warn + '<section class="rem card"><h3>✏️ ' + e(t("graT")) + '</h3><p class="sub">' + e(t("graHome")) + '</p><button type="button" class="rem-i" data-gq="1"><span>' + e(t("graWait")) + '</span><b>' + n + '</b></button></section>';
+    el.onclick = function (ev) { if (ev.target.closest("[data-gq]")) { ADMTAB = "req"; location.hash = "admin"; } if (ev.target.closest("[data-pw2]")) { ADMTAB = "study"; location.hash = "admin"; } };
   }, function () {});
 }
 
@@ -4830,6 +4858,22 @@ Object.assign(S.tj, {
   dsh: { t: "Шарҳ", att: "Давомот", attS: "ҳамаи дарсҳо", attC: "давомот", wk: "Ҳафта", wkT: "Баҳои миёна аз рӯи ҳафтаҳо", of10: "аз 10", of100: "аз 100",
     attT: "Давомоти донишҷӯён", attTS: "фанҳои шумо", subT: "Баҳои миёна аз рӯи фанҳо", marks: "Баҳоҳои ниҳоӣ", marksS: "аз рӯи ҳамаи фанҳо", band: "Рубежи %", bandS: "холҳои донишҷӯён", cntB: "натиҷа",
     cnt: "баҳо", grpR: "Рубежи миёна аз рӯи гурӯҳҳо", grpA: "Ғоибҳо аз рӯи гурӯҳҳо", top6: "аз ҳама зиёд" }
+});
+
+
+Object.assign(S.ru, {
+  ownerL: "главный администратор", deputyL: "заместитель администратора", ownerTag: "👑 главный", deputyTag: "заместитель", ownerOnly: "меняет только он сам",
+  smAuto: "Переводить автоматически 1 сентября", smPromNow: "Перевести сейчас", smNone: "Переводов ещё не было.", smLast: "Последний перевод: %1 — переведено %2, выпускников %3.", smUndone: "отменён",
+  smUndo: "Отменить перевод", smUndoQ: "Вернуть студентов в прежние группы, открыть вход выпускникам и вернуть предметы из архива?", smUndoOk: "Перевод отменён, студентов возвращено: %.",
+  smAgainQ: "В этом году студентов уже переводили. Перевести ещё раз — на курс выше?", needSql17: "Нужно обновление базы 17 (файл supabase-update-17.sql).",
+  smWarnT: "1 сентября — перевод на следующий курс", smWarnS: "В 00:05 все студенты автоматически перейдут на курс выше, % курс станет выпускниками. Проверьте список или выключите автоперевод.", smWarnB: "Открыть: Админ → Учёба"
+});
+Object.assign(S.tj, {
+  ownerL: "маъмури асосӣ", deputyL: "муовини маъмур", ownerTag: "👑 асосӣ", deputyTag: "муовин", ownerOnly: "танҳо худаш иваз мекунад",
+  smAuto: "1 сентябр худкор гузаронидан", smPromNow: "Ҳозир гузаронидан", smNone: "Ҳанӯз гузариш набуд.", smLast: "Гузариши охирин: %1 — гузаронида шуд %2, хатмкунандагон %3.", smUndone: "бекор шуд",
+  smUndo: "Бекор кардани гузариш", smUndoQ: "Донишҷӯёнро ба гурӯҳҳои пешина баргардонем, ба хатмкунандагон воридшавиро кушоем ва фанҳоро аз бойгонӣ баргардонем?", smUndoOk: "Гузариш бекор шуд, донишҷӯён баргардонида шуданд: %.",
+  smAgainQ: "Имсол донишҷӯён аллакай гузаронида шудаанд. Боз як бор ба курси болотар гузаронем?", needSql17: "Навсозии пойгоҳи 17 лозим аст (файли supabase-update-17.sql).",
+  smWarnT: "1 сентябр — гузариш ба курси навбатӣ", smWarnS: "Соати 00:05 ҳамаи донишҷӯён худкор ба курси болотар мегузаранд, курси % хатмкунанда мешавад. Рӯйхатро санҷед ё гузариши худкорро хомӯш кунед.", smWarnB: "Кушодан: Админ → Таҳсил"
 });
 
 try { var cs0 = JSON.parse(localStorage.getItem("mf_sched") || "null"); if (cs0 && cs0.v) applySchedule(cs0.v); } catch (x) {}
