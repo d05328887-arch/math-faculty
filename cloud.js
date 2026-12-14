@@ -549,7 +549,9 @@ function heroStats(el) {
     staff: '<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.3"/><path d="M15.8 14.2c2.4.1 4.1 1.8 4.7 4.8"/>',
     stud: '<path d="m2.5 9 9.5-4.5L21.5 9 12 13.5z"/><path d="M6.5 11v4.5c1.5 1.3 3.4 2 5.5 2s4-.7 5.5-2V11"/>', subj: '<path d="M4 5.5h6a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2H4zM20 5.5h-6a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2h6z"/>' };
   function key(l) { for (var k in H) if (H[k] === l) return k; return "today"; }
-  function cell(v, l) { return '<div><i class="ki" aria-hidden="true"><svg viewBox="0 0 24 24">' + (KI[key(l)] || KI.today) + '</svg></i><b>' + e(String(v)) + '</b><span>' + e(l) + '</span></div>'; }
+  function cell(v, l) {
+    var k0 = key(l), n0 = parseFloat(String(v).replace(",", ".")), pc = k0 === "avg" ? n0 * 10 : k0 === "att" ? n0 : NaN;
+    return '<div' + (isNaN(pc) ? '' : ' style="--p:' + Math.max(0, Math.min(100, pc)).toFixed(0) + '%"') + '><i class="ki" aria-hidden="true"><svg viewBox="0 0 24 24">' + (KI[key(l)] || KI.today) + '</svg></i><b>' + e(String(v)) + '</b><span>' + e(l) + '</span></div>'; }
   function draw(a, b) { if ($("hst") === el) el.innerHTML = cell(a[0], a[1]) + cell(b[0], b[1]) + cell(n, H.today); }
   if (ME.role === "student") {
     draw(["…", H.avg], ["…", H.att]);
