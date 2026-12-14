@@ -4065,7 +4065,7 @@ function dashCharts(el, T, P, S) {
 var LAST = null;
 function who() { return ME ? ME.id + ME.role + (MFA_NEED ? "m" : "") + JSON.stringify(SET.perms || "") : ""; }
 function unlock() { document.documentElement.classList.remove("mf-lock"); }
-window.MFC = { nav: nav, view: view, bind: bind };
+window.MFC = { nav: nav, view: view, bind: bind, staff: function () { return isAdmin() || isTeacher(); } };
 // Охрана страниц: без входа — только форма входа, после входа — только разрешённые разделы.
 var baseRender = window.render;
 if (typeof baseRender === "function") window.render = function () {

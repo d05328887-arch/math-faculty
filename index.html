@@ -646,6 +646,8 @@ SC.groups.forEach(function(g){var c=g.id.charAt(0);(gs[c]=gs[c]||[]).push(g.id);
 Object.keys(gs).forEach(function(c){o+='<optgroup label="'+c+' '+t.course+'">'+gs[c].map(function(g){return '<option'+(g===SG?" selected":"")+'>'+g+'</option>';}).join("")+'</optgroup>';});
 SC.lessons.forEach(function(x){tl(x).forEach(function(n){teachers[n]=1;});});
 return '<main class="v"><h2>'+t.sch+'</h2><p class="sub">'+t.schSub+'</p><div class="ctl"><label>'+t.byG+'<select id="sg"><option value="">'+t.all+'</option>'+o+'</select></label><label>'+t.byT+'<input id="st" list="tl" value="'+ea(ST)+'" placeholder="'+t.tPh+'"></label><datalist id="tl">'+Object.keys(teachers).sort().map(function(n){return '<option value="'+n+'">';}).join("")+'</datalist></div><div id="sres"></div></main>';}
+var CS0={w:10,wr:60,t5:91,t4:76,t3:51,fx:45,ww:0};function calcStaff(){try{return !!(window.MFC&&MFC.staff&&MFC.staff());}catch(e){return false;}}
+function calcLock(){if(calcStaff())return false;for(var k in CS0)CS[k]=CS0[k];if(CS.rows.length>1)CS.rows=CS.rows.slice(0,1);return true;}
 var CS={w:10,wr:60,t5:91,t4:76,t3:51,fx:45,ww:0,rows:[{n:"",w:"",a:"",b:"",e:""}]};try{var _c=JSON.parse(localStorage.getItem("cs3")||"{}");["w","wr","t5","t4","t3","fx","ww"].forEach(function(k){if(typeof _c[k]==="number")CS[k]=_c[k];});}catch(e){}
 var CX=I18({ru:{ex:"Экзамен (из 100)",fx:"Минимум для Fx",fin:"Итог",got:"Вы получили оценку",over:"Рубежи и экзамен — не больше 100",w:"Недельные баллы (0–10, через пробел)",r1:"Рубеж 1 (из 100)",r2:"Рубеж 2 (из 100)",ww:"Вес недельных баллов в итоге, %"},tj:{ex:"Имтиҳон (аз 100)",fx:"Ҳадди ақал барои Fx",fin:"Натиҷа",got:"Шумо баҳо гирифтед",over:"Рубежҳо ва имтиҳон — на зиёда аз 100",w:"Баллҳои ҳафтагӣ (0–10, бо фосила)",r1:"Рубеж 1 (аз 100)",r2:"Рубеж 2 (аз 100)",ww:"Вазни баллҳои ҳафтагӣ дар натиҷа, %"}});
 function gradeOf(f){return f>=CS.t5?{g:5,l:"5"}:f>=CS.t4?{g:4,l:"4"}:f>=CS.t3?{g:3,l:"3"}:f>=CS.fx?{g:2,l:"2 · Fx"}:{g:2,l:"2 · F"};}
@@ -665,7 +667,7 @@ if(!Array.isArray(IS.wk)||IS.wk.length!==16){IS.wk=[];for(var _i=0;_i<16;_i++)IS
 function isSave(){try{localStorage.setItem("isu1",JSON.stringify(IS));}catch(e){}}
 function isNum(v,mx){v=parseFloat(String(v).replace(",","."));if(isNaN(v)||v<0)v=0;return Math.min(v,mx);}
 function isGrade(x){for(var i=0;i<ISC.length;i++)if(x>=ISC[i][2])return ISC[i];return ISC[ISC.length-1];}
-function isCalc(o){var sb=(o.tk+o.r1+o.r2)/3,base=sb*o.n1+o.ex*(1-o.n1),b=0;if(base>=50)b=o.att>=100?6:o.att>=95?3:0;var tot=Math.min(100,Math.round(base+b));return {sb:sb,base:base,b:b,tot:tot,g:isGrade(tot)};}
+function isCalc(o){if(!calcStaff())o=Object.assign({},o,{n1:0.5});var sb=(o.tk+o.r1+o.r2)/3,base=sb*o.n1+o.ex*(1-o.n1),b=0;if(base>=50)b=o.att>=100?6:o.att>=95?3:0;var tot=Math.min(100,Math.round(base+b));return {sb:sb,base:base,b:b,tot:tot,g:isGrade(tot)};}
 function isFmt(x,d){var k=d===2?100:10;x=Math.round(x*k)/k;var s=String(x);return L==="en"?s:s.replace(".",",");}
 function isNeed(min){for(var e=0;e<=100;e++){var o={};for(var k in IS)o[k]=IS[k];o.ex=e;if(isCalc(o).tot>=min)return e;}return -1;}
 function isView(){var c=IC[L]||IC.ru;
@@ -679,7 +681,7 @@ b.querySelector(".isu-wk").onclick=function(ev){var bt=ev.target.closest("button
 document.getElementById("istk").onclick=function(){IS.tk=Math.round(Math.min(100,av*10)*10)/10;IS.tab=0;isSave();render();};
 document.getElementById("iswr").onclick=function(){for(var i=0;i<16;i++)IS.wk[i]=null;isSave();isBody();};return;}
 function inp(id,lb,v,mx){return '<label>'+lb+'<input id="'+id+'" type="number" inputmode="decimal" min="0" max="'+mx+'" step="0.5" value="'+v+'"></label>';}
-b.innerHTML='<div class="card isu-res" id="isres"></div><div class="card"><h3>'+c.your+'</h3><div class="isu-f">'+inp("i-tk",c.tk,IS.tk,100)+inp("i-att",c.att,IS.att,100)+inp("i-r1",c.r1,IS.r1,100)+inp("i-r2",c.r2,IS.r2,100)+'</div><label class="isu-ex">'+c.ex+' <b id="i-exv">'+IS.ex+'</b><input id="i-ex" type="range" min="0" max="100" step="1" value="'+IS.ex+'"></label><label class="isu-n">'+c.w+' <select id="i-n">'+[0.5,0.6,0.4].map(function(n){return '<option value="'+n+'"'+(IS.n1===n?' selected':'')+'>'+isFmt(n)+' / '+isFmt(1-n)+'</option>';}).join("")+'</select></label></div><div class="card"><h3>'+c.need+'</h3><div id="isneed" class="isu-need"></div></div>';
+b.innerHTML='<div class="card isu-res" id="isres"></div><div class="card"><h3>'+c.your+'</h3><div class="isu-f">'+inp("i-tk",c.tk,IS.tk,100)+inp("i-att",c.att,IS.att,100)+inp("i-r1",c.r1,IS.r1,100)+inp("i-r2",c.r2,IS.r2,100)+'</div><label class="isu-ex">'+c.ex+' <b id="i-exv">'+IS.ex+'</b><input id="i-ex" type="range" min="0" max="100" step="1" value="'+IS.ex+'"></label><label class="isu-n"'+(calcStaff()?'':' hidden')+'>'+c.w+' <select id="i-n">'+[0.5,0.6,0.4].map(function(n){return '<option value="'+n+'"'+(IS.n1===n?' selected':'')+'>'+isFmt(n)+' / '+isFmt(1-n)+'</option>';}).join("")+'</select></label></div><div class="card"><h3>'+c.need+'</h3><div id="isneed" class="isu-need"></div></div>';
 [["i-tk","tk"],["i-att","att"],["i-r1","r1"],["i-r2","r2"]].forEach(function(x){var e=document.getElementById(x[0]);e.oninput=function(){IS[x[1]]=isNum(e.value,100);isSave();isUpd();};});
 var ex=document.getElementById("i-ex");ex.oninput=function(){IS.ex=+ex.value;document.getElementById("i-exv").textContent=IS.ex;isSave();isUpd();};
 document.getElementById("i-n").onchange=function(){IS.n1=+this.value;isSave();isUpd();};
@@ -692,7 +694,7 @@ function bindIsu(){var t=document.querySelector(".isu-tabs");if(!t)return;t.oncl
 function calcView(){return isView();}
 function calcOld(){var t=T[L];
 function f(id,lb,v){return '<label>'+lb+'<input id="'+id+'" type="number" inputmode="decimal" min="0" value="'+v+'"></label>';}
-return '<p class="sub">'+t.cSub+'</p><div class="card"><h3>'+t.cSet+'</h3><div class="ctl" style="margin:10px 0 0">'+f("cw",t.cMax,CS.w)+f("cwr",t.cEx,CS.wr)+f("c5",t.c5,CS.t5)+f("c4",t.c4,CS.t4)+f("c3",t.t3,CS.t3)+f("cfx",CX[L].fx,CS.fx)+f("cww",CX[L].ww,CS.ww)+'</div><p style="margin-top:10px">'+t.cNote+'</p></div><p class="sub" style="margin-top:16px">'+t.cHint+'</p><div id="crows"></div><button class="btn2" id="cadd">'+t.cAdd+'</button>';}
+var lk=calcLock();return '<p class="sub">'+t.cSub+'</p><div class="card"'+(lk?' hidden':'')+'><h3>'+t.cSet+'</h3><div class="ctl" style="margin:10px 0 0">'+f("cw",t.cMax,CS.w)+f("cwr",t.cEx,CS.wr)+f("c5",t.c5,CS.t5)+f("c4",t.c4,CS.t4)+f("c3",t.t3,CS.t3)+f("cfx",CX[L].fx,CS.fx)+f("cww",CX[L].ww,CS.ww)+'</div><p style="margin-top:10px">'+t.cNote+'</p></div><p class="sub" style="margin-top:16px">'+t.cHint+'</p><div id="crows"></div><button class="btn2" id="cadd"'+(lk?' hidden':'')+'>'+t.cAdd+'</button>';}
 function sm(v){var p=String(v).split(/[\s,;+]+/).map(parseFloat).filter(function(x){return !isNaN(x);});if(!p.length)return null;
 if(p.length===1&&p[0]>CS.w)return {r:Math.min(p[0],100),n:1,one:1,bad:p[0]>100};
 var s=p.reduce(function(x,y){return x+y;},0);return {r:s/p.length/CS.w*100,n:p.length,bad:p.some(function(x){return x>CS.w;})};}
@@ -1483,6 +1485,8 @@ if(nfOn()){setTimeout(tgCheck,4000);setInterval(function(){if(document.visibilit
 .lng-m button.on{background:var(--card2);font-weight:700}
 .lng-m button.on::after{content:"✓";color:var(--accent)}
 .lng-m .lng-x{justify-content:flex-end;color:var(--accent);font-weight:600}
+
+.isu [hidden],#crows~[hidden],.v .card[hidden]{display:none!important}
 </style>
 
 
@@ -1617,6 +1621,6 @@ render();
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="cloud.js?v=39"></script>
+<script src="cloud.js?v=40"></script>
 </body>
 </html>
