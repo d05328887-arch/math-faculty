@@ -748,8 +748,17 @@ function loginV() {
     v.innerHTML = '<form class="card cl-f cl-login" id="fin"><h3>' + e(t("inT")) + '</h3><p class="cl-note">' + e(t("loginOnly")) + '</p>' +
       '<input name="l" placeholder="' + e(t("lg")) + '" autocomplete="username" autocapitalize="none" spellcheck="false" required>' +
       '<input name="p" type="password" placeholder="' + e(t("pw")) + '" autocomplete="current-password" required>' +
-      '<button class="btn2">' + e(t("inBtn")) + '</button><p class="cl-msg" id="min"></p><p style="margin:0;text-align:center"><a href="#login" id="afg">' + e(t("fgLink")) + '</a></p></form>';
+      '<button class="btn2">' + e(t("inBtn")) + '</button>' + (pkOk() ? '<p class="pk-or">' + e(t("pkOr")) + '</p><button type="button" class="cl-b pk-in" id="bpk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg>' + e(t("pkIn")) + '</button>' : '') + '<p class="cl-msg" id="min"></p><p style="margin:0;text-align:center"><a href="#login" id="afg">' + e(t("fgLink")) + '</a></p></form>';
     $("afg").onclick = function (ev) { ev.preventDefault(); forgotV(v, $("fin").l.value.trim().toLowerCase()); };
+    if ($("bpk")) $("bpk").onclick = function () {
+      var b = this; b.disabled = true;
+      pkSignIn(function () {
+        LAST = who();
+        if (MFA_NEED) return X.render();
+        var to = landing();
+        if (to !== "login" && location.hash !== "#" + to) location.hash = to; else X.render();
+      }, $("min")).then(function () { b.disabled = false; });
+    };
     $("fin").onsubmit = function (ev) {
       ev.preventDefault(); var f = ev.target, l = f.l.value.trim().toLowerCase(), btn = f.querySelector("button");
       if (!l || !f.p.value) return;
@@ -779,10 +788,11 @@ function loginV() {
     (ME.role === "pending" ? '<p style="margin-top:10px;color:var(--text)">' + e(t("pending")) + '</p>' : '') +
     '<div class="cl-act">' + (isAdmin() ? '<a class="cl-b" href="#subj">' + e(t("subj")) + '</a>' : isTeacher() ? '<a class="cl-b" href="#journal">' + e(((window.T && T[X.lang()]) || {}).jr || t("grades")) + '</a>' : '') + (isAdmin() ? '<a class="cl-b" href="#admin">' + e(t("admin")) + '</a>' : '') +
     (ME.role === "student" && isMember() ? '<button class="cl-b" id="btr">📘 ' + e(t("trBtn")) + '</button>' : '') + (ME.role !== "pending" ? '<button class="cl-b" id="bcp">🔑 ' + e(t("cpBtn")) + '</button>' : '') +
-    '<button class="cl-b dng" id="bout">' + e(t("out")) + '</button></div></div>' + '<div id="mytd" style="margin-top:14px"></div><div id="mywl"></div><div id="mysv"></div><div id="myex"></div><div id="myhw"></div><div id="mytst"></div><div id="mycur"></div><div id="mysvr"></div><div id="myrq"></div><div id="mypu"></div><div id="mytg"></div>' + (isAdmin() ? '<div id="mfac"></div>' : '') + '<div id="myg"></div>';
+    '<button class="cl-b dng" id="bout">' + e(t("out")) + '</button></div></div>' + '<div id="mytd" style="margin-top:14px"></div><div id="mywl"></div><div id="mysv"></div><div id="myex"></div><div id="myhw"></div><div id="mytst"></div><div id="mycur"></div><div id="mysvr"></div><div id="myrq"></div><div id="mypk"></div><div id="mypu"></div><div id="mytg"></div>' + (isAdmin() ? '<div id="mfac"></div>' : '') + '<div id="myg"></div>';
   v.innerHTML = h;
   if ($("mfac")) mfaCard($("mfac"));
   if ($("bcp")) $("bcp").onclick = pwDlg;
+  if (ME.role !== "pending") pkCard($("mypk"));
   if ($("btr")) $("btr").onclick = function () { transcriptDlg(ME); };
   if (isMember() && ME.role === "student") { hwStudent($("myhw")); reqCard($("myrq")); surveyCard($("mysv")); }
   if (isMember() && ME.role !== "student") { curatorCard($("mycur")); surveyMine($("mysvr")); workloadMine($("mywl")); }
@@ -3327,6 +3337,93 @@ function printDoc(title, body) {
 }
 
 /* ---------- смена пароля и «Забыли пароль?» ---------- */
+// ---- вход по Face ID / отпечатку (passkey). Новая библиотека грузится только для этого, основной клиент не трогаем.
+var PKLIB = null, PKC = null;
+function pkOk() { return !!(window.PublicKeyCredential && navigator.credentials && window.isSecureContext); }
+function pkLoad() {
+  if (PKLIB) return Promise.resolve(PKLIB);
+  return new Promise(function (res, rej) {
+    var old = window.supabase, sc = document.createElement("script");
+    sc.src = "vendor/supabase-2.120.0.js";
+    sc.onload = function () { PKLIB = window.supabase; window.supabase = old; res(PKLIB); };
+    sc.onerror = function () { window.supabase = old; rej(new Error("load")); };
+    document.head.appendChild(sc);
+  });
+}
+function pkClient() {
+  return pkLoad().then(function (lib) {
+    if (!PKC) PKC = lib.createClient(CFG.url, CFG.key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: "mf-pk" } });
+    return PKC;
+  });
+}
+function pkErr(err) {
+  var m = String((err && (err.code || err.name)) || "") + " " + String((err && err.message) || err || "");
+  if (/^ ?load$/.test(m.trim()) || /Failed to fetch|NetworkError/i.test(m)) return t("pkLoadErr");
+  if (/NotAllowed|abort|cancel/i.test(m)) return t("pkCancel");
+  if (/InvalidState|already/i.test(m)) return t("pkHave");
+  if (/not.?enabled|disabled|passkey_disabled|not found/i.test(m)) return t("pkOff");
+  return t("pkFail");
+}
+// вход: ключ на телефоне → сессия передаётся основному клиенту
+function pkSignIn(done, m) {
+  msg(m, t("pkWait"));
+  return pkClient().then(function (c) { return c.auth.signInWithPasskey(); }).then(function (r) {
+    if (r.error || !r.data || !r.data.session) throw r.error || new Error("no session");
+    var s = r.data.session;
+    return sb.auth.setSession({ access_token: s.access_token, refresh_token: s.refresh_token });
+  }).then(function (r) { if (r && r.error) throw r.error; return loadMe(); }).then(function () {
+    if (!ME) return msg(m, t("banned"), true);
+    msg(m, ""); done();
+  }).catch(function (err) { msg(m, pkErr(err), true); });
+}
+// клиент для ключей текущего пользователя: берёт свежую сессию основного клиента и сам её не обновляет
+function pkUser() {
+  return sb.auth.getSession().then(function (r) {
+    var s = r.data && r.data.session; if (!s) throw new Error("no session");
+    return pkClient().then(function (c) { return c.auth.setSession({ access_token: s.access_token, refresh_token: s.refresh_token }).then(function (x) { if (x.error) throw x.error; return c; }); });
+  });
+}
+function pkCard(el) {
+  if (!el) return;
+  if (!pkOk()) { el.innerHTML = ''; return; }
+  el.innerHTML = '<div class="card pk-c" style="margin-top:14px"><h3>' + e(t("pkT")) + '</h3><p class="cl-note">' + e(t("pkHint")) + '</p><div id="pkl"><p class="sub">' + e(t("loading")) + '</p></div><div class="cl-act"><button type="button" class="cl-b pri" id="pkadd">' + e(t("pkAdd")) + '</button></div><p class="cl-msg" id="pkm"></p></div>';
+  var m = $("pkm");
+  function list() {
+    return pkUser().then(function (c) { return c.auth.passkey.list(); }).then(function (r) {
+      if (r.error) throw r.error;
+      var L = r.data || [];
+      $("pkl").innerHTML = L.length ? L.map(function (k) { return '<div class="row dean-r" data-id="' + e(k.id) + '"><span><b>' + e(k.friendly_name || t("pkDev")) + '</b> <span class="sub">' + e(t("pkAdded") + " " + String(k.created_at || "").slice(0, 10)) + (k.last_used_at ? " · " + e(t("pkUsed") + " " + String(k.last_used_at).slice(0, 10)) : "") + '</span></span><button type="button" class="cl-b dng" data-pkd="1">' + e(t("del")) + '</button></div>'; }).join("") : '<p class="sub">' + e(t("pkNone")) + '</p>';
+    }).catch(function (err) { $("pkl").innerHTML = '<p class="sub">' + e(pkErr(err)) + '</p>'; });
+  }
+  $("pkadd").onclick = function () {
+    var b = this; b.disabled = true; msg(m, t("pkWait"));
+    pkUser().then(function (c) { return c.auth.registerPasskey(); }).then(function (r) {
+      if (r.error) throw r.error;
+      msg(m, t("pkOn")); return list();
+    }).catch(function (err) { msg(m, pkErr(err), true); }).then(function () { b.disabled = false; });
+  };
+  $("pkl").onclick = function (ev) {
+    var b = ev.target.closest ? ev.target.closest("[data-pkd]") : null; if (!b) return;
+    if (!confirm(t("pkDelQ"))) return;
+    var id = b.closest("[data-id]").dataset.id;
+    pkUser().then(function (c) { return c.auth.passkey.delete({ passkeyId: id }); }).then(function (r) { if (r.error) throw r.error; msg(m, t("saved")); return list(); }).catch(function (err) { msg(m, pkErr(err), true); });
+  };
+  list();
+}
+Object.assign(S.ru, {
+  pkT: "Вход по Face ID или отпечатку", pkHint: "Включите один раз на своём телефоне — потом входите одним касанием, без логина и пароля. Логин и пароль тоже продолжают работать.",
+  pkAdd: "Включить на этом устройстве", pkNone: "Пока не включено ни на одном устройстве.", pkDev: "Устройство", pkAdded: "добавлено", pkUsed: "вход", pkDelQ: "Отключить вход по Face ID на этом устройстве?",
+  pkOn: "Готово! Теперь на странице входа нажмите «Войти по Face ID».", pkWait: "Подтвердите лицом или отпечатком…", pkCancel: "Отменено. Попробуйте ещё раз.",
+  pkHave: "На этом устройстве вход по Face ID уже включён.", pkOff: "Для этого аккаунта вход по Face ID не включён. Войдите по логину и паролю и включите его в кабинете.", pkFail: "Не получилось. Войдите по логину и паролю.", pkLoadErr: "Нет интернета.",
+  pkIn: "Войти по Face ID / отпечатку", pkOr: "или"
+});
+Object.assign(S.tj, {
+  pkT: "Ворид бо Face ID ё изи ангушт", pkHint: "Як бор дар телефони худ фаъол кунед — баъд бо як ламс ворид шавед, бе логин ва парол. Логин ва парол ҳам кор мекунанд.",
+  pkAdd: "Дар ин дастгоҳ фаъол кардан", pkNone: "Ҳоло дар ягон дастгоҳ фаъол нест.", pkDev: "Дастгоҳ", pkAdded: "илова шуд", pkUsed: "ворид", pkDelQ: "Воридшавӣ бо Face ID-ро дар ин дастгоҳ хомӯш кунем?",
+  pkOn: "Тайёр! Акнун дар саҳифаи ворид «Ворид бо Face ID»-ро пахш кунед.", pkWait: "Бо чеҳра ё изи ангушт тасдиқ кунед…", pkCancel: "Бекор шуд. Боз кӯшиш кунед.",
+  pkHave: "Дар ин дастгоҳ ворид бо Face ID аллакай фаъол аст.", pkOff: "Барои ин аккаунт ворид бо Face ID фаъол нест. Бо логин ва парол ворид шавед ва онро дар кабинет фаъол кунед.", pkFail: "Нашуд. Бо логин ва парол ворид шавед.", pkLoadErr: "Интернет нест.",
+  pkIn: "Ворид бо Face ID / изи ангушт", pkOr: "ё"
+});
 function pwDlg() {
   var box = modal('<form id="fcp" class="cl-f"><h3>🔑 ' + e(t("cpT")) + '</h3><input name="o" type="password" placeholder="' + e(t("cpOld")) + '" autocomplete="current-password" required>' +
     '<input name="n" type="password" placeholder="' + e(t("cpNew")) + '" autocomplete="new-password" required><input name="n2" type="password" placeholder="' + e(t("cpNew2")) + '" autocomplete="new-password" required>' +
@@ -3717,8 +3814,8 @@ function workloadSec(el, all) {
 /* ---------- родители ---------- */
 function parentV(v) {
   v.innerHTML = '<div class="card"><h3 style="font-size:20px">' + e(ME.full_name || ME.login) + '</h3><p>' + e(t("lg")) + ': ' + e(ME.login) + ' · ' + e(t("role").parent) + '</p>' +
-    '<div class="cl-act"><button type="button" class="cl-b" id="bcp">🔑 ' + e(t("cpBtn")) + '</button><button class="cl-b dng" id="bout">' + e(t("out")) + '</button></div></div><div id="pkids"><p class="sub">' + e(t("loading")) + '</p></div><div id="mypu"></div><div id="mytg"></div>';
-  $("bcp").onclick = pwDlg;
+    '<div class="cl-act"><button type="button" class="cl-b" id="bcp">🔑 ' + e(t("cpBtn")) + '</button><button class="cl-b dng" id="bout">' + e(t("out")) + '</button></div></div><div id="pkids"><p class="sub">' + e(t("loading")) + '</p></div><div id="mypk"></div><div id="mypu"></div><div id="mytg"></div>';
+  $("bcp").onclick = pwDlg; pkCard($("mypk"));
   $("bout").onclick = function () { mfOut().then(function () { USER = ME = null; X.render(); }); };
   pushCard($("mypu"), true); tgCard($("mytg"));
   sb.from("mf_parents").select("student_id").eq("parent_id", ME.id).then(function (r) {
