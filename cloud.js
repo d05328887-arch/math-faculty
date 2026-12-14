@@ -266,7 +266,7 @@ tj: {
   lbl: { image: "📷 Акс", video: "🎥 Видео", audio: "🎤 Паёми овозӣ", file: "📎 Файл" },
   sec: { home: "Асосӣ", today: "Имрӯз", search: "Ҷустуҷӯ", history: "Таърих", depts: "Кафедраҳо", schedule: "Ҷадвал", rooms: "Аудиторияҳо", calc: "Ҳисобкунаки баҳо", journal: "Журнали омӯзгор (кӯҳна, дар браузер)", dean: "Деканат", news: "Хабарҳо", apply: "Ба довталаб", scores: "Баҳоҳои донишҷӯён (нашри кӯҳна)", ann: "Эълонҳо", mat: "Маводҳо", chat: "Чат", subj: "Фанҳои ман (баҳоҳо)" }
 }};
-function t(k) { var d = S[X.lang()] || S.ru; return d[k] !== undefined ? d[k] : S.ru[k]; }
+function t(k) { var lg = X.lang(), d = S[lg]; if (!d) return window.MFTR ? window.MFTR(S.ru[k], lg) : S.ru[k]; return d[k] !== undefined ? d[k] : S.ru[k]; }
 function e(s) { return s == null ? "" : X.ea(s); }
 function $(id) { return document.getElementById(id); }
 function deptName(n) { return n ? X.dept(n - 1) : t("faculty"); }
@@ -485,10 +485,11 @@ function gate(needMember) {
   if (!isMember()) { v.innerHTML = '<div class="card"><p>' + e(t("pending")) + '</p></div>'; return false; }
   return true;
 }
+function tr2(x) { var lg = X.lang(); return (lg === "uz" || lg === "en") && window.MFTR ? window.MFTR(x, lg) : x; }
 function homeFill() {
   var hg = $("hg"), hs = $("hs"); if (!hg || !ME) return;
   var hr = new Date().getHours(), tj = X.lang() === "tj";
-  var gr = tj ? (hr < 5 ? "Шаб ба хайр" : hr < 12 ? "Субҳ ба хайр" : hr < 17 ? "Рӯз ба хайр" : hr < 23 ? "Шом ба хайр" : "Шаб ба хайр") : (hr < 5 ? "Доброй ночи" : hr < 12 ? "Доброе утро" : hr < 17 ? "Добрый день" : hr < 23 ? "Добрый вечер" : "Доброй ночи");
+  var gr = tj ? (hr < 5 ? "Шаб ба хайр" : hr < 12 ? "Субҳ ба хайр" : hr < 17 ? "Рӯз ба хайр" : hr < 23 ? "Шом ба хайр" : "Шаб ба хайр") : tr2((hr < 5 ? "Доброй ночи" : hr < 12 ? "Доброе утро" : hr < 17 ? "Добрый день" : hr < 23 ? "Добрый вечер" : "Доброй ночи"));
   var w = String(ME.full_name || "").trim().split(/\s+/), nm = w.slice(0, 2).join(" ") || ME.login || "";
   var ini = ((w[0] || ME.login || "?").charAt(0) + (w[1] || "").charAt(0)).toUpperCase(), bh = hg.closest(".bh");
   hg.innerHTML = '<small>' + e(gr) + '</small>' + e(nm);
@@ -2255,7 +2256,7 @@ function adminV() {
     function roleSel(u, list) { var dep = isDeputy(); if (dep && u.role !== "admin") list = list.filter(function (r) { return r !== "admin"; }); return '<select data-f="role"' + (u.id === ME.id || (dep && u.role === "admin") ? " disabled" : "") + '>' + list.map(function (r) { return '<option value="' + r + '"' + (u.role === r ? " selected" : "") + '>' + e(t("role")[r]) + '</option>'; }).join("") + '</select>'; }
     function acts(u) {
       if (lockedFor(u)) return '<td class="u-act"><span class="sub">👑 ' + e(t("ownerOnly")) + '</span></td>';
-      return '<td class="u-act" style="white-space:nowrap"><button class="cl-b pri" data-sv="1">' + e(t("save")) + '</button> <button class="cl-b" data-pw="1" title="' + e(t("pwBtn")) + '">🔑</button>' + (u.role === "student" ? ' <button class="cl-b" data-tr="1" title="' + e(t("trBtn")) + '">📘</button>' : '') +
+      return '<td class="u-act" style="white-space:nowrap"><button class="cl-b pri" data-sv="1">' + e(t("save")) + '</button> <button class="cl-b" data-pw="1" title="' + e(t("pwBtn")) + '">🔑</button> <button class="cl-b" data-lg="1" title="' + e(t("lgBtn")) + '" aria-label="' + e(t("lgBtn")) + '">✏️</button>' + (u.role === "student" ? ' <button class="cl-b" data-tr="1" title="' + e(t("trBtn")) + '">📘</button>' : '') +
         (u.id === ME.id || (isDeputy() && u.role === "admin") ? '' : ' <button class="cl-b dng" data-del="1" title="' + e(t("delUser")) + '">🗑 ' + e(t("delUser")) + '</button>') + '</td>';
     }
     function srch(u) { return e(((u.full_name || "") + " " + (u.login || "") + " " + (u.grp || "") + " " + (u.spec || "")).toLowerCase()); }
@@ -2412,6 +2413,18 @@ function adminV() {
         if (np == null) return;
         if (np.trim().length < 8) return alert(t("pwShort"));
         setPassword(u, np.trim()).then(function () { alert(t("pwOk") + "\n" + t("lg") + ": " + u.login + "\n" + t("pw") + ": " + np.trim()); adminV(); }, function (err) { alert(errText(err)); });
+      }
+      if (d.lg) {
+        var nl = prompt(t("lgSetQ").replace("%", name), u.login);
+        if (nl == null) return;
+        nl = nl.trim().toLowerCase();
+        if (nl === u.login) return;
+        if (!/^[a-z0-9._-]{3,30}$/.test(nl)) return alert(t("lgBad"));
+        rpc("mf_admin_set_login", { p_id: id, p_login: nl }).then(function () {
+          u.login = nl; if (CREDS[id]) CREDS[id].login = nl;
+          alert(t("lgOk") + "\n" + t("lg") + ": " + nl + (CREDS[id] ? "\n" + t("pw") + ": " + CREDS[id].password : ""));
+          if (id === ME.id) loadMe(); adminV();
+        }, function (err) { alert(errText(err)); });
       }
       if (d.del && confirm(t("delUserQ").replace("%", name))) rpc("mf_admin_set_blocked", { p_id: id, p_blocked: true }).then(adminV, function (err) { alert(errText(err)); });
       if (d.res) rpc("mf_admin_set_blocked", { p_id: id, p_blocked: false }).then(adminV, function (err) { alert(errText(err)); });
@@ -4707,6 +4720,61 @@ function examDlg() {
     w.innerHTML = examsSection(); bindExams(rs[0].data || [], (rs[1] || []).filter(function (s) { return !s.archived; }));
   }, function (err) { var w = box.querySelector("#exw"); if (w) w.innerHTML = '<p class="cl-msg bad">' + e(errText(err)) + '</p>'; });
 }
+// главный администратор сам выбирает заместителей
+ADM_EXTRA.push(function (all) {
+  var cand = all.filter(function (u) { return !u.blocked && (u.role === "teacher" || u.role === "pending"); }).sort(function (a, b) { return String(a.full_name || a.login).localeCompare(String(b.full_name || b.login), "ru"); });
+  var own = isOwner();
+  return '<div class="adm-t" data-tab="settings" hidden id="dep-w"><h2>🛡 ' + e(t("depT")) + '</h2><div class="card cl-f"><p class="cl-note">' + e(t(own ? "depHint" : "depHintRO")) + '</p><div id="depl"></div>' +
+    (own ? '<div class="row" style="gap:8px"><input class="cl-in" id="depi" list="dep-dl" placeholder="' + e(t("deanPh")) + '" autocomplete="off" style="flex:1 1 220px"><button type="button" class="cl-b pri" id="depa">' + e(t("depAdd")) + '</button></div>' +
+    '<datalist id="dep-dl">' + cand.map(function (u) { return '<option value="' + e((u.full_name || u.login) + " (" + u.login + ")") + '">'; }).join("") + '</datalist>' : '') + '<p class="cl-msg" id="mdep"></p></div></div>';
+});
+ADM_BIND.push(function (tb, all) {
+  var w = $("dep-w"); if (!w || w.dataset.b) return; w.dataset.b = "1";
+  var own = isOwner();
+  function draw() {
+    var L = all.filter(function (u) { return u.role === "admin" && !u.blocked && u.id !== SET.owner; });
+    $("depl").innerHTML = L.length ? L.map(function (u) { return '<div class="row dean-r" data-id="' + e(u.id) + '"><span><b>' + e(u.full_name || u.login) + '</b> <span class="sub">' + e(u.login) + '</span></span>' + (own ? '<button type="button" class="cl-b dng" data-dr="1">' + e(t("depDel")) + '</button>' : '') + '</div>'; }).join("") : '<p class="sub">' + e(t("depNone")) + '</p>';
+  }
+  function setRole(u, role, okMsg) {
+    var m = $("mdep"); msg(m, t("loading"));
+    sb.from("profiles").update({ role: role }).eq("id", u.id).then(function (r) {
+      if (r.error) return msg(m, errText(r.error), true);
+      u.role = role; draw(); msg(m, okMsg);
+    }, function (err) { msg(m, errText(err), true); });
+  }
+  if (own) {
+    $("depa").onclick = function () {
+      var v = $("depi").value.trim(), mm = /\(([^()]+)\)\s*$/.exec(v), lg = mm ? mm[1].toLowerCase() : "", k = nkey(v);
+      var u = all.filter(function (x) { return !x.blocked && x.id !== SET.owner && ((lg && String(x.login).toLowerCase() === lg) || (!lg && nkey(x.full_name) === k)); })[0];
+      if (!u) return msg($("mdep"), t("deanNotFound"), true);
+      if (u.role === "admin") return msg($("mdep"), t("deanAlready"));
+      if (u.role === "student" || u.role === "parent") return msg($("mdep"), t("depNoStud"), true);
+      if (!confirm(t("depAddQ").replace("%", u.full_name || u.login))) return;
+      $("depi").value = "";
+      setRole(u, "admin", t("depAdded").replace("%", u.full_name || u.login));
+    };
+    $("depi").onkeydown = function (ev) { if (ev.key === "Enter") { ev.preventDefault(); $("depa").click(); } };
+    $("depl").onclick = function (ev) {
+      var b = ev.target.closest ? ev.target.closest("[data-dr]") : null; if (!b) return;
+      var id = b.closest("[data-id]").dataset.id, u = all.filter(function (x) { return x.id === id; })[0]; if (!u) return;
+      if (!confirm(t("depDelQ").replace("%", u.full_name || u.login))) return;
+      setRole(u, "teacher", t("saved"));
+    };
+  }
+  draw(); admMoveFirst("dep-w", "settings");
+});
+Object.assign(S.ru, {
+  depT: "Заместители администратора", depHint: "Заместитель может всё, что и вы: люди, пароли, логины, баллы, настройки. Не может только менять вас (ваш пароль, логин, роль) и назначать других заместителей.",
+  depHintRO: "Заместителей назначает и снимает только главный администратор.", depAdd: "Назначить заместителем", depDel: "Снять", depNone: "Заместителей пока нет.",
+  depNoStud: "Заместителем может быть только сотрудник. Сначала поменяйте роль на «преподаватель».", depAddQ: "Назначить % заместителем администратора?", depAdded: "%: теперь заместитель администратора.", depDelQ: "Снять % с заместителей? Он станет обычным преподавателем.",
+  lgBtn: "Сменить логин", lgSetQ: "Новый логин для «%» (латинские буквы, цифры, точка, дефис; 3–30 знаков):", lgBad: "Логин: латинские буквы, цифры, точка, дефис; 3–30 символов.", lgOk: "Логин изменён. Теперь входить так:"
+});
+Object.assign(S.tj, {
+  depT: "Ҷонишинони администратор", depHint: "Ҷонишин ҳама корро карда метавонад: одамон, паролҳо, логинҳо, холҳо, танзимот. Танҳо шуморо (пароль, логин, нақш) иваз карда наметавонад ва ҷонишини дигар таъин карда наметавонад.",
+  depHintRO: "Ҷонишинонро танҳо администратори асосӣ таъин ва озод мекунад.", depAdd: "Ҷонишин таъин кардан", depDel: "Озод кардан", depNone: "Ҳоло ҷонишин нест.",
+  depNoStud: "Ҷонишин танҳо корманд шуда метавонад. Аввал нақшро ба «омӯзгор» иваз кунед.", depAddQ: "%-ро ҷонишини администратор таъин кунем?", depAdded: "%: акнун ҷонишини администратор.", depDelQ: "%-ро аз ҷонишинӣ озод кунем? Ӯ омӯзгори оддӣ мешавад.",
+  lgBtn: "Иваз кардани логин", lgSetQ: "Логини нав барои «%» (ҳарфҳои лотинӣ, рақамҳо, нуқта, дефис; 3–30 аломат):", lgBad: "Логин: ҳарфҳои лотинӣ, рақамҳо, нуқта, дефис; 3–30 аломат.", lgOk: "Логин иваз шуд. Акнун чунин ворид шавед:"
+});
 // администратор: кто в деканате
 ADM_EXTRA.push(function (all) {
   var staff = all.filter(function (u) { return (u.role === "teacher" || u.role === "admin") && !u.blocked; }).sort(function (a, b) { return String(a.full_name || a.login).localeCompare(String(b.full_name || b.login), "ru"); });
