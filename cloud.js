@@ -3387,12 +3387,13 @@ function pkCard(el) {
   if (!el) return;
   if (!pkOk()) { el.innerHTML = ''; return; }
   el.innerHTML = '<div class="card pk-c" style="margin-top:14px"><h3>' + e(t("pkT")) + '</h3><p class="cl-note">' + e(t("pkHint")) + '</p><div id="pkl"><p class="sub">' + e(t("loading")) + '</p></div><div class="cl-act"><button type="button" class="cl-b pri" id="pkadd">' + e(t("pkAdd")) + '</button></div><p class="cl-msg" id="pkm"></p></div>';
-  var m = $("pkm");
+  var m = $("pkm"), HAVE = 0;
   function list() {
     return pkUser().then(function (c) { return c.auth.passkey.list(); }).then(function (r) {
       if (r.error) throw r.error;
-      var L = r.data || [];
-      $("pkl").innerHTML = L.length ? L.map(function (k) { return '<div class="row dean-r" data-id="' + e(k.id) + '"><span><b>' + e(k.friendly_name || t("pkDev")) + '</b> <span class="sub">' + e(t("pkAdded") + " " + String(k.created_at || "").slice(0, 10)) + (k.last_used_at ? " · " + e(t("pkUsed") + " " + String(k.last_used_at).slice(0, 10)) : "") + '</span></span><button type="button" class="cl-b dng" data-pkd="1">' + e(t("del")) + '</button></div>'; }).join("") : '<p class="sub">' + e(t("pkNone")) + '</p>';
+      var L = r.data || []; HAVE = L.length;
+      $("pkadd").textContent = t(L.length ? "pkMore" : "pkAdd");
+      $("pkl").innerHTML = L.length ? '<p class="pk-ok">✓ ' + e(t("pkIsOn")) + '</p>' + L.map(function (k) { return '<div class="row dean-r" data-id="' + e(k.id) + '"><span><b>' + e(k.friendly_name || t("pkDev")) + '</b> <span class="sub">' + e(t("pkAdded") + " " + String(k.created_at || "").slice(0, 10)) + (k.last_used_at ? " · " + e(t("pkUsed") + " " + String(k.last_used_at).slice(0, 10)) : "") + '</span></span><button type="button" class="cl-b dng" data-pkd="1">' + e(t("del")) + '</button></div>'; }).join("") : '<p class="sub">' + e(t("pkNone")) + '</p>';
     }).catch(function (err) { $("pkl").innerHTML = '<p class="sub">' + e(pkErr(err)) + '</p>'; });
   }
   $("pkadd").onclick = function () {
@@ -3400,7 +3401,11 @@ function pkCard(el) {
     pkUser().then(function (c) { return c.auth.registerPasskey(); }).then(function (r) {
       if (r.error) throw r.error;
       msg(m, t("pkOn")); return list();
-    }).catch(function (err) { msg(m, pkErr(err), true); }).then(function () { b.disabled = false; });
+    }).catch(function (err) {
+      var x = String((err && (err.code || err.name)) || "") + " " + String((err && err.message) || "");
+      if (HAVE && /NotAllowed|InvalidState|already|abort|cancel/i.test(x)) msg(m, t("pkHave2"));
+      else msg(m, pkErr(err), true);
+    }).then(function () { b.disabled = false; });
   };
   $("pkl").onclick = function (ev) {
     var b = ev.target.closest ? ev.target.closest("[data-pkd]") : null; if (!b) return;
@@ -3415,14 +3420,16 @@ Object.assign(S.ru, {
   pkAdd: "Включить на этом устройстве", pkNone: "Пока не включено ни на одном устройстве.", pkDev: "Устройство", pkAdded: "добавлено", pkUsed: "вход", pkDelQ: "Отключить вход по Face ID на этом устройстве?",
   pkOn: "Готово! Теперь на странице входа нажмите «Войти по Face ID».", pkWait: "Подтвердите лицом или отпечатком…", pkCancel: "Отменено. Попробуйте ещё раз.",
   pkHave: "На этом устройстве вход по Face ID уже включён.", pkOff: "Для этого аккаунта вход по Face ID не включён. Войдите по логину и паролю и включите его в кабинете.", pkFail: "Не получилось. Войдите по логину и паролю.", pkLoadErr: "Нет интернета.",
-  pkIn: "Войти по Face ID / отпечатку", pkOr: "или"
+  pkIn: "Войти по Face ID / отпечатку", pkOr: "или",
+  pkIsOn: "Вход по Face ID включён. На странице входа нажмите «Войти по Face ID / отпечатку».", pkMore: "Добавить ещё устройство", pkHave2: "На этом телефоне вход уже включён — второй раз не нужно. Кнопка нужна только для другого телефона или компьютера."
 });
 Object.assign(S.tj, {
   pkT: "Ворид бо Face ID ё изи ангушт", pkHint: "Як бор дар телефони худ фаъол кунед — баъд бо як ламс ворид шавед, бе логин ва парол. Логин ва парол ҳам кор мекунанд.",
   pkAdd: "Дар ин дастгоҳ фаъол кардан", pkNone: "Ҳоло дар ягон дастгоҳ фаъол нест.", pkDev: "Дастгоҳ", pkAdded: "илова шуд", pkUsed: "ворид", pkDelQ: "Воридшавӣ бо Face ID-ро дар ин дастгоҳ хомӯш кунем?",
   pkOn: "Тайёр! Акнун дар саҳифаи ворид «Ворид бо Face ID»-ро пахш кунед.", pkWait: "Бо чеҳра ё изи ангушт тасдиқ кунед…", pkCancel: "Бекор шуд. Боз кӯшиш кунед.",
   pkHave: "Дар ин дастгоҳ ворид бо Face ID аллакай фаъол аст.", pkOff: "Барои ин аккаунт ворид бо Face ID фаъол нест. Бо логин ва парол ворид шавед ва онро дар кабинет фаъол кунед.", pkFail: "Нашуд. Бо логин ва парол ворид шавед.", pkLoadErr: "Интернет нест.",
-  pkIn: "Ворид бо Face ID / изи ангушт", pkOr: "ё"
+  pkIn: "Ворид бо Face ID / изи ангушт", pkOr: "ё",
+  pkIsOn: "Ворид бо Face ID фаъол аст. Дар саҳифаи ворид «Ворид бо Face ID / изи ангушт»-ро пахш кунед.", pkMore: "Илова кардани дастгоҳи дигар", pkHave2: "Дар ин телефон ворид аллакай фаъол аст — бори дуюм лозим нест. Ин тугма танҳо барои телефон ё компютери дигар."
 });
 function pwDlg() {
   var box = modal('<form id="fcp" class="cl-f"><h3>🔑 ' + e(t("cpT")) + '</h3><input name="o" type="password" placeholder="' + e(t("cpOld")) + '" autocomplete="current-password" required>' +
