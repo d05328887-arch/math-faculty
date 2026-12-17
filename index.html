@@ -1084,7 +1084,7 @@ var a=el.dataset.a;
 if(a==="x-pe"){PE=!PE;render();}
 else if(a==="x-ex"){dl(new Blob([JSON.stringify(PHO)],{type:"application/json"}),"photos.json");}
 else if(a==="x-im")ji.click();
-else if(a==="x-add"){dlg(N("nwH"),{input:1,cancel:1},function(o1,hh){if(!o1||!hh)return;dlg(N("nwX"),{input:1,cancel:1},function(o2,x){if(!o2)return;dlg(N("nwD"),{input:1,cancel:1},function(o3,d){if(!o3)return;d=(d||"").trim()||new Date().toISOString().slice(0,10);var u2=ld("news",[]);u2.push({id:"u"+Date.now(),d:d,h:hh,x:x||""});sv("news",u2);render();});});});}
+else if(a==="x-add"){dlg(N("nwH"),{input:1,cancel:1},function(o1,hh){if(!o1||!hh)return;dlg(N("nwX"),{input:1,cancel:1},function(o2,x){if(!o2)return;dlg(N("nwD"),{input:1,cancel:1},function(o3,d){if(!o3)return;d=(d||"").trim()||today();var u2=ld("news",[]);u2.push({id:"u"+Date.now(),d:d,h:hh,x:x||""});sv("news",u2);render();});});});}
 else if(a==="x-del"){sv("news",ld("news",[]).filter(function(i){return i.id!==el.dataset.id;}));render();}
 else if(a==="x-inst"){if(DP){var dp=DP;DP=null;dp.prompt();if(dp.userChoice)dp.userChoice.then(function(){homeX();});}else{var ih=document.getElementById("ih"),f=location.protocol==="file:";ih.textContent=f?(L==="tj"?"Насб аз файл кор намекунад: сомонаро ба ҳостинг бор карда, тавассути пайванди https кушоед.":TR("С локального файла установка не работает: загрузите сайт на хостинг и откройте по ссылке https.")):(window.matchMedia&&matchMedia("(display-mode: standalone)").matches?(L==="tj"?"Барнома аллакай насб шудааст.":TR("Приложение уже установлено.")):N("instH"));}}});
 /* ---- встраивание в приложение ---- */
@@ -1626,6 +1626,7 @@ render();
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-<script src="cloud.js?v=42"></script>
+<script>window.supabase||document.write('<script src="vendor/supabase-2.120.0.js"><\/script>');</script>
+<script src="cloud.js?v=43"></script>
 </body>
 </html>

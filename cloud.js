@@ -1750,7 +1750,7 @@ function groupSheet(grp) {
 }
 
 /* ---------- резервные копии ---------- */
-var BK_TABLES = ["profiles", "subjects", "enrollments", "grades", "mf_settings", "mf_credentials", "rooms", "room_members", "messages", "announcements", "materials", "mf_grade_log", "mf_attendance", "mf_exams", "mf_tests", "mf_test_attempts", "mf_hw", "mf_hw_sub", "mf_curators", "mf_parents", "mf_requests", "mf_surveys"];
+var BK_TABLES = ["profiles", "subjects", "enrollments", "grades", "mf_settings", "rooms", "room_members", "messages", "announcements", "materials", "mf_grade_log", "mf_attendance", "mf_exams", "mf_tests", "mf_test_attempts", "mf_hw", "mf_hw_sub", "mf_curators", "mf_parents", "mf_requests", "mf_surveys"];
 var BK_ORDER = { profiles: ["id"], subjects: ["id"], enrollments: ["subject_id", "student_id"], grades: ["subject_id", "student_id", "kind", "day"], mf_settings: ["key"], mf_credentials: ["user_id"], rooms: ["id"], room_members: ["room_id", "user_id"], messages: ["id"], announcements: ["id"], materials: ["id"], mf_grade_log: ["id"], mf_attendance: ["subject_id", "student_id", "day", "slot"], mf_exams: ["id"], mf_tests: ["id"], mf_test_attempts: ["id"], mf_hw: ["id"], mf_hw_sub: ["id"], mf_curators: ["grp"], mf_parents: ["parent_id", "student_id"], mf_requests: ["id"], mf_surveys: ["id"] };
 function orderBy(q, cols) { cols.forEach(function (c) { q = q.order(c); }); return q; }
 function backupDl(status) {
